@@ -83,12 +83,14 @@ i **Strona firmowa** (`/demo/<firma>/firmowa/` + 3 podstrony, z formularzem demo
 tabela porównawcza nad portfolio — w `packageComparison`. Treści i wygląd danej firmy: `src/demos/<firma>/`.
 Po zmianie wyglądu dem odśwież miniatury: `npm run build && npm run images`. Stare adresy `/demo/<firma>/` przekierowuje `public/_redirects`.
 
-**Losowanie w portfolio.** Każda zakładka pokazuje najwyżej `portfolioLimit` kafelków (`src/config.ts`), losowo przy każdej wizycie:
-branże się nie powtarzają, sąsiednie kafelki nigdy nie są z tej samej branży, a pierwszy kafelek różni się od pierwszego
-z poprzedniej wizyty i od pierwszego w drugiej zakładce (logika: `src/scripts/portfolio-pick.ts`).
+**Rotacja w portfolio.** Są dwa kafelki — najpierw „Strona firmowa”, potem „Wizytówka” (na telefonie jeden pod drugim,
+na komputerze obok siebie). Gdy sekcja jest na ekranie, każdy kafelek co ok. 5 s pokazuje następny przykład (palcem
+można przesunąć, jest też „Następny” i pauza). Branża nie wraca, dopóki nie przewiną się inne, oba kafelki nigdy nie
+pokazują tej samej branży naraz, a pierwszy przykład różni się od pierwszego z poprzedniej wizyty
+(logika: `src/scripts/portfolio-pick.ts`).
 
 **Realizacje dla klientów** dopisujesz w `src/config.ts` → `realizacje` (nazwa, branża, wersja, adres, miniatura 800×500).
-Każda realizacja zastępuje w swojej zakładce jedną makietę — najpierw makietę z tej samej branży.
+Realizacja zastępuje w rotacji swojego kafelka makietę z tej samej branży.
 
 ### Filmy do relacji (Instagram Stories)
 

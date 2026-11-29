@@ -78,3 +78,41 @@ export function pickPortfolio(items: PickItem[], limit: number, avoidFirst: stri
   const allAvoided = chosen.every((c) => avoid.has(industryKey(c.industry)));
   return arrange(chosen, allAvoided ? new Set() : avoid, rand);
 }
+
+/**
+ * Rotacja jednego kafelka (np. „Strona firmowa”). Następna pozycja to losowa spośród tych, których
+ * NAJDAWNIEJ nie było (najpierw te jeszcze niepokazane) — więc zanim cokolwiek wróci, przewiną się
+ * wszystkie branże. Ostatnie branże (do 3, zależnie od liczby branż) są zablokowane, a `next(avoid)`
+ * dodatkowo pomija podane branże (to, co pokazuje drugi kafelek / pierwsza pozycja z poprzedniej wizyty).
+ */
+export function makeRotation(items: PickItem[], rand: Rand = Math.random) {
+  const pool = pickPortfolio(items, Number.POSITIVE_INFINITY, [], rand);
+  const distinct = new Set(pool.map((x) => industryKey(x.industry))).size;
+  const seenAt = new Map<PickItem, number>();
+  const history: string[] = [];
+  let step = 0;
+  return {
+    size: pool.length,
+    next(avoid: string[] = []): PickItem {
+      const bad = new Set(avoid.filter(Boolean).map(industryKey));
+      let pick: PickItem | undefined;
+      // okno blokady: ile ostatnich branż nie może wrócić (zostawiamy miejsce na „avoid” drugiego kafelka)
+      for (let win = Math.max(0, Math.min(3, distinct - 2)); win >= 0 && !pick; win--) {
+        for (const useBad of [true, false]) {
+          const recent = new Set(history.slice(history.length - Math.max(1, win)));
+          if (win === 0 && history.length) recent.add(history[history.length - 1]);
+          const cand = pool.filter((x) => !recent.has(industryKey(x.industry)) && !(useBad && bad.has(industryKey(x.industry))));
+          if (!cand.length) continue;
+          const oldest = Math.min(...cand.map((x) => seenAt.get(x) ?? -1));
+          const best = cand.filter((x) => (seenAt.get(x) ?? -1) === oldest);
+          pick = best[Math.floor(rand() * best.length)];
+          break;
+        }
+      }
+      pick ??= pool[Math.floor(rand() * pool.length)];
+      seenAt.set(pick, step++);
+      history.push(industryKey(pick.industry));
+      return pick;
+    },
+  };
+}

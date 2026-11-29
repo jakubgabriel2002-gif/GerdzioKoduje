@@ -279,8 +279,8 @@ export const demos: Demo[] = [
 ];
 
 /**
- * Realizacje dla klientów w portfolio. Każda zajmuje miejsce jednej makiety w swojej kategorii
- * (najpierw makiety z tej samej branży). Kafelki są losowane przy każdej wizycie — bez powtórek branż
+ * Realizacje dla klientów w portfolio. Każda zastępuje w rotacji swojego kafelka („Strona firmowa”
+ * albo „Wizytówka”) makietę z tej samej branży. Kafelki zmieniają się same, bez powtórek branż
  * (src/scripts/portfolio-pick.ts).
  *
  * Jak dodać: skopiuj przykład, usuń // i uzupełnij. Miniatura 800×500 (webp) do public/img/portfolio/.
@@ -305,9 +305,6 @@ export const realizacje: Realizacja[] = [
   //   text: 'Jedno zdanie: co dostał klient.',
   // },
 ];
-
-/** Ile kafelków najwyżej pokazuje każda zakładka portfolio (losowo wybranych spośród makiet i realizacji). */
-export const portfolioLimit = 6;
 
 export const demoUrl = (slug: string, version: DemoVersion, page = '') =>
   `/demo/${slug}/${version}/${page ? `${page}/` : ''}`;

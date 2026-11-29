@@ -140,6 +140,13 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 
   /* ===== Dwa rotujące kafelki (mobile first: jeden pod drugim) ===== */
   .rot-grid { display: grid; gap: 1.25rem; }
+  /* telefon z JS: jeden kafelek na raz (oba w tej samej komórce siatki → stała wysokość, płynne przenikanie) */
+  :global(.js) .rot-grid.is-solo > .rot {
+    grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(14px) scale(0.985);
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.5s, visibility 0s 0.6s;
+  }
+  :global(.js) .rot-grid.is-solo > .rot.is-front { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .rot-grid.is-solo > .rot { transform: none !important; } }
   @media (min-width: 56rem) { .rot-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; } }
   .rot {
     display: grid; gap: 1.1rem; align-content: start; min-width: 0;
@@ -193,6 +200,11 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 <script>
   import { makeRotation, type PickItem } from '../../scripts/portfolio-pick';
 
+  /*
+   * Telefon (węższy ekran): JEDEN kafelek — na zmianę Strona firmowa i Wizytówka, za każdym razem inna branża.
+   * Komputer (od 56rem): DWA kafelki obok siebie, każdy zmienia się sam (drugi przesunięty o pół cyklu).
+   * Zmiany lecą tylko, gdy sekcja jest na ekranie. Pauza / „Następny” / przesunięcie palcem działają w obu trybach.
+   */
   const INTERVAL = 4800; // ms na jeden przykład
   const store = {
     get: (k: string) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } },
@@ -201,62 +213,95 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 
   type Tile = {
     el: HTMLElement; cards: Map<string, HTMLLIElement>; rot: ReturnType<typeof makeRotation>;
-    cur?: PickItem; elapsed: number; offset: number; paused: boolean; bar: HTMLElement;
+    cur?: PickItem; elapsed: number; offset: number; bar: HTMLElement; fresh: boolean;
   };
+  const grid = document.querySelector<HTMLElement>('.rot-grid');
   const tiles: Tile[] = [];
   document.querySelectorAll<HTMLElement>('.rot[data-rot]').forEach((el, idx) => {
     const lis = Array.from(el.querySelectorAll<HTMLLIElement>('.rot__list > li'));
     const items: PickItem[] = lis.map((li) => ({ id: li.dataset.id!, industry: li.dataset.industry ?? '', real: li.dataset.real === '1' }));
-    const rot = makeRotation(items);
     // makiety z branży, w której jest realizacja, nie biorą udziału w rotacji (makeRotation → pickPortfolio)
-    tiles.push({ el, cards: new Map(lis.map((li) => [li.dataset.id!, li])), rot, elapsed: 0, offset: idx * (INTERVAL / 2), paused: false, bar: el.querySelector('.rot__progress i')! });
+    tiles.push({ el, cards: new Map(lis.map((li) => [li.dataset.id!, li])), rot: makeRotation(items), elapsed: 0, offset: idx * (INTERVAL / 2), bar: el.querySelector('.rot__progress i')!, fresh: true });
   });
 
-  const show = (t: Tile, item: PickItem, dir = 1) => {
+  const setHidden = (el: HTMLElement, hidden: boolean) => {
+    el.inert = hidden;
+    if (hidden) el.setAttribute('aria-hidden', 'true');
+    else el.removeAttribute('aria-hidden');
+  };
+  const show = (t: Tile, item: PickItem) => {
     const prev = t.cur && t.cards.get(t.cur.id);
     const next = t.cards.get(item.id)!;
     next.querySelectorAll('img').forEach((img) => (img.loading = 'eager'));
     if (prev && prev !== next) {
       prev.classList.remove('is-on');
-      prev.classList.toggle('is-out', dir > 0);
-      prev.setAttribute('aria-hidden', 'true');
-      prev.inert = true;
+      prev.classList.add('is-out');
+      setHidden(prev, true);
     }
     next.classList.remove('is-out');
     next.classList.add('is-on');
-    next.removeAttribute('aria-hidden');
-    next.inert = false;
+    setHidden(next, false);
     t.cur = item;
   };
   const otherOf = (t: Tile) => tiles.filter((x) => x !== t).map((x) => x.cur?.industry ?? '');
-  const advance = (t: Tile) => { show(t, t.rot.next(otherOf(t))); t.elapsed = 0; };
+  const advance = (t: Tile) => { show(t, t.rot.next(otherOf(t))); t.elapsed = 0; t.fresh = false; };
 
-  // start: pierwszy przykład inny niż pierwszy z poprzedniej wizyty i inny niż w drugim kafelku
+  // ===== tryb: jeden kafelek (telefon) albo dwa (komputer) =====
+  const duo = window.matchMedia('(min-width: 56rem)');
+  let solo = false, front = 0, soloElapsed = 0;
+  const setFront = (i: number) => {
+    front = i;
+    tiles.forEach((t, j) => {
+      t.el.classList.toggle('is-front', j === i);
+      setHidden(t.el, solo && j !== i);
+    });
+  };
+  /** Telefon: następny slajd = drugi kafelek z NOWYM przykładem (inna branża niż ta przed chwilą). */
+  const soloStep = () => {
+    const i = tiles.length > 1 ? (front + 1) % tiles.length : front;
+    const t = tiles[i];
+    if (t.fresh && i !== front) t.fresh = false; // pierwszy raz pokazujemy jego startowy przykład
+    else advance(t);
+    setFront(i);
+    soloElapsed = 0;
+  };
+  const applyMode = () => {
+    solo = !duo.matches && tiles.length > 1;
+    grid?.classList.toggle('is-solo', solo);
+    soloElapsed = 0;
+    tiles.forEach((t) => (t.elapsed = 0));
+    setFront(front);
+    if (!solo) tiles.forEach((t) => setHidden(t.el, false));
+  };
+  const next = (t: Tile) => (solo ? soloStep() : advance(t));
+
+  // ===== start =====
+  let paused = false;
+  const canRotate = tiles.length > 1 || tiles.some((t) => t.rot.size > 1);
   tiles.forEach((t) => {
     t.el.classList.add('is-live');
-    t.cards.forEach((li) => { li.setAttribute('aria-hidden', 'true'); li.inert = true; });
+    t.cards.forEach((li) => setHidden(li, true));
+    // pierwszy przykład: inny niż pierwszy z poprzedniej wizyty i inny niż w drugim kafelku
     const key = `gk-rot-first-${t.el.dataset.rot}`;
     const first = t.rot.next([store.get(key), ...otherOf(t)]);
     store.set(key, first.industry);
     show(t, first);
-    const multi = t.rot.size > 1;
-    const bar = t.el.querySelector<HTMLElement>('.rot__bar')!;
-    bar.hidden = !multi;
-    if (!multi) return;
-    // następny (przycisk) i przesunięcie palcem
-    t.el.querySelector('.rot__next')!.addEventListener('click', () => advance(t));
-    const pause = t.el.querySelector<HTMLButtonElement>('.rot__pause')!;
-    pause.addEventListener('click', () => {
-      t.paused = !t.paused;
-      pause.setAttribute('aria-pressed', String(t.paused));
-      pause.querySelector('.sr-only')!.textContent = t.paused ? 'Wznów zmienianie przykładów' : 'Zatrzymaj zmienianie przykładów';
+    t.el.querySelector<HTMLElement>('.rot__bar')!.hidden = !canRotate;
+    if (!canRotate) return;
+    t.el.querySelector('.rot__next')!.addEventListener('click', () => next(t));
+    t.el.querySelector('.rot__pause')!.addEventListener('click', () => {
+      paused = !paused;
+      document.querySelectorAll<HTMLButtonElement>('.rot__pause').forEach((b) => {
+        b.setAttribute('aria-pressed', String(paused));
+        b.querySelector('.sr-only')!.textContent = paused ? 'Wznów zmienianie przykładów' : 'Zatrzymaj zmienianie przykładów';
+      });
     });
     const list = t.el.querySelector<HTMLElement>('.rot__list')!;
     let x0 = 0, y0 = 0;
     list.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     list.addEventListener('touchend', (e) => {
       const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) advance(t);
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) next(t);
     }, { passive: true });
     // wstrzymanie, gdy ktoś czyta (mysz nad kafelkiem / fokus w środku)
     t.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') t.el.dataset.hold = '1'; });
@@ -264,25 +309,34 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
     t.el.addEventListener('focusin', () => (t.el.dataset.hold = '1'));
     t.el.addEventListener('focusout', () => delete t.el.dataset.hold);
   });
+  applyMode();
+  if (tiles[front]) tiles[front].fresh = false; // ten kafelek widać od startu — przy powrocie dostaje nowy przykład
+  duo.addEventListener('change', applyMode);
 
-  // zegar: kafelki zmieniają się tylko, gdy sekcja jest na ekranie (drugi z przesunięciem o pół interwału)
+  // ===== zegar (tylko gdy sekcja jest na ekranie i karta aktywna) =====
   let visible = false, last = 0;
   const section = document.getElementById('portfolio');
-  if (section && tiles.some((t) => t.rot.size > 1)) {
+  if (section && canRotate) {
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.15 }).observe(section);
     const tick = (now: number) => {
       const dt = last ? Math.min(100, now - last) : 0;
       last = now;
-      if (visible && !document.hidden) {
-        for (const t of tiles) {
-          if (t.rot.size < 2) continue;
-          const running = !t.paused && !t.el.dataset.hold;
-          if (running) {
-            if (t.offset > 0) t.offset -= dt;
-            else t.elapsed += dt;
+      if (visible && !document.hidden && !paused) {
+        if (solo) {
+          const t = tiles[front];
+          if (!t.el.dataset.hold) soloElapsed += dt;
+          if (soloElapsed >= INTERVAL) soloStep();
+          tiles[front].bar.style.setProperty('--p', String(Math.min(1, soloElapsed / INTERVAL)));
+        } else {
+          for (const t of tiles) {
+            if (t.rot.size < 2) continue;
+            if (!t.el.dataset.hold) {
+              if (t.offset > 0) t.offset -= dt;
+              else t.elapsed += dt;
+            }
+            if (t.elapsed >= INTERVAL) advance(t);
+            t.bar.style.setProperty('--p', String(Math.min(1, t.elapsed / INTERVAL)));
           }
-          if (t.elapsed >= INTERVAL) advance(t);
-          t.bar.style.setProperty('--p', String(Math.min(1, t.elapsed / INTERVAL)));
         }
       }
       requestAnimationFrame(tick);

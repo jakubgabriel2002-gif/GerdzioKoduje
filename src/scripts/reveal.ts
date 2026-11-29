@@ -10,7 +10,7 @@
 const SELECTOR = [
   'main .section-head',
   'main .packages > li',
-  'main .rot-grid > .rot',
+  'main .rot-grid',
   'main .steps > li',
   'main .process-note',
   'main .about > *',
@@ -25,7 +25,7 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scrub = !reduce && CSS.supports?.('animation-timeline: view()');
 
 /** Kafelki w listach wjeżdżają na zmianę z boków; nagłówki sekcji i pojedyncze bloki — od dołu. */
-const TILES = 'main .packages > li, main .rot-grid > .rot, main .steps > li, main .plans > li, main .faq-wrap > *, main .about > *';
+const TILES = 'main .packages > li, main .steps > li, main .plans > li, main .faq-wrap > *, main .about > *';
 
 if (scrub) {
   document.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {

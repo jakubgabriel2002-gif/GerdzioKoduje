@@ -3,7 +3,7 @@
  * Portfolio: tabela porównawcza pakietów + dema w dwóch zakładkach (Strony firmowe / Wizytówki).
  * Dane: `demos`, `packageComparison`, `packages` w src/config.ts.
  */
-import { demos, demoUrl, demoImage, demoPackage, packageComparison, formatPrice, type DemoVersion } from '../../config';
+import { demos, demoUrl, demoImage, demoPackage, packageComparison, formatPrice, realizacje, portfolioLimit, type DemoVersion } from '../../config';
 
 const wiz = demoPackage('wizytowka');
 const firm = demoPackage('firmowa');
@@ -12,6 +12,8 @@ const tabs: { v: DemoVersion; label: string; lead: string }[] = [
   { v: 'wizytowka', label: `${wiz.name}`, lead: 'Jedna dopracowana strona: o firmie, usługi, kontakt i mapa dojazdu.' },
 ];
 const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 'firmowa');
+/** Liczba kafelków w zakładce po losowaniu (bez JS widać wszystkie). */
+const shown = (v: DemoVersion) => Math.min(portfolioLimit, demos.length + realizacje.filter((x) => x.version === v).length);
 ---
 <section id="portfolio" class="section" aria-labelledby="portfolio-title">
   <div class="container">
@@ -48,7 +50,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
     <div class="ptabs" role="tablist" aria-label="Rodzaj dema" hidden>
       {tabs.map((t, i) => (
         <button type="button" role="tab" id={`ptab-${t.v}`} aria-controls={`ppanel-${t.v}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-          {t.label} <span class="ptabs__count">{demos.length}</span>
+          {t.label} <span class="ptabs__count">{shown(t.v)}</span>
         </button>
       ))}
     </div>
@@ -59,9 +61,27 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
           <h3>{t.label} <span class="dim">· od {formatPrice(demoPackage(t.v).price!)}</span></h3>
           <p class="muted">{t.lead}</p>
         </div>
-        <ul class="demos">
+        <ul class="demos" data-pick={t.v} data-limit={portfolioLimit}>
+          {realizacje.filter((x) => x.version === t.v).map((x, i) => (
+            <li class="demo-card" data-industry={x.industry} data-real="1" data-id={`r${i}`}>
+              <a href={x.url} class="demo-card__media" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener">
+                <img src={x.image} width="800" height="500" loading="lazy" decoding="async" alt="" />
+                <span class="demo-card__label demo-card__label--real">REALIZACJA · {x.industry}</span>
+              </a>
+              <span class="demo-card__meta">
+                <span class="demo-card__name">{x.name}</span>
+                <span class="demo-card__industry">{x.industry}</span>
+              </span>
+              <span class="demo-card__text">{x.text}</span>
+              <span class="demo-card__actions">
+                <a class="btn btn--sm" href={x.url} target="_blank" rel="noopener">
+                  Zobacz stronę<span class="sr-only"> — {x.name} (otwiera się w nowej karcie)</span> <span class="btn__arrow" aria-hidden="true">↗</span>
+                </a>
+              </span>
+            </li>
+          ))}
           {demos.map((d) => (
-            <li class="demo-card">
+            <li class="demo-card" data-industry={d.industry} data-id={d.slug}>
               <a href={demoUrl(d.slug, t.v)} class="demo-card__media" tabindex="-1" aria-hidden="true">
                 <img src={demoImage(d.slug, t.v)} width="800" height="500" loading="lazy" decoding="async" alt="" />
                 <span class="demo-card__label">DEMO · firma fikcyjna</span>
@@ -137,6 +157,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
   .demo-card__media:hover img { transform: scale(1.03); }
   .demo-card__media:hover { border-color: var(--border-strong); }
   .demo-card__label { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.3rem 0.65rem; border-radius: 999px; background: rgba(11, 11, 12, 0.88); color: var(--text); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; }
+  .demo-card__label--real { background: var(--accent); color: var(--accent-ink); }
   .demo-card__meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
   .demo-card__name { font-weight: 800; font-size: var(--step-1); letter-spacing: -0.02em; }
   .demo-card__industry { color: var(--text-dim); font-size: var(--step--1); }
@@ -155,6 +176,34 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 </style>
 
 <script>
+  import { pickPortfolio, type PickItem } from '../../scripts/portfolio-pick';
+
+  // Losowe kafelki w każdej zakładce: realizacje zastępują makiety, branże się nie powtarzają,
+  // a pierwsza pozycja różni się od pierwszej z poprzedniej wizyty i od pierwszej w drugiej zakładce.
+  const store = {
+    get: (k: string) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } },
+    set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* tryb prywatny */ } },
+  };
+  const firstThisVisit: string[] = [];
+  document.querySelectorAll<HTMLUListElement>('ul[data-pick]').forEach((ul) => {
+    const cat = ul.dataset.pick!;
+    const cards = Array.from(ul.children) as HTMLLIElement[];
+    const items: PickItem[] = cards.map((li) => ({ id: li.dataset.id!, industry: li.dataset.industry ?? '', real: li.dataset.real === '1' }));
+    const key = `gk-portfolio-first-${cat}`;
+    const picked = pickPortfolio(items, Number(ul.dataset.limit) || items.length, [store.get(key), ...firstThisVisit]);
+    const byId = new Map(cards.map((li) => [li.dataset.id!, li]));
+    cards.forEach((li) => (li.hidden = true));
+    picked.forEach((p) => {
+      const li = byId.get(p.id)!;
+      li.hidden = false;
+      ul.appendChild(li); // nowa kolejność
+    });
+    if (picked[0]) {
+      store.set(key, picked[0].industry);
+      firstThisVisit.push(picked[0].industry);
+    }
+  });
+
   // Zakładki portfolio (bez JS obie listy są widoczne jedna pod drugą).
   const list = document.querySelector<HTMLElement>('.ptabs');
   if (list) {

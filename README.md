@@ -83,6 +83,24 @@ i **Strona firmowa** (`/demo/<firma>/firmowa/` + 3 podstrony, z formularzem demo
 tabela porównawcza nad portfolio — w `packageComparison`. Treści i wygląd danej firmy: `src/demos/<firma>/`.
 Po zmianie wyglądu dem odśwież miniatury: `npm run build && npm run images`. Stare adresy `/demo/<firma>/` przekierowuje `public/_redirects`.
 
+**Losowanie w portfolio.** Każda zakładka pokazuje najwyżej `portfolioLimit` kafelków (`src/config.ts`), losowo przy każdej wizycie:
+branże się nie powtarzają, sąsiednie kafelki nigdy nie są z tej samej branży, a pierwszy kafelek różni się od pierwszego
+z poprzedniej wizyty i od pierwszego w drugiej zakładce (logika: `src/scripts/portfolio-pick.ts`).
+
+**Realizacje dla klientów** dopisujesz w `src/config.ts` → `realizacje` (nazwa, branża, wersja, adres, miniatura 800×500).
+Każda realizacja zastępuje w swojej zakładce jedną makietę — najpierw makietę z tej samej branży.
+
+### Filmy do relacji (Instagram Stories)
+
+```bash
+npm run build && npm run stories                  # wszystkie dema → stories/<firma>-<wersja>.mp4
+npm run stories -- barber-firmowa                 # tylko wybrane
+```
+
+1080×1920, 30 kl./s: demo w ramce telefonu, płynne przejazdy przez sekcje (w Stronie firmowej także menu i podstrona),
+pod spodem napis „To przykładowa makieta…” i wolne miejsce na naklejkę z linkiem (dodajesz w Instagramie).
+Wymaga Playwright (Chromium) i ffmpeg. Folder `stories/` nie trafia do repozytorium.
+
 ### Aplikacje
 
 Aplikacje są na **apps.gerdziokoduje.pl** (osobne repo `gerdziokoduje-apps`, tam jest instrukcja dodawania).

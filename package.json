@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "images": "node scripts/generate-images.mjs",
+    "stories": "node scripts/stories.mjs",
     "cf:dev": "npm run build && wrangler pages dev dist --compatibility-date=2026-11-01"
   },
   "dependencies": {

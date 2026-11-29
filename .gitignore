@@ -7,3 +7,5 @@ dist
 .wrangler
 .astro
 .DS_Store
+stories
+scripts/.stories-config.mjs

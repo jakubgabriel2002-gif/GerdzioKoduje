@@ -20,32 +20,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
   <div class="container">
     <div class="section-head">
       <h2 id="portfolio-title">Zobacz, jak to może wyglądać</h2>
-      <p>Przykładowe strony w dwóch pakietach — {firm.name} i {wiz.name}. Przykłady same się zmieniają, możesz też przewinąć palcem.</p>
-    </div>
-
-    <div class="compare-wrap">
-      <table class="compare">
-        <caption class="sr-only">Porównanie pakietów {wiz.name} i {firm.name}</caption>
-        <thead>
-          <tr>
-            <th scope="col"><span class="sr-only">Funkcja</span></th>
-            <th scope="col">{wiz.name}<span class="compare__price">od {formatPrice(wiz.price!)}</span></th>
-            <th scope="col" class="compare__hl">{firm.name}<span class="compare__price">od {formatPrice(firm.price!)}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {packageComparison.map(([label, a, b]) => (
-            <tr>
-              <th scope="row">{label}</th>
-              {[a, b].map((v, i) => (
-                <td class:list={{ compare__hl: i === 1 }}>
-                  {v === true ? <span class="yes" role="img" aria-label="tak"></span> : v === false ? <span class="no" role="img" aria-label="nie">—</span> : v}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <p>Przykładowe strony w dwóch pakietach — {firm.name} i {wiz.name}. Przykłady same się zmieniają, możesz też przesunąć palcem.</p>
     </div>
 
     <div class="rot-grid">
@@ -113,12 +88,40 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
         );
       })}
     </div>
+    <a class="to-compare" href="#porownanie">Zobacz porównanie pakietów <span class="to-compare__arrow" aria-hidden="true">↓</span></a>
+
+    <h3 id="porownanie" class="compare-title">Porównanie pakietów</h3>
+    <div class="compare-wrap">
+      <table class="compare">
+        <caption class="sr-only">Porównanie pakietów {wiz.name} i {firm.name}</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Funkcja</span></th>
+            <th scope="col">{wiz.name}<span class="compare__price">od {formatPrice(wiz.price!)}</span></th>
+            <th scope="col" class="compare__hl">{firm.name}<span class="compare__price">od {formatPrice(firm.price!)}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {packageComparison.map(([label, a, b]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              {[a, b].map((v, i) => (
+                <td class:list={{ compare__hl: i === 1 }}>
+                  {v === true ? <span class="yes" role="img" aria-label="tak"></span> : v === false ? <span class="no" role="img" aria-label="nie">—</span> : v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
   </div>
 </section>
 
 <style>
   /* Tabela porównawcza */
-  .compare-wrap { overflow-x: auto; margin-bottom: clamp(2.5rem, 2rem + 2vw, 3.5rem); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--bg-raised); }
+  .compare-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--bg-raised); }
   .compare { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
   .compare th, .compare td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
   .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
@@ -137,6 +140,19 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
     .compare td { width: 26%; }
   }
 
+
+  /* Strzałka do porównania (pod przykładami) i nagłówek porównania */
+  .to-compare {
+    display: flex; width: fit-content; align-items: center; gap: 0.6rem; margin: 1.5rem auto 0; min-height: 2.75rem; padding: 0.55rem 1.2rem;
+    border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text); font-weight: 800; font-size: var(--step--1); text-decoration: none;
+  }
+  .to-compare:hover { border-color: var(--accent); }
+  .to-compare__arrow { display: inline-block; color: var(--accent); font-size: 1.1em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .to-compare__arrow { animation: nudge 1.6s ease-in-out infinite; }
+  }
+  @keyframes nudge { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(4px); } }
+  .compare-title { margin: clamp(3rem, 2.5rem + 2vw, 4rem) 0 1rem; font-size: var(--step-1); }
 
   /* ===== Dwa rotujące kafelki (mobile first: jeden pod drugim) ===== */
   .rot-grid { display: grid; gap: 1.25rem; }

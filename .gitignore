@@ -9,3 +9,5 @@ dist
 .DS_Store
 stories
 scripts/.stories-config.mjs
+recordings
+recordings.zip

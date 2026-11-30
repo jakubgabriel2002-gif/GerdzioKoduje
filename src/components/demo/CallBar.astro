@@ -1,0 +1,26 @@
+---
+/**
+ * Pasek „Zadzwoń” przyklejony do dołu ekranu — tylko na telefonie. Strona dostaje dolny margines o wysokości
+ * paska (nic nie jest zasłonięte), a pasek ma odstęp na „safe area” iPhone'a (pasek gestów).
+ */
+import CallButton from './CallButton.astro';
+---
+<div class="d-callbar">
+  <CallButton class="d-callbar__btn" />
+</div>
+
+<style is:global>
+  .d-callbar { display: none; }
+  @media (max-width: 47.99rem) {
+    .d-callbar {
+      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      padding: 0.65rem max(1rem, env(safe-area-inset-right)) calc(0.65rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+      background: var(--d-callbar-bg, color-mix(in srgb, var(--d-bg) 88%, transparent));
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--d-line, rgba(0, 0, 0, 0.1));
+    }
+    .d-callbar .d-call { max-width: none; min-height: 3.25rem; }
+    /* miejsce na pasek pod treścią strony */
+    .demo:has(.d-callbar) { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+  }
+</style>

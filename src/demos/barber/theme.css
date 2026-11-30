@@ -41,6 +41,10 @@
 .b-hero__in { display: grid; justify-items: center; }
 .b-hero h1 { font-size: clamp(2.5rem, 1.7rem + 4.2vw, 5rem); font-weight: 700; }
 .b-lead { margin-top: 1.5rem; max-width: 32rem; color: var(--d-muted); font-size: 1.1rem; }
+/* Przycisk „Zadzwoń” (CallButton) w stylu zakładu: złoto, kanciasto, wersaliki */
+.demo--barber { --d-call-bg: #c9a24a; --d-call-text: #141210; --d-call-radius: 0; --d-call-transform: uppercase; --d-call-spacing: 0.14em; --d-call-shadow: rgba(201, 162, 74, 0.45); --d-callbar-bg: rgba(20, 18, 16, 0.9); }
+.b-call { margin-top: 2rem; font-size: 1rem; }
+.b-call + .b-cta { margin-top: 1.25rem; }
 .b-cta { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: center; margin-top: 2.25rem; }
 .b-btn, .demo--barber .d-btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.75rem 1.75rem;

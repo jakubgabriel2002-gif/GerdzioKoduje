@@ -9,7 +9,7 @@ const { title, description, themeColor, theme, firm, version } = Astro.props;
 <!doctype html>
 <html lang="pl">
   <head>
-    <Head title={title} description={description} themeColor={themeColor} />
+    <Head title={title} description={description} themeColor={themeColor} cover />
     <script is:inline>document.documentElement.classList.add('d-js');</script>
   </head>
   <body class:list={['demo', `demo--${theme}`]}>
@@ -40,6 +40,8 @@ const { title, description, themeColor, theme, firm, version } = Astro.props;
   .demo a { color: var(--d-link, var(--d-accent)); }
   .demo :focus-visible { outline: 3px solid var(--d-focus, var(--d-accent)); outline-offset: 3px; }
   .d-container { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+  /* viewport-fit=cover: boczne „safe area” (iPhone w poziomie) */
+  .demo { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
   .d-section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
   .d-skip { position: absolute; left: 1rem; top: -100px; z-index: 200; background: #fff; color: #000; padding: 0.5rem 1rem; }
   .d-skip:focus { top: 3.5rem; }

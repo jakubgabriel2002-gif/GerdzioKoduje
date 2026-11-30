@@ -4,6 +4,7 @@ import DemoForm from '../../components/demo/DemoForm.astro';
 import DemoMap from '../../components/demo/DemoMap.astro';
 import DemoHours from '../../components/demo/DemoHours.astro';
 import DemoContact from '../../components/demo/DemoContact.astro';
+import CallButton from '../../components/demo/CallButton.astro';
 import { demoUrl } from '../../config';
 
 interface Props { part: string }
@@ -47,6 +48,7 @@ const reviews = [
         <p class="f-pill">Gabinet fizjoterapii · Przykładowo</p>
         <h1>Wróć do ruchu bez bólu.</h1>
         <p class="f-lead">Szukamy przyczyny, a nie tylko gasimy objawy. Każdą terapię zaczynamy od rozmowy i badania — potem dostajesz jasny plan.</p>
+        <CallButton class="f-call" />
         <div class="f-cta">
           <a class="f-btn" href={url('zapisy')}>Umów pierwszą wizytę</a>
           <a class="f-btn f-btn--soft" href={url('terapie')}>Zobacz terapie</a>
@@ -72,8 +74,8 @@ const reviews = [
           <li><span>Adres</span>ul. Przykładowa 1</li>
           <li><span>Pn–czw</span>8:00 – 20:00</li>
         </ul>
+        <CallButton class="f-call" />
         <div class="f-cta">
-          <a class="f-btn" href="tel:000000000">Zadzwoń i umów się</a>
           <a class="f-btn f-btn--soft" href="#uslugi">Cennik</a>
         </div>
       </div>

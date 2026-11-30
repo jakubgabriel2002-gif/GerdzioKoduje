@@ -4,6 +4,7 @@ import DemoForm from '../../components/demo/DemoForm.astro';
 import DemoMap from '../../components/demo/DemoMap.astro';
 import DemoHours from '../../components/demo/DemoHours.astro';
 import DemoContact from '../../components/demo/DemoContact.astro';
+import CallButton from '../../components/demo/CallButton.astro';
 import { demoUrl } from '../../config';
 
 interface Props { part: string }
@@ -64,6 +65,7 @@ const services = menu.flatMap((g) => g.items.map((i) => i.name));
       <p class="b-eyebrow">Barber shop · Przykładowo</p>
       <h1><span>Klasyczne strzyżenie.</span><br /><em>Bez pośpiechu.</em></h1>
       <p class="b-lead">Męskie strzyżenia, broda i golenie brzytwą w kameralnym zakładzie na trzy fotele.</p>
+      <CallButton class="b-call" />
       <div class="b-cta">
         <a class="b-btn" href={url('rezerwacja')}>Zarezerwuj wizytę</a>
         <a class="b-link" href={url('cennik')}>Zobacz cennik</a>
@@ -84,8 +86,8 @@ const services = menu.flatMap((g) => g.items.map((i) => i.name));
         <li><span>Adres</span>ul. Przykładowa 1</li>
         <li><span>Wt–pt</span>10:00 – 20:00</li>
       </ul>
+      <CallButton class="b-call" />
       <div class="b-cta">
-        <a class="b-btn" href="tel:000000000">Zadzwoń i umów się</a>
         <a class="b-link" href="#uslugi">Cennik</a>
       </div>
     </div>

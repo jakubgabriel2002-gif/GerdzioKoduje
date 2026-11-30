@@ -206,13 +206,16 @@ export type Demo = {
   text: string;
   /** Opis wersji „Wizytówka”. */
   textWiz: string;
-  /** Podstrony wersji „Strona firmowa” (pierwsza = strona startowa, path ''). */
+  /** Podstrony wersji „Strona firmowa” (pierwsza = strona startowa, path ''; ostatnia = rezerwacja / zapisy). */
   pages: { path: string; label: string }[];
+  /** Tekst przycisku rezerwacji w pasku na dole ekranu (telefon). */
+  book: string;
 };
 
 export const demos: Demo[] = [
   {
     slug: 'beauty',
+    book: 'Zarezerwuj wizytę',
     name: 'Atelier Malwa',
     industry: 'Salon kosmetyczny',
     text: 'Kosmetyka, paznokcie, brwi i rzęsy. Elegancki cennik, opinie klientek i prośba o termin.',
@@ -226,6 +229,7 @@ export const demos: Demo[] = [
   },
   {
     slug: 'trener',
+    book: 'Umów trening próbny',
     name: 'Forma Od Podstaw',
     industry: 'Trener personalny',
     text: 'Treningi 1:1 i prowadzenie online. Pakiety, metoda pracy, postępy i zapis na trening próbny.',
@@ -239,6 +243,7 @@ export const demos: Demo[] = [
   },
   {
     slug: 'restauracja',
+    book: 'Zarezerwuj stolik',
     name: 'Bistro Kminek',
     industry: 'Restauracja',
     text: 'Kuchnia sezonowa. Menu z zakładkami, danie dnia, przyjęcia i rezerwacja stolika.',
@@ -252,6 +257,7 @@ export const demos: Demo[] = [
   },
   {
     slug: 'barber',
+    book: 'Zarezerwuj wizytę',
     name: 'Brzytwa & Grzebień',
     industry: 'Barber shop',
     text: 'Klasyczny barber z charakterem. Strzyżenia, broda, golenie brzytwą i rezerwacja terminu.',
@@ -265,6 +271,7 @@ export const demos: Demo[] = [
   },
   {
     slug: 'fizjo',
+    book: 'Umów wizytę',
     name: 'Fizjo Równowaga',
     industry: 'Gabinet fizjoterapii',
     text: 'Spokojna, czytelna strona gabinetu. Terapie, zespół, cennik i zapis na pierwszą wizytę.',

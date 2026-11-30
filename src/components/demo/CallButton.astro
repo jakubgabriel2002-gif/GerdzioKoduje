@@ -18,7 +18,7 @@ const { label = 'Zadzwoń', class: cls = '' } = Astro.props;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem;
     min-height: 3.6rem; padding: 0.9rem 2rem; width: 100%; max-width: 24rem;
     background: var(--d-call-bg, var(--dh-cta-bg, var(--d-accent))); color: var(--d-call-text, var(--dh-cta-text, #fff)) !important;
-    border-radius: var(--d-call-radius, 999px); text-decoration: none !important;
+    border-radius: var(--d-call-radius, var(--dh-cta-radius, 999px)); text-decoration: none !important;
     font-family: var(--d-call-font, inherit); font-weight: 700; font-size: 1.15rem; letter-spacing: var(--d-call-spacing, 0.01em);
     text-transform: var(--d-call-transform, none);
     box-shadow: 0 12px 28px -12px var(--d-call-shadow, rgba(0, 0, 0, 0.45));

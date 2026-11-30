@@ -1,26 +1,46 @@
 ---
 /**
- * Pasek „Zadzwoń” przyklejony do dołu ekranu — tylko na telefonie. Strona dostaje dolny margines o wysokości
- * paska (nic nie jest zasłonięte), a pasek ma odstęp na „safe area” iPhone'a (pasek gestów).
+ * Pasek na dole ekranu (tylko telefon) w demach: „Zadzwoń” + przycisk rezerwacji z branżową etykietą
+ * (config: demos[].book). Strona firmowa → podstrona rezerwacji / zapisów (ostatnia w `pages`),
+ * Wizytówka → sekcja kontaktu (#kontakt). Na samej stronie rezerwacji zostaje tylko „Zadzwoń”.
+ * Strona dostaje dolny margines o wysokości paska (nic nie jest zasłonięte), pasek ma odstęp na safe-area.
  */
 import CallButton from './CallButton.astro';
+import { demos, demoUrl, type DemoVersion } from '../../config';
+interface Props { firm: string; version: DemoVersion; page?: string }
+const { firm, version, page = '' } = Astro.props;
+const d = demos.find((x) => x.slug === firm)!;
+const bookPage = d.pages.at(-1)!.path;
+const book = version === 'firmowa'
+  ? (page === bookPage ? null : { href: demoUrl(firm, 'firmowa', bookPage), label: d.book })
+  : { href: '#kontakt', label: d.book };
 ---
-<div class="d-callbar">
-  <CallButton class="d-callbar__btn" />
+<div class:list={['d-callbar', { 'd-callbar--duo': book }]}>
+  <CallButton class="d-callbar__call" />
+  {book && <a class="d-book" href={book.href}>{book.label}</a>}
 </div>
 
 <style is:global>
   .d-callbar { display: none; }
   @media (max-width: 47.99rem) {
     .d-callbar {
-      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      display: grid; gap: 0.6rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
       padding: 0.65rem max(1rem, env(safe-area-inset-right)) calc(0.65rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
       background: var(--d-callbar-bg, color-mix(in srgb, var(--d-bg) 88%, transparent));
       -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
       border-top: 1px solid var(--d-line, rgba(0, 0, 0, 0.1));
     }
-    .d-callbar .d-call { max-width: none; min-height: 3.25rem; }
-    /* miejsce na pasek pod treścią strony */
+    .d-callbar--duo { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); }
+    .d-callbar .d-call { max-width: none; min-height: 3.25rem; padding-inline: 0.75rem; font-size: 1rem; }
+    /* przy dwóch przyciskach „Zadzwoń” jest obrysem, rezerwacja — pełnym kolorem */
+    .d-callbar--duo .d-call { background: transparent; color: var(--d-text) !important; box-shadow: inset 0 0 0 2px var(--d-call-bg, var(--dh-cta-bg, var(--d-accent))); }
+    .d-book {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.6rem 0.9rem; text-align: center; line-height: 1.15;
+      background: var(--d-call-bg, var(--dh-cta-bg, var(--d-accent))); color: var(--d-call-text, var(--dh-cta-text, #fff)) !important;
+      border-radius: var(--d-call-radius, var(--dh-cta-radius, 999px)); text-decoration: none !important; font-weight: 700; font-size: 1rem;
+      font-family: var(--d-call-font, inherit); text-transform: var(--d-call-transform, none); letter-spacing: var(--d-call-spacing, 0.01em);
+      box-shadow: 0 12px 28px -12px var(--d-call-shadow, rgba(0, 0, 0, 0.45));
+    }
     .demo:has(.d-callbar) { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
   }
 </style>

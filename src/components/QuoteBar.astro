@@ -1,0 +1,39 @@
+---
+/**
+ * „Wyceń stronę” przyklejone do dołu ekranu — tylko na telefonie, na stronach marki.
+ * Chowa się, gdy na ekranie jest już formularz wyceny (#kontakt) albo stopka. Strona ma dolny margines o wysokości
+ * paska, więc nic nie jest zasłonięte; odstęp na safe-area (pasek gestów iPhone'a).
+ */
+---
+<div class="quote-bar" data-quote-bar>
+  <a class="btn quote-bar__btn" href="/dla-firm#kontakt">Wyceń stronę <span class="btn__arrow" aria-hidden="true">→</span></a>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-quote-bar]');
+  if (bar) {
+    const watched = [document.getElementById('kontakt'), document.querySelector('.site-footer, footer')].filter(Boolean) as Element[];
+    const on = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.isIntersecting ? on.add(e.target) : on.delete(e.target));
+      bar.classList.toggle('is-away', on.size > 0);
+    }, { threshold: 0.05 });
+    watched.forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .quote-bar { display: none; }
+  @media (max-width: 47.99rem) {
+    .quote-bar {
+      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+      background: rgba(11, 11, 12, 0.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s;
+    }
+    .quote-bar.is-away { transform: translateY(110%); opacity: 0; pointer-events: none; }
+    .quote-bar__btn { width: 100%; min-height: 3.25rem; }
+    :global(body:has(.quote-bar)) { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  }
+</style>

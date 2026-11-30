@@ -25,8 +25,11 @@ const OUT = join(ROOT, 'stories');
 const TMP = join(OUT, '.frames');
 const FPS = 30;
 const VW = 390, VH = 693, DPR = 2; // ekran telefonu (9:16)
-// geometria kadru 1080×1920 (górne ~220 px i dolne ~140 px zasłania interfejs Instagrama)
-const SCREEN = { x: 209, y: 330, w: 662, h: 1176, r: 46 };
+// geometria kadru 1080×1920. Górne ~230 px (pasek postępu, profil) i dolne ~250 px (odpowiedź, reakcje)
+// zasłania interfejs Instagrama, więc napis i MIEJSCE NA NAKLEJKĘ Z LINKIEM są u góry, nad telefonem:
+// ramka na naklejkę: y ≈ 490–610 px (środek kadru w poziomie).
+const SCREEN = { x: 248, y: 650, w: 585, h: 1040, r: 40 };
+const SLOT = { y: 490, h: 120, w: 640 };
 const PORT = 4391;
 
 const require = createRequire(import.meta.url);
@@ -72,13 +75,16 @@ function overlayHtml(kind, job) {
       mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 75%)}
     .glow{position:absolute;left:50%;top:${S.y + S.h / 2}px;width:1100px;height:1300px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(34,224,122,.20),transparent)}
     .shadow{position:absolute;left:${S.x}px;top:${S.y}px;width:${S.w}px;height:${S.h}px;border-radius:${S.r + 14}px;box-shadow:0 40px 120px -20px rgba(0,0,0,.9),0 0 0 16px #1a1a1d}
-    .top{position:absolute;top:228px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px;font-size:30px}
+    .top{position:absolute;top:238px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px;font-size:30px}
     .brand b{font-weight:800}.brand .g{color:#22e07a}
     .chip{padding:10px 20px;border-radius:999px;border:2px solid rgba(34,224,122,.55);background:rgba(34,224,122,.12);color:#22e07a;font-weight:800;font-size:25px;letter-spacing:.02em}
-    .cap{position:absolute;top:${S.y + S.h + 40}px;left:60px;right:60px;text-align:center}
+    .cap{position:absolute;top:312px;left:50px;right:50px;text-align:center}
     .cap .a{font-size:46px;font-weight:800;letter-spacing:-.01em}
-    .cap .b{margin-top:12px;font-size:33px;color:#b9b9b3}
-    .cap .c{margin-top:8px;font-size:35px;font-weight:800;color:#22e07a}
+    .cap .b{margin-top:8px;font-size:32px;color:#c9c9c2}
+    .cap .c{margin-top:14px;font-size:36px;font-weight:800;color:#22e07a}
+    /* miejsce na naklejkę z linkiem (dodawaną w Instagramie) — wyraźna, świecąca ramka */
+    .slot{position:absolute;left:${(1080 - SLOT.w) / 2}px;top:${SLOT.y}px;width:${SLOT.w}px;height:${SLOT.h}px;border-radius:999px;
+      border:4px solid #22e07a;background:rgba(34,224,122,.10);box-shadow:0 0 0 10px rgba(34,224,122,.12),0 0 60px rgba(34,224,122,.45)}
   </style></head><body>
     <div class="grid"></div><div class="glow"></div><div class="shadow"></div>
     <div class="top"><span class="brand"><b><span class="g">&lt;/</span>G<span class="g">&gt;</span></b> gerdzio<span class="g">koduje</span></span>
@@ -88,6 +94,7 @@ function overlayHtml(kind, job) {
       <div class="b">Chcesz taką stronę dla swojej firmy?</div>
       <div class="c">Kliknij link poniżej ↓</div>
     </div>
+    <div class="slot"></div>
   </body></html>`;
 }
 

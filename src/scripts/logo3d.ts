@@ -1,13 +1,11 @@
 /**
- * Logo „</G>” w 3D jako tło strony (Dla firm, Nauka) — Three.js.
+ * Logo „</G>” w 3D w hero (Dla firm, Nauka) — Three.js, warstwa przyklejona do ekranu (BgLogo).
  *
- * Na górze strony logo stoi w miejscu „kotwicy” w nagłówku (element [data-logo-anchor]).
- * Przy przewijaniu w dół (powiązane z przewijaniem, w obie strony):
- *   1) logo się ROZWARSTWIA — każdy znak to 3 warstwy, które rozjeżdżają się w głąb, a logo obraca się bokiem,
- *   2) przesuwa się na środek ekranu i zostaje z tyłu jako tło,
- *   3) dalej się ROZMYWA i przygasa — do ok. 55% długości strony, potem zostaje rozmyte.
- * Przy przewijaniu w górę wszystko się zwija z powrotem.
- * Na wejściu logo 3D „łapie ostrość” (z rozmycia do ostrego) — zastępuje płaskie logo, które jest widoczne od razu.
+ * Na górze strony logo stoi dokładnie w miejscu kotwicy [data-logo-anchor].
+ * Przy przewijaniu w dół (powiązane z przewijaniem, w obie strony) logo ROZPADA SIĘ NA BOKI:
+ * „<” i „/” odjeżdżają w lewo, „G” i „>” w prawo, warstwy rozwarstwiają się w głąb, a całość znika,
+ * zanim hero zniknie z ekranu. Potem nic nie jest rysowane. Powrót na górę składa logo z powrotem.
+ * Na wejściu logo 3D „łapie ostrość” i zastępuje płaskie logo SVG.
  * Mobile first: mniejsza rozdzielczość na telefonie, rysuje tylko gdy coś się zmienia, pauza w tle.
  * Kształty przeliczone z favicon.svg (te same ścieżki, siatka 64×64).
  */
@@ -97,7 +95,6 @@ const smooth = (a: number, b: number, x: number) => {
   const t = clamp01((x - a) / Math.max(1e-6, b - a));
   return t * t * (3 - 2 * t);
 };
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onReady?: () => void) {
   const mobile = window.matchMedia('(max-width: 47.99rem)').matches;
@@ -174,8 +171,9 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
 
   // ===== geometria ekranu =====
   let vw = 1, vh = 1, worldH = 1, worldW = 1;
-  let startX = 0, startY = 0, startScale = 1; // logo w miejscu kotwicy (na górze strony)
-  let bgScale = 1; // logo jako tło (po przewinięciu)
+  let startX = 0, startY = 0, startScale = 1; // logo w miejscu kotwicy (w hero)
+  let pxToWorld = 1;
+  let burstEnd = 1; // przewinięcie (px), przy którym logo jest już całkiem rozsunięte i schowane
   const measure = () => {
     vw = layer.clientWidth || window.innerWidth;
     vh = layer.clientHeight || window.innerHeight;
@@ -184,30 +182,31 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
     camera.updateProjectionMatrix();
     worldH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
     worldW = worldH * camera.aspect;
-    const pxToWorld = worldW / vw;
+    pxToWorld = worldW / vw;
     if (anchor) {
       const r = anchor.getBoundingClientRect();
       const top = r.top + window.scrollY; // pozycja w dokumencie (logo jest „przyklejone” do ekranu, więc liczymy dla scroll=0)
       startX = (r.left + r.width / 2 - vw / 2) * pxToWorld;
       startY = -(top + r.height / 2 - vh / 2) * pxToWorld;
       startScale = Math.min((r.width * 0.86 * pxToWorld) / size.x, (r.height * 0.86 * pxToWorld) / size.y);
+      const header = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
+      burstEnd = Math.max(vh * 0.25, top + r.height - header); // gotowe, zanim kotwica zniknie pod paskiem
     } else {
       startX = 0; startY = 0; startScale = (vw * 0.6 * pxToWorld) / size.x;
+      burstEnd = vh * 0.6;
     }
-    bgScale = Math.min((vw * (mobile ? 0.62 : 0.34) * pxToWorld) / size.x, (vh * 0.5 * pxToWorld) / size.y);
     dirty = true;
   };
 
   // ===== stan (cele z przewijania + wygładzanie) =====
-  const cur = { e: 0, b: 0, px: 0, py: 0 };
-  const tgt = { e: 0, b: 0, px: 0, py: 0 };
+  // e: rozpad (0 = logo złożone w hero, 1 = kawałki rozjechane na boki i schowane); s: przewinięcie (px)
+  const cur = { e: 0, s: 0, px: 0, py: 0 };
+  const tgt = { e: 0, s: 0, px: 0, py: 0 };
   let dirty = true;
   const readScroll = () => {
     const y = window.scrollY;
-    const max = Math.max(1, document.documentElement.scrollHeight - vh);
-    tgt.e = smooth(vh * 0.04, vh * 0.85, y); // rozwarstwienie: pierwsze ~0,85 ekranu
-    const blurEnd = Math.max(vh * 1.1, max * 0.55); // rozmycie do ~55% strony, potem stoi
-    tgt.b = smooth(vh * 0.45, blurEnd, y);
+    tgt.s = Math.min(y, burstEnd * 1.5);
+    tgt.e = smooth(vh * 0.02, burstEnd, y);
   };
   window.addEventListener('scroll', readScroll, { passive: true });
 
@@ -225,12 +224,12 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
   // fonty / obrazki mogą jeszcze przesunąć nagłówek — mierzymy ponownie, gdy się wczytają
   document.fonts?.ready.then(measure);
   if (document.readyState !== 'complete') window.addEventListener('load', measure, { once: true });
-  Object.assign(cur, { e: tgt.e, b: tgt.b });
+  Object.assign(cur, { e: tgt.e, s: tgt.s });
 
   // wejście: z rozmycia do ostrości (krótko — płaskie logo jest już na ekranie)
   const FOCUS = 0.7;
   let t0 = -1, frames = 0, last = 0;
-  let lastBlur = -1, lastOpacity = -1, lowRes = false;
+  let lastBlur = -1, lastOpacity = -1;
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
@@ -243,55 +242,51 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
     // wygładzanie (niezależne od liczby klatek)
     const a = 1 - Math.pow(1 - 0.14, dt * 60);
     let moving = false;
-    for (const key of ['e', 'b', 'px', 'py'] as const) {
+    for (const key of ['e', 's', 'px', 'py'] as const) {
       const d = tgt[key] - cur[key];
-      if (Math.abs(d) > 0.0005) { cur[key] += d * a; moving = true; } else cur[key] = tgt[key];
+      if (Math.abs(d) > (key === 's' ? 0.5 : 0.0005)) { cur[key] += d * a; moving = true; } else cur[key] = tgt[key];
     }
     const introOn = t < FOCUS + 0.1;
-    const wobble = cur.b < 0.98; // kołysanie wyłączamy, gdy logo jest już rozmyte (oszczędność baterii)
+    const hidden = cur.e > 0.995; // całkiem rozsunięte → nic nie rysujemy (bateria)
+    const wobble = !hidden;
     if (!moving && !introOn && !wobble && !dirty) return;
     dirty = false;
 
-    const e = cur.e, b = cur.b;
-    // pozycja i skala: z kotwicy → na środek ekranu (tło)
-    const m = smooth(0, 1, e * 0.85 + b * 0.6);
-    root.position.set(mix(startX, 0, m), mix(startY, 0, m), 0);
-    root.scale.setScalar(mix(startScale, bgScale, m));
+    const e = cur.e;
+    const ee = e * e * (3 - 2 * e);
+    // logo jest „przyklejone” do swojego miejsca w hero (jedzie razem ze stroną, nie nachodzi na tytuł)
+    root.position.set(startX, startY + cur.s * pxToWorld, 0);
+    root.scale.setScalar(startScale);
 
-    spin.rotation.y = (wobble ? Math.sin(t * 0.45) * 0.18 * (1 - e) : 0) + cur.px * 0.3 + e * 0.62 - b * 0.25;
-    spin.rotation.x = (wobble ? Math.sin(t * 0.33) * 0.05 : 0) + cur.py * 0.15 - e * 0.28 + b * 0.1;
-    spin.rotation.z = e * -0.08;
+    spin.rotation.y = (wobble ? Math.sin(t * 0.45) * 0.18 * (1 - e) : 0) + cur.px * 0.3 * (1 - e) + e * 0.35;
+    spin.rotation.x = (wobble ? Math.sin(t * 0.33) * 0.05 * (1 - e) : 0) + cur.py * 0.15 * (1 - e) - e * 0.2;
+    spin.rotation.z = 0;
 
+    // rozpad na boki: „<” i „/” w lewo, „G” i „>” w prawo — aż za krawędź ekranu; warstwy rozwarstwiają się w głąb
+    const out = (worldW * 0.75) / startScale;
     for (const p of parts) {
       const [sx, sy] = PIECES[p.piece].spread;
-      const layerOff = (1 - p.k) * 1.5 * e; // przód do przodu, tył do tyłu
-      const sp = mobile ? 0.55 : 0.8; // jak daleko rozjeżdżają się znaki
-      const fl = wobble ? Math.sin(t * 1.2 + p.piece * 1.7) * 0.04 : 0;
+      const dir = sx < 0 ? -1 : 1;
+      const far = out * (0.75 + Math.abs(sx) * 0.35) * ee;
+      const fl = wobble ? Math.sin(t * 1.2 + p.piece * 1.7) * 0.04 * (1 - e) : 0;
       p.mesh.position.set(
-        p.base.x + sx * sp * e + (1 - p.k) * 0.35 * e,
-        p.base.y + sy * sp * e + fl + (1 - p.k) * 0.2 * e,
-        p.base.z + layerOff,
+        p.base.x + dir * far + (1 - p.k) * 0.6 * dir * ee,
+        p.base.y + sy * 0.9 * ee + fl,
+        p.base.z + (1 - p.k) * 2.2 * ee,
       );
-      p.mesh.rotation.set(0, (p.piece - 1.5) * 0.12 * e, 0);
+      p.mesh.rotation.set(sy * 0.6 * ee, dir * 0.9 * ee, -dir * 0.25 * ee);
     }
 
-    // rozmycie i przygaszenie (CSS — tanie dla GPU); przy mocnym rozmyciu rysujemy w mniejszej rozdzielczości
-    // w trakcie rozwarstwiania lekko przygasa (tekst zostaje czytelny), potem rozmywa się do końca
-    const blur = Math.round((e * (mobile ? 1.5 : 3) + b * (mobile ? 8 : 12)) * 10) / 10;
-    const opacity = Math.round(Math.max(0.34, 1 - e * 0.5 - b * 0.2) * 100) / 100;
+    // w trakcie rozpadu lekkie rozmycie ruchu, na końcu całkowite zniknięcie
+    const blur = Math.round(ee * (mobile ? 2.5 : 4) * 10) / 10;
+    const opacity = Math.round((1 - smooth(0.55, 1, e)) * 100) / 100;
     // „łapanie ostrości” na wejściu: dodatkowe rozmycie i przezroczystość znikają w FOCUS s
     const f = clamp01(t / FOCUS), fe = 1 - Math.pow(1 - f, 3);
     const blurAll = Math.round((blur + (1 - fe) * 4) * 10) / 10;
     const opAll = Math.round(opacity * fe * 100) / 100;
     if (blurAll !== lastBlur) { canvas.style.filter = blurAll > 0 ? `blur(${blurAll}px)` : ''; lastBlur = blurAll; }
     if (opAll !== lastOpacity) { canvas.style.opacity = String(opAll); lastOpacity = opAll; }
-    const wantLow = b > 0.45;
-    if (wantLow !== lowRes) {
-      lowRes = wantLow;
-      renderer.setPixelRatio(lowRes ? Math.min(DPR, 0.75) : DPR);
-      renderer.setSize(vw, vh, false);
-    }
-    renderer.render(scene, camera);
+    if (hidden) { canvas.style.visibility = 'hidden'; } else { canvas.style.visibility = ''; renderer.render(scene, camera); }
     if (fe > 0.55 && onReady) { onReady(); onReady = undefined; } // 3D już dobrze widoczne → dopiero teraz chowamy płaskie logo
   };
 

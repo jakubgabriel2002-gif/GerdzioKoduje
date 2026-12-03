@@ -1,18 +1,12 @@
 ---
 /**
- * Nagłówek sekcji: etykieta techniczna (indeks „01 / 06”, nazwa, linia konstrukcyjna) + duży tytuł + opcjonalny lead.
- * Tytuł odsłania się maską przy przewijaniu (reveal.ts → data-scrub="mask").
+ * Nagłówek sekcji: duży tytuł + opcjonalny lead. Bez etykiet z indeksami (np. „01 / 06 — OFERTA”) —
+ * takich indeksów nie używamy nigdzie (CLAUDE.md). Tytuł odsłania się maską przy przewijaniu (reveal.ts).
  */
-interface Props { index?: number; total?: number; name: string; title: string; id: string; class?: string }
-const { index, total, name, title, id, class: cls = '' } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, '0');
+interface Props { title: string; id: string; class?: string }
+const { title, id, class: cls = '' } = Astro.props;
 ---
 <div class:list={['section-head', cls]}>
-  <p class="label">
-    {index !== undefined && <span class="label__idx">{pad(index)}{total ? ` / ${pad(total)}` : ''}</span>}
-    <span>{name}</span>
-    <span class="label__rule" aria-hidden="true"></span>
-  </p>
   <h2 id={id} data-head>{title}</h2>
   {Astro.slots.has('default') && <p><slot /></p>}
 </div>

@@ -1,24 +1,22 @@
 ---
 /**
  * Oferta: redakcyjna lista pakietów na liniach 1 px (zamiast 4 jednakowych kart).
- * Wiersz: indeks · nazwa i opis · zakres (mono) · cena (mono) · akcja. Wyróżniony pakiet: akcent na krawędzi.
+ * Wiersz: nazwa i opis · zakres (mono) · cena (mono) · akcja. Wyróżniony pakiet: akcent na krawędzi.
  */
 import SectionHead from '../SectionHead.astro';
 import { packages, formatPrice, pricingNote, formPackageName } from '../../config';
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <section id="oferta" class="section" aria-labelledby="oferta-title">
   <div class="container">
-    <SectionHead index={1} total={6} name="Oferta" title="Pakiety i ceny" id="oferta-title">
+    <SectionHead title="Pakiety i ceny" id="oferta-title">
       Ceny „od” — dokładną wycenę dostajesz po krótkim briefie. Domena zawsze rejestrowana na Ciebie.
     </SectionHead>
 
     {pricingNote && <p class="label offer__note"><span class="offer__dot" aria-hidden="true"></span>{pricingNote}</p>}
 
     <ol class="plans" role="list">
-      {packages.map((p, i) => (
+      {packages.map((p) => (
         <li class:list={['plan', { 'plan--featured': p.featured }]}>
-          <span class="plan__idx" aria-hidden="true">{pad(i + 1)}</span>
           <div class="plan__main">
             <h3 class="plan__name">
               {p.name}
@@ -59,21 +57,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .plan {
     position: relative;
     display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    grid-template-areas:
-      'idx main'
-      'idx feat'
-      'idx price'
-      'idx cta';
-    gap: 0.75rem 0.5rem;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'main' 'feat' 'price' 'cta';
+    gap: 0.75rem;
     padding: 1.75rem 0;
     border-bottom: 1px solid var(--line);
   }
   .plan--featured::before {
     content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: var(--accent);
   }
-  .plan--featured { padding-left: 0.9rem; grid-template-columns: 1.6rem 1fr; }
-  .plan__idx { grid-area: idx; font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); color: var(--text-dim); padding-top: 0.45rem; }
+  .plan--featured { padding-left: 1rem; }
   .plan__main { grid-area: main; display: grid; gap: 0.45rem; }
   .plan__name { font-size: var(--step-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.9rem; }
   .plan__badge { font-family: var(--font-mono); font-size: var(--label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
@@ -98,8 +91,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   @media (min-width: 64rem) {
     .plan, .plan--featured {
-      grid-template-columns: 3rem minmax(0, 1.15fr) minmax(0, 1.1fr) 11rem 9.5rem;
-      grid-template-areas: 'idx main feat price cta';
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) 11rem 9.5rem;
+      grid-template-areas: 'main feat price cta';
       align-items: start;
       gap: 0 2rem;
       padding: 2.25rem 0;

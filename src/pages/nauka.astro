@@ -35,13 +35,12 @@ const plans = [
 
   <section class="section" aria-labelledby="co-bedzie">
     <div class="container">
-      <SectionHead index={1} total={1} name="Program" title="Co będzie" id="co-bedzie">
+      <SectionHead title="Co będzie" id="co-bedzie">
         Trzy sposoby nauki — wybierzesz ten, który pasuje do Ciebie.
       </SectionHead>
       <ol class="plans-list" role="list">
-        {plans.map((p, i) => (
+        {plans.map((p) => (
           <li class="lplan">
-            <span class="lplan__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h3>{p.title}</h3>
             <p class="muted">{p.text}</p>
           </li>
@@ -83,17 +82,15 @@ const plans = [
   .waitlist-card__title { font-size: var(--step-2); }
   .small { font-size: var(--step--1); }
   .plans-list { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
-  .lplan { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.35rem 0.75rem; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
-  .lplan__no { grid-row: span 2; font-family: var(--font-mono); font-weight: 800; font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem); letter-spacing: -0.05em; line-height: 1; color: var(--accent); }
+  .lplan { display: grid; gap: 0.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
   .lplan h3 { font-size: var(--step-2); }
   .lplan p { max-width: 34rem; }
   .for-business { margin-top: 3rem; color: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
   @media (min-width: 64rem) {
     .plans-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .lplan { grid-template-columns: 1fr; padding: 2rem 2rem 2.5rem 0; border-bottom: 0; border-right: 1px solid var(--line); }
+    .lplan { padding: 2rem 2rem 2.5rem 0; border-bottom: 0; border-right: 1px solid var(--line); }
     .lplan + .lplan { padding-left: 2rem; }
     .lplan:last-child { border-right: 0; }
-    .lplan__no { grid-row: auto; margin-bottom: 1.5rem; font-size: 3.5rem; }
-  }
+    }
   @media (min-width: 60rem) { .nauka-hero__grid { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
 </style>

@@ -14,6 +14,8 @@ Na podstawie audytu „Eliminacja AI Slop i architektura autorskiego web designu
 - Generyczny copywriting („Rewolucjonizujemy…”, „Kompleksowe rozwiązanie…”, „Odblokuj potencjał…”).
 - Wjazd każdego elementu osobno z dołu/boku przy przewijaniu; karty „podskakujące” o 4 px na hover.
 - Domyślny font Inter bez charakteru.
+- **Indeksy i numeracja sekcji — NIGDZIE i NIGDY:** etykiety typu „01 / 06 — OFERTA”, liczniki „01 / 04”,
+  numery „01 — Dla firm”, „A — Pakiet”, numerowane kolumny w listach. Nie dodawać ich w żadnej formie.
 
 ### Wymagane
 - **Tokeny przed widokami.** Strona marki: `src/styles/tokens.css` — baza `#09090b`, jedna powierzchnia,
@@ -22,9 +24,12 @@ Na podstawie audytu „Eliminacja AI Slop i architektura autorskiego web designu
 - **Siatka i krawędzie:** struktura z linii 1 px (hairline), asymetryczne układy, moduły z linią u góry
   zamiast pudełek. Promienie małe (4–8 px).
 - **Typografia:** kontrast skali — hero `--display: clamp(2.8rem, …, 6.5rem)`, tracking `-0.035em`, zwarta
-  interlinia. Nagłówki i tekst: Bricolage Grotesque; dane, ceny, indeksy, etykiety: JetBrains Mono.
-  Etykiety techniczne: wersaliki, 11 px, `letter-spacing: .12em`, indeksy `01 / 06` (komponent `SectionHead`).
+  interlinia. Nagłówki i tekst: Bricolage Grotesque; dane, ceny, drobne etykiety: JetBrains Mono.
+  Nagłówek sekcji: komponent `SectionHead` (sam tytuł + lead, bez etykiet z indeksami). Drobne etykiety mono
+  (wersaliki, 11 px, `letter-spacing: .12em`) tylko jako opisy danych, np. „Makieta”, „Odpowiedź”.
 - **Głębia:** delikatne ziarno (SVG noise ~4%) zamiast płaskiego koloru; światło tylko w jednym punkcie.
+- **Logo 3D w hero (Dla firm, Nauka):** przy przewijaniu rozpada się na boki i znika, zanim hero zniknie;
+  po powrocie na górę składa się z powrotem (`src/scripts/logo3d.ts`). Nie jest tłem dalszej części strony.
 - **Mikrointerakcje z umiarem:** reflektor pod kursorem, maskowane odsłanianie nagłówków, przypięte sekcje
   (np. „Proces”) — animujemy tylko transform / opacity / clip-path, zawsze z `prefers-reduced-motion`.
 - **Ruch przy przewijaniu:** jeden spokojny ruch na blok (`src/scripts/reveal.ts`, dema: `DemoLayout`).

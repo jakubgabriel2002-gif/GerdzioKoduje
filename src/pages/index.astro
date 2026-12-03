@@ -23,6 +23,7 @@ const minPrice = minPackagePrice();
   <section class="start" aria-labelledby="start-title">
     <div class="container start__inner">
       <div class="start__head">
+        <p class="label"><span class="label__idx">Gerdzio Koduje</span><span>Strony · Nauka · Aplikacje</span><span class="label__rule" aria-hidden="true"></span></p>
         <h1 id="start-title">Strony dla firm i&nbsp;nauka budowania aplikacji&nbsp;z&nbsp;AI.</h1>
         <p class="start__lead">Od czego zaczynamy? Wybierz — pokażę Ci tylko to, co dla Ciebie ważne.</p>
       </div>
@@ -40,7 +41,7 @@ const minPrice = minPackagePrice();
             <span class="mini-notify"><span class="mini-notify__dot"></span>Nowe zapytanie</span>
           </span>
           <span class="choice__body">
-            <span class="choice__kicker">Dla firm</span>
+            <span class="choice__kicker">01 — Dla firm</span>
             <span class="choice__title">Mam firmę</span>
             <span class="choice__text">Strona, która sama przyjmuje zapytania i odpisuje klientom. Pakiety od&nbsp;{formatPrice(minPrice)}.</span>
           </span>
@@ -56,7 +57,7 @@ const minPrice = minPackagePrice();
             </span>
           </span>
           <span class="choice__body">
-            <span class="choice__kicker">Nauka</span>
+            <span class="choice__kicker">02 — Nauka</span>
             <span class="choice__title">Chcę się nauczyć</span>
             <span class="choice__text">Zbuduj własną aplikację z AI. Materiały, kurs i mentoring — startujemy wkrótce.</span>
           </span>
@@ -87,7 +88,7 @@ const minPrice = minPackagePrice();
     background-image:
       linear-gradient(var(--grid-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 56px 56px;
+    background-size: 64px 64px;
     background-position: center top;
     overflow: hidden;
   }
@@ -102,8 +103,8 @@ const minPrice = minPackagePrice();
     pointer-events: none;
   }
   .start__inner { position: relative; z-index: 1; display: grid; gap: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); }
-  .start__head { max-width: 50rem; }
-  .start h1 { font-size: clamp(1.75rem, 1.25rem + 2.4vw, 3.25rem); line-height: 1.07; letter-spacing: -0.035em; }
+  .start__head { max-width: 60rem; }
+  .start h1 { font-size: clamp(2.3rem, 1.4rem + 4.2vw, 5rem); line-height: 1; letter-spacing: var(--track-tight); max-width: 16ch; }
   .start__lead { margin-top: 1rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.55; max-width: 38rem; }
 
   /* ===== Karty wyboru ===== */
@@ -117,22 +118,23 @@ const minPrice = minPackagePrice();
     align-items: end;
     gap: 1.25rem 1rem;
     padding: clamp(1.25rem, 1rem + 1.2vw, 2rem);
-    border-radius: 22px;
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: rgba(9, 9, 11, 0.6);
+    border: 1px solid var(--line-strong);
     color: var(--text);
     text-decoration: none;
     overflow: hidden;
     transition: border-color 0.25s, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s;
   }
-  .choice--firm { view-transition-name: vt-firm; background: var(--accent-tint); border-color: var(--accent-line); }
+  .choice--firm { view-transition-name: vt-firm; border-top: 2px solid var(--accent); }
   .choice--learn { view-transition-name: vt-learn; }
-  .choice:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .choice:hover { border-color: var(--text-dim); }
+  .choice--firm:hover { border-top-color: var(--accent); }
   .choice__art { grid-area: art; position: relative; display: block; height: 6.25rem; }
   .choice__body { grid-area: body; display: grid; gap: 0.45rem; }
-  .choice__kicker { color: var(--text-dim); font-size: var(--step--1); }
+  .choice__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim); }
   .choice--firm .choice__kicker { color: var(--accent); }
-  .choice__title { font-weight: 800; font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem); letter-spacing: -0.035em; line-height: 1.05; }
+  .choice__title { font-weight: 700; font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem); letter-spacing: var(--track-tight); line-height: 1; }
   .choice__text { color: var(--text-muted); max-width: 30rem; }
   .choice__go {
     grid-area: go;
@@ -140,8 +142,8 @@ const minPrice = minPackagePrice();
     place-items: center;
     width: 3.25rem;
     height: 3.25rem;
-    border-radius: 50%;
-    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--line-strong);
     font-size: 1.2rem;
     transition: transform 0.25s, background-color 0.25s, color 0.25s, border-color 0.25s;
   }
@@ -160,14 +162,14 @@ const minPrice = minPackagePrice();
     display: grid;
     align-content: start;
     gap: 0.45rem;
-    border-radius: 12px;
-    background: #121815;
-    border: 1px solid var(--accent-line);
+    border-radius: var(--radius);
+    background: #0d0f0e;
+    border: 1px solid var(--line-strong);
     transform: rotate(-2deg);
     transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .mini-browser__bar { display: flex; gap: 4px; margin-bottom: 0.2rem; }
-  .mini-browser__bar i { width: 6px; height: 6px; border-radius: 50%; background: #2f3a33; }
+  .mini-browser__bar i { width: 6px; height: 6px; border-radius: 50%; background: #2c2c30; }
   .mini-line { display: block; height: 6px; border-radius: 3px; background: #26302a; width: 85%; }
   .mini-line--title { height: 10px; width: 60%; background: #3b4a40; }
   .mini-line--short { width: 50%; }
@@ -180,16 +182,17 @@ const minPrice = minPackagePrice();
     align-items: center;
     gap: 0.5rem;
     padding: 0.55rem 0.8rem;
-    border-radius: 12px;
-    background: #161618;
-    border: 1px solid var(--border-strong);
-    font-size: 0.78rem;
-    font-weight: 800;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     white-space: nowrap;
-    box-shadow: 0 14px 30px -12px #000;
     transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .mini-notify__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(34, 224, 122, 0.18); }
+  .mini-notify__dot { width: 6px; height: 6px; background: var(--accent); }
   .choice--firm:hover .mini-browser { transform: rotate(0deg) translateY(-3px); }
   .choice--firm:hover .mini-notify { transform: translate(6px, -6px); }
 
@@ -201,9 +204,10 @@ const minPrice = minPackagePrice();
     display: grid;
     gap: 0.25rem;
     padding: 0.85rem 1rem;
-    border-radius: 12px;
-    background: #111113;
-    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
     font-size: 0.8rem;
     color: var(--text-muted);
     white-space: nowrap;
@@ -225,21 +229,21 @@ const minPrice = minPackagePrice();
     align-items: center;
     gap: 0.25rem 1rem;
     padding: 1rem 1.25rem;
-    border-radius: 18px;
-    background: var(--bg);
-    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    border: 1px solid var(--line);
     color: var(--text);
     text-decoration: none;
     transition: border-color 0.25s, background-color 0.25s;
   }
-  .apps-tile:hover { border-style: solid; border-color: var(--accent); background: var(--bg-raised); }
-  .apps-tile__icon { grid-area: icon; display: grid; grid-template-columns: repeat(2, 14px); gap: 4px; padding: 10px; border-radius: 14px; background: var(--bg-raised-2); }
-  .apps-tile__icon i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border-strong); }
+  .apps-tile:hover { border-color: var(--line-strong); }
+  .apps-tile__icon { grid-area: icon; display: grid; grid-template-columns: repeat(2, 12px); gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .apps-tile__icon i { width: 12px; height: 12px; border: 1px solid var(--line-strong); }
   .apps-tile__icon i:first-child { background: var(--accent); border-color: var(--accent); }
   .apps-tile__body { grid-area: body; display: grid; gap: 0.1rem; }
-  .apps-tile__title { font-weight: 800; }
+  .apps-tile__title { font-weight: 700; }
   .apps-tile__text { color: var(--text-muted); font-size: var(--step--1); }
-  .apps-tile__badge { grid-area: badge; justify-self: start; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(34, 224, 122, 0.12); color: var(--accent); font-size: 0.72rem; font-weight: 800; }
+  .apps-tile__badge { grid-area: badge; justify-self: start; color: var(--accent); font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; }
   .apps-tile__go { grid-area: go; color: var(--text-dim); font-size: 1.2rem; transition: transform 0.25s, color 0.25s; }
   .apps-tile:hover .apps-tile__go { color: var(--accent); transform: translateX(4px); }
 
@@ -273,7 +277,7 @@ const minPrice = minPackagePrice();
     .choice:hover, .apps-tile:hover { --lift: -4px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift)); }
     .choice::after, .apps-tile::after {
       content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 224, 122, 0.12), transparent 60%);
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 224, 122, 0.07), transparent 60%);
       opacity: 0; transition: opacity 0.3s;
     }
     .choice:hover::after, .apps-tile:hover::after { opacity: 1; }
@@ -286,7 +290,7 @@ const minPrice = minPackagePrice();
   // Kafelki lekko przechylają się za kursorem (tylko mysz, bez ograniczenia ruchu).
   if (window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
     document.querySelectorAll<HTMLElement>('.choice, .apps-tile').forEach((el) => {
-      const max = el.classList.contains('apps-tile') ? 3 : 6;
+      const max = el.classList.contains("apps-tile") ? 2 : 3;
       el.addEventListener('pointermove', (e) => {
         const r = el.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;

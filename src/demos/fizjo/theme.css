@@ -168,3 +168,16 @@
 .f-footer__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0.4rem 0; }
 .f-footer__links a { color: #fff !important; text-decoration: none; font-weight: 700; }
 .f-footer__links a:hover { text-decoration: underline; }
+
+/* ===== Anti-AI-Slop (CLAUDE.md): karty → moduły na liniach 1 px =====
+   Bez cieni, dużych zaokrągleń, „pudełek” i podskakiwania na hover. Treść stoi na płótnie,
+   strukturę robi linia konstrukcyjna u góry modułu. */
+.f-services, .f-facts, .f-reviews, .f-problems, .f-steps, .f-team { column-gap: clamp(1.5rem, 1rem + 2vw, 2.5rem) !important; row-gap: 0 !important; }
+.f-services li, .f-facts li, .f-reviews li, .f-problems li, .f-steps li, .f-team li {
+  background: none !important; border: 0 !important; border-top: 1px solid var(--d-line-strong, var(--d-line)) !important;
+  border-radius: 0 !important; box-shadow: none !important; transform: none !important;
+  padding: 1.5rem 0 1.75rem !important;
+}
+.f-services li:hover, .f-facts li:hover, .f-reviews li:hover, .f-problems li:hover, .f-steps li:hover, .f-team li:hover { transform: none !important; box-shadow: none !important; }
+.f-chips li { border-radius: 6px; box-shadow: none; border: 1px solid var(--d-line); }
+.demo--fizjo { --d-line-strong: #bfcbc1; }

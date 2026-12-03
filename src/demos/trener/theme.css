@@ -8,7 +8,7 @@
   --d-line: #2a2b30;
   --d-radius: 10px;
   --d-font-head: 'Anton', Impact, 'Arial Narrow', sans-serif;
-  --d-font-body: 'Inter', system-ui, sans-serif;
+  --d-font-body: 'Manrope', system-ui, sans-serif;
   --d-input-bg: #0b0c0d;
   --d-input-text: #f2f2ee;
   --d-input-border: #45464d;
@@ -237,3 +237,16 @@
   .t-about__facts li { padding: 1rem; }
   .t-about__facts b { font-size: 1.9rem; }
 }
+
+/* ===== Anti-AI-Slop (CLAUDE.md): karty → moduły na liniach 1 px =====
+   Bez cieni, dużych zaokrągleń, „pudełek” i podskakiwania na hover. Treść stoi na płótnie,
+   strukturę robi linia konstrukcyjna u góry modułu. */
+.t-high, .t-reviews { column-gap: clamp(1.5rem, 1rem + 2vw, 2.5rem) !important; row-gap: 0 !important; }
+.t-high li, .t-reviews li {
+  background: none !important; border: 0 !important; border-top: 1px solid var(--d-line-strong, var(--d-line)) !important;
+  border-radius: 0 !important; box-shadow: none !important; transform: none !important;
+  padding: 1.5rem 0 1.75rem !important;
+}
+.t-high li:hover, .t-reviews li:hover { transform: none !important; box-shadow: none !important; }
+.t-chips li { border-radius: 2px; }
+.demo--trener { --d-line-strong: #4a4c55; }

@@ -6,6 +6,7 @@
  * Realizacje dla klientów (config.realizacje) zastępują makiety z tej samej branży.
  * Dane: `demos`, `realizacje`, `packageComparison`, `packages` w src/config.ts.
  */
+import SectionHead from '../SectionHead.astro';
 import { demos, demoUrl, demoImage, demoPackage, packageComparison, formatPrice, realizacje, type DemoVersion } from '../../config';
 
 const wiz = demoPackage('wizytowka');
@@ -18,10 +19,9 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 ---
 <section id="portfolio" class="section" aria-labelledby="portfolio-title">
   <div class="container">
-    <div class="section-head">
-      <h2 id="portfolio-title">Zobacz, jak to może wyglądać</h2>
-      <p>Przykładowe strony w dwóch pakietach — {firm.name} i {wiz.name}. Przykłady same się zmieniają, możesz też przesunąć palcem.</p>
-    </div>
+    <SectionHead index={2} total={6} name="Przykłady" title="Zobacz, jak to może wyglądać" id="portfolio-title">
+      Przykładowe strony w dwóch pakietach — {firm.name} i {wiz.name}. Przykłady same się zmieniają, możesz też przesunąć palcem.
+    </SectionHead>
 
     <div class="rot-grid">
       {tiles.map((t) => {
@@ -30,7 +30,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
         return (
           <section class="rot" data-rot={t.v} aria-labelledby={`rot-${t.v}`}>
             <div class="rot__head">
-              <p class="rot__kicker">Pakiet</p>
+              <p class="rot__kicker">{t.v === 'firmowa' ? 'A' : 'B'} — Pakiet</p>
               <h3 id={`rot-${t.v}`}>{pkg.name} <span class="rot__price">od {formatPrice(pkg.price!)}</span></h3>
               <p class="muted">{t.lead}</p>
             </div>
@@ -121,16 +121,16 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 
 <style>
   /* Tabela porównawcza */
-  .compare-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--bg-raised); }
+  .compare-wrap { overflow-x: auto; border-top: 1px solid var(--line-strong); }
   .compare { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
-  .compare th, .compare td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
-  .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
-  .compare thead th { font-size: var(--step-0); font-weight: 800; vertical-align: bottom; }
-  .compare tbody th { font-weight: 500; color: var(--text-muted); }
+  .compare td, .compare__price { font-family: var(--font-mono); }
+  .compare th, .compare td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--line); }
+    .compare thead th { font-size: var(--step-0); font-weight: 700; vertical-align: bottom; }
+  .compare tbody th { font-weight: 400; color: var(--text-muted); }
   .compare td { text-align: center; width: 28%; }
   .compare thead th:not(:first-child) { text-align: center; }
   .compare__price { display: block; margin-top: 0.2rem; font-size: var(--step--1); font-weight: 800; color: var(--accent); }
-  .compare__hl { background: var(--accent-tint); }
+  .compare__hl { background: var(--accent-tint); box-shadow: inset 1px 0 0 var(--accent-line), inset -1px 0 0 var(--accent-line); }
   .compare .yes { display: inline-block; width: 0.45rem; height: 0.8rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .compare .no { color: var(--text-dim); }
   @media (max-width: 40rem) {
@@ -143,8 +143,8 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 
   /* Strzałka do porównania (pod przykładami) i nagłówek porównania */
   .to-compare {
-    display: flex; width: fit-content; align-items: center; gap: 0.6rem; margin: 1.5rem auto 0; min-height: 2.75rem; padding: 0.55rem 1.2rem;
-    border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text); font-weight: 800; font-size: var(--step--1); text-decoration: none;
+    display: flex; width: fit-content; align-items: center; gap: 0.6rem; margin: 1.75rem 0 0; min-height: 2.75rem;
+    border-bottom: 1px solid var(--line-strong); color: var(--text); font-family: var(--font-mono); font-weight: 800; font-size: 0.82rem; text-decoration: none;
   }
   .to-compare:hover { border-color: var(--accent); }
   .to-compare__arrow { display: inline-block; color: var(--accent); font-size: 1.1em; }
@@ -152,7 +152,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
     .to-compare__arrow { animation: nudge 1.6s ease-in-out infinite; }
   }
   @keyframes nudge { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(4px); } }
-  .compare-title { margin: clamp(3rem, 2.5rem + 2vw, 4rem) 0 1rem; font-size: var(--step-1); }
+  .compare-title { margin: clamp(3.5rem, 2.5rem + 3vw, 5rem) 0 1.25rem; font-size: var(--step-2); }
 
   /* ===== Dwa rotujące kafelki (mobile first: jeden pod drugim) ===== */
   .rot-grid { display: grid; gap: 1.25rem; }
@@ -166,14 +166,13 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
   @media (min-width: 56rem) { .rot-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; } }
   .rot {
     display: grid; gap: 1.1rem; align-content: start; min-width: 0;
-    padding: clamp(1rem, 0.75rem + 1.2vw, 1.5rem); border-radius: var(--radius-lg);
-    border: 1px solid var(--border); background: var(--bg-raised);
+    padding: 1.25rem 0 0; border-top: 1px solid var(--line-strong);
   }
-  .rot[data-rot='firmowa'] { border-color: var(--accent-line); }
+  .rot[data-rot='firmowa'] { border-top-color: var(--accent); }
   .rot__head { display: grid; gap: 0.35rem; }
-  .rot__kicker { color: var(--text-dim); font-size: var(--step--1); }
-  .rot__head h3 { font-size: var(--step-1); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
-  .rot__price { color: var(--accent); font-size: var(--step-0); }
+  .rot__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim); }
+  .rot__head h3 { font-size: var(--step-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .rot__price { color: var(--accent); font-family: var(--font-mono); font-size: 0.9rem; font-weight: 800; letter-spacing: -0.02em; }
   .rot__head .muted { font-size: var(--step--1); }
 
   .rot__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem; }
@@ -187,11 +186,11 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
   }
 
   .rot__bar { display: flex; align-items: center; gap: 0.6rem; }
-  .rot__progress { flex: 1; height: 3px; border-radius: 3px; background: var(--border); overflow: hidden; }
+  .rot__progress { flex: 1; height: 1px; background: var(--line-strong); overflow: hidden; }
   .rot__progress i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0)); }
   .rot__btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.75rem; min-width: 2.75rem; padding: 0.4rem 0.9rem;
-    border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font-weight: 800; font-size: var(--step--1); cursor: pointer;
+    border-radius: var(--radius-btn); border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-family: var(--font-mono); font-weight: 800; font-size: 0.78rem; cursor: pointer;
   }
   .rot__btn:hover { border-color: var(--accent); }
   .rot__pause { padding: 0; }
@@ -200,15 +199,15 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 
   /* Karty */
   .demo-card { display: grid; gap: 0.7rem; align-content: start; }
-  .demo-card__media { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); background: var(--bg-raised-2); margin-bottom: 0.3rem; }
-  .demo-card img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; transition: transform 0.4s ease; }
+  .demo-card__media { position: relative; display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--bg-raised-2); margin-bottom: 0.3rem; }
+  .demo-card img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; transition: transform 0.8s var(--ease-out); }
   .demo-card__media:hover img { transform: scale(1.03); }
-  .demo-card__media:hover { border-color: var(--border-strong); }
-  .demo-card__label { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.3rem 0.65rem; border-radius: 999px; background: rgba(11, 11, 12, 0.88); color: var(--text); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; }
+  .demo-card__media:hover { border-color: var(--line-strong); }
+  .demo-card__label { position: absolute; left: 0; bottom: 0; padding: 0.35rem 0.6rem; background: rgba(9, 9, 11, 0.9); color: var(--text); font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; }
   .demo-card__label--real { background: var(--accent); color: var(--accent-ink); }
   .demo-card__meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
-  .demo-card__name { font-weight: 800; font-size: var(--step-1); letter-spacing: -0.02em; }
-  .demo-card__industry { color: var(--text-dim); font-size: var(--step--1); }
+  .demo-card__name { font-weight: 700; font-size: var(--step-1); letter-spacing: -0.02em; }
+  .demo-card__industry { color: var(--text-dim); font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; }
   .demo-card__text { color: var(--text-muted); }
   .demo-card__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.3rem; }
 </style>

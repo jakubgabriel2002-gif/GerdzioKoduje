@@ -192,3 +192,16 @@
 .r-footer__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.5rem; margin: 0.5rem 0; }
 .r-footer__links a { color: var(--d-text) !important; text-decoration: none; font-weight: 600; }
 .r-footer__links a:hover { color: var(--d-accent) !important; }
+
+/* ===== Anti-AI-Slop (CLAUDE.md): karty → moduły na liniach 1 px =====
+   Bez cieni, dużych zaokrągleń, „pudełek” i podskakiwania na hover. Treść stoi na płótnie,
+   strukturę robi linia konstrukcyjna u góry modułu. */
+.r-facts, .r-reviews, .r-high, .r-specials, .r-parties { column-gap: clamp(1.5rem, 1rem + 2vw, 2.5rem) !important; row-gap: 0 !important; }
+.r-facts li, .r-reviews li, .r-high li, .r-specials li, .r-parties li {
+  background: none !important; border: 0 !important; border-top: 1px solid var(--d-line-strong, var(--d-line)) !important;
+  border-radius: 0 !important; box-shadow: none !important; transform: none !important;
+  padding: 1.5rem 0 1.75rem !important;
+}
+.r-facts li:hover, .r-reviews li:hover, .r-high li:hover, .r-specials li:hover, .r-parties li:hover { transform: none !important; box-shadow: none !important; }
+.r-chips li { border-radius: 4px; }
+.demo--restauracja { --d-line-strong: #cbb592; }

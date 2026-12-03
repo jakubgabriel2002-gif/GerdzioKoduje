@@ -20,19 +20,13 @@ const { class: cls = '' } = Astro.props;
 
 <style>
   .logo-anchor { position: relative; }
-  .logo-anchor::before {
-    content: ''; position: absolute; inset: 5% 12%; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(34, 224, 122, 0.2), transparent);
-    filter: blur(18px); pointer-events: none;
-  }
-  .logo-anchor__svg { position: absolute; inset: 7%; width: 86%; height: 86%; filter: drop-shadow(0 12px 30px rgba(34, 224, 122, 0.25)); transition: opacity 0.45s ease-out; }
+  .logo-anchor__svg { position: absolute; inset: 7%; width: 86%; height: 86%; transition: opacity 0.45s ease-out; }
   @media (prefers-reduced-motion: no-preference) {
     /* od razu na ekranie: z rozmycia „łapie ostrość” */
     .logo-anchor__svg { animation: logo-focus 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   }
   @keyframes logo-focus {
-    from { opacity: 0.35; scale: 1.06; filter: blur(14px) drop-shadow(0 12px 30px rgba(34, 224, 122, 0.25)); }
+    from { opacity: 0.35; scale: 1.06; filter: blur(14px); }
   }
   :global(.is-3d) .logo-anchor__svg { opacity: 0; }
-  :global(.is-3d) .logo-anchor::before { opacity: 0; transition: opacity 0.6s; }
 </style>

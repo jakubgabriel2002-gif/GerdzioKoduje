@@ -123,7 +123,7 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
   const rim = new DirectionalLight(GREEN, 2.2);
   rim.position.set(-6, 3, -6);
   scene.add(rim);
-  const glow = new PointLight(GREEN, 40, 30, 2);
+  const glow = new PointLight(GREEN, 22, 30, 2);
   glow.position.set(-4, -3, 5);
   scene.add(glow);
 
@@ -144,7 +144,7 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
       clearcoat: 0.6,
       clearcoatRoughness: 0.25,
       emissive: new Color(c === GREEN ? 0x0f8a45 : 0x1a1a1a).multiplyScalar(1 - k * 0.3),
-      emissiveIntensity: c === GREEN ? 0.45 : 0.2,
+      emissiveIntensity: c === GREEN ? 0.28 : 0.15,
     });
   };
 

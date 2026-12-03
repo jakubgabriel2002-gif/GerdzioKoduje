@@ -1,63 +1,80 @@
 ---
+/**
+ * Proces: na komputerze przypięta lewa kolumna (tytuł + duży licznik kroku), po prawej kroki na liniach 1 px.
+ * Aktywny krok rozjaśnia się, gdy przechodzi przez środek ekranu (animation-timeline: view()), a licznik po lewej
+ * pokazuje jego numer. Na telefonie: lista z dużymi indeksami mono.
+ */
+import SectionHead from '../SectionHead.astro';
 import { processSteps, processNote } from '../../config';
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <section id="proces" class="section" aria-labelledby="proces-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="proces-title">Jak pracujemy</h2>
+  <div class="container process">
+    <div class="process__aside">
+      <SectionHead index={3} total={6} name="Proces" title="Od briefu do publikacji" id="proces-title" />
+      <p class="process__count" aria-hidden="true"><span data-step-now>01</span><span class="process__of">/ {pad(processSteps.length)}</span></p>
     </div>
-    <ol class="steps">
-      {processSteps.map((s, i) => (
-        <li class="step">
-          <span class="step__no" aria-hidden="true">{i + 1}</span>
-          <h3>{s.title}</h3>
-          <p>{s.text}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="process-note">{processNote}</p>
+    <div>
+      <ol class="steps" role="list">
+        {processSteps.map((s, i) => (
+          <li class="step" data-step={pad(i + 1)}>
+            <span class="step__no" aria-hidden="true">{pad(i + 1)}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="process-note">{processNote}</p>
+    </div>
   </div>
 </section>
 
+<script>
+  // Licznik kroku po lewej (tylko komputer): krok najbliżej środka ekranu.
+  const now = document.querySelector<HTMLElement>('[data-step-now]');
+  const steps = Array.from(document.querySelectorAll<HTMLElement>('.step[data-step]'));
+  if (now && steps.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) now.textContent = (e.target as HTMLElement).dataset.step!;
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach((s) => io.observe(s));
+  }
+</script>
+
 <style>
-  .steps { list-style: none; padding: 0; display: grid; gap: 2rem; }
-  .step { position: relative; display: grid; gap: 0.6rem; align-content: start; }
-  .step__no {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-bottom: 0.5rem;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 1px solid var(--accent-line);
-    color: var(--accent);
-    font-weight: 800;
-    position: relative;
-    z-index: 1;
+  .process { display: grid; gap: 0; }
+  .process__count { display: none; }
+  .steps { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
+  .step {
+    display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.35rem 0.75rem;
+    padding: 1.75rem 0; border-bottom: 1px solid var(--line);
   }
-  .step p { color: var(--text-muted); }
+  .step__no { grid-row: span 2; font-family: var(--font-mono); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--text-dim); }
+  .step h3 { font-size: var(--step-2); }
+  .step p { color: var(--text-muted); max-width: 34rem; }
   .process-note {
-    margin-top: 3rem;
-    padding: 1.25rem 1.5rem;
-    max-width: 52rem;
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    color: var(--text-muted);
+    margin-top: 2rem; padding-left: 1rem; border-left: 2px solid var(--accent);
+    color: var(--text-muted); max-width: 40rem; font-size: var(--step--1); line-height: 1.6;
   }
-  @media (min-width: 48rem) { .steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 64rem) {
-    .steps { grid-template-columns: repeat(4, 1fr); gap: 2.5rem; }
-    /* linia łącząca kroki */
-    .step:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      top: 1.375rem;
-      left: 3.25rem;
-      right: -2rem;
-      height: 1px;
-      background: var(--border-strong);
+
+  /* krok „w kadrze” rozjaśnia się razem z przewijaniem */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .step { animation-name: step-focus; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: cover 15% cover 85%; }
+      .step .step__no { animation-name: step-no; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: cover 25% cover 75%; }
     }
+  }
+  @keyframes step-focus { 0%, 100% { opacity: 0.35; } 35%, 65% { opacity: 1; } }
+  @keyframes step-no { 0%, 100% { color: var(--text-dim); } 30%, 70% { color: var(--accent); } }
+
+  @media (min-width: 64rem) {
+    .process { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4rem; align-items: start; }
+    .process__aside { position: sticky; top: calc(var(--header-h) + 2.5rem); }
+    .process__count {
+      display: flex; align-items: baseline; gap: 0.75rem; font-family: var(--font-mono); font-weight: 800;
+      font-size: clamp(5rem, 3rem + 6vw, 9rem); letter-spacing: -0.06em; line-height: 0.9; color: var(--text);
+    }
+    .process__of { font-size: 1rem; font-weight: 500; letter-spacing: var(--track-label); color: var(--text-dim); }
+    .step { padding: 2.75rem 0; min-height: 30vh; align-content: center; }
   }
 </style>

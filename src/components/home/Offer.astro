@@ -1,43 +1,49 @@
 ---
+/**
+ * Oferta: redakcyjna lista pakietów na liniach 1 px (zamiast 4 jednakowych kart).
+ * Wiersz: indeks · nazwa i opis · zakres (mono) · cena (mono) · akcja. Wyróżniony pakiet: akcent na krawędzi.
+ */
+import SectionHead from '../SectionHead.astro';
 import { packages, formatPrice, pricingNote, formPackageName } from '../../config';
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <section id="oferta" class="section" aria-labelledby="oferta-title">
   <div class="container">
-    <div class="section-head">
-      <h2 id="oferta-title">Oferta dla firm</h2>
-      <p>Ceny „od” — dokładną wycenę dostajesz po krótkim briefie. Domena zawsze rejestrowana na Ciebie.</p>
-    </div>
+    <SectionHead index={1} total={6} name="Oferta" title="Pakiety i ceny" id="oferta-title">
+      Ceny „od” — dokładną wycenę dostajesz po krótkim briefie. Domena zawsze rejestrowana na Ciebie.
+    </SectionHead>
 
-    {pricingNote && <p class="pricing-note"><span class="pricing-note__dot" aria-hidden="true"></span>{pricingNote}</p>}
+    {pricingNote && <p class="label offer__note"><span class="offer__dot" aria-hidden="true"></span>{pricingNote}</p>}
 
-    <ul class="packages">
-      {packages.map((p) => (
-        <li class:list={['pkg', { 'pkg--featured': p.featured, 'pkg--custom': p.price === undefined }]}>
-          <div class="pkg__top">
-            <h3 class="pkg__name">{p.name}</h3>
-            {p.badge && <p class="pkg__badge">{p.badge}</p>}
+    <ol class="plans" role="list">
+      {packages.map((p, i) => (
+        <li class:list={['plan', { 'plan--featured': p.featured }]}>
+          <span class="plan__idx" aria-hidden="true">{pad(i + 1)}</span>
+          <div class="plan__main">
+            <h3 class="plan__name">
+              {p.name}
+              {p.badge && <span class="plan__badge">{p.badge}</span>}
+            </h3>
+            <p class="plan__summary">{p.summary}</p>
           </div>
-          {p.price !== undefined ? (
-            <p class="pkg__price">
-              <span class="pkg__from">od</span>
-              <span class="pkg__amount"><strong>{formatPrice(p.price)}</strong>{p.period && <span class="pkg__period">{p.period}</span>}</span>
-            </p>
-          ) : (
-            <p class="pkg__price">
-              <span class="pkg__from">cena</span>
-              <span class="pkg__amount pkg__amount--custom"><strong>{p.priceLabel ?? 'Wycena indywidualna'}</strong></span>
-            </p>
-          )}
-          <p class="pkg__summary">{p.summary}</p>
-          <ul class="check-list pkg__features">
-            {p.features.map((f) => <li>{f}</li>)}
-          </ul>
-          <a href="#kontakt" class:list={['btn', 'btn--block', { 'btn--secondary': !p.featured }]} data-package={p.inForm ? formPackageName(p) : undefined}>
-            {p.cta ?? 'Zapytaj o ten pakiet'}<span class="visually-hidden">: {p.name}</span>
+          <p class="plan__features"><span class="visually-hidden">Zakres: </span>{p.features.join(' · ')}</p>
+          <p class="plan__price">
+            {p.price !== undefined ? (
+              <>
+                <span class="plan__from">od</span>
+                <strong>{formatPrice(p.price)}</strong>
+                {p.period && <span class="plan__from">{p.period}</span>}
+              </>
+            ) : (
+              <strong class="plan__custom">{p.priceLabel ?? 'wycena'}</strong>
+            )}
+          </p>
+          <a href="#kontakt" class:list={['plan__cta', { 'plan__cta--primary': p.featured }]} data-package={p.inForm ? formPackageName(p) : undefined}>
+            {p.cta ?? 'Zapytaj'}<span class="visually-hidden">: {p.name}</span> <span aria-hidden="true">→</span>
           </a>
         </li>
       ))}
-    </ul>
+    </ol>
 
     <p class="offer-note">
       Robię strony dla firm. Jeśli chcesz nauczyć się budować sam — zajrzyj do sekcji <a href="/nauka">Nauka</a>.
@@ -46,64 +52,66 @@ import { packages, formatPrice, pricingNote, formPackageName } from '../../confi
 </section>
 
 <style>
-  .pricing-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    background: var(--accent-tint);
-    border: 1px solid var(--accent-line);
-    color: var(--accent);
-    font-size: var(--step--1);
-    font-weight: 800;
+  .offer__note { color: var(--accent); margin-bottom: 1rem; align-items: center; }
+  .offer__dot { width: 6px; height: 6px; background: var(--accent); flex: none; }
+
+  .plans { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
+  .plan {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    grid-template-areas:
+      'idx main'
+      'idx feat'
+      'idx price'
+      'idx cta';
+    gap: 0.75rem 0.5rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--line);
   }
-  .pricing-note__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
-  .packages { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
-  .pkg {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    padding: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+  .plan--featured::before {
+    content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: var(--accent);
   }
-  .pkg--featured { background: var(--accent-tint); border-color: var(--accent-line); }
-  .pkg__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
-  .pkg__name { font-size: var(--step-1); }
-  .pkg__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.25rem 0.7rem;
-    border-radius: 999px;
-    background: rgba(34, 224, 122, 0.12);
-    color: var(--accent);
-    font-size: 0.78rem;
-    font-weight: 800;
+  .plan--featured { padding-left: 0.9rem; grid-template-columns: 1.6rem 1fr; }
+  .plan__idx { grid-area: idx; font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); color: var(--text-dim); padding-top: 0.45rem; }
+  .plan__main { grid-area: main; display: grid; gap: 0.45rem; }
+  .plan__name { font-size: var(--step-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.9rem; }
+  .plan__badge { font-family: var(--font-mono); font-size: var(--label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
+  .plan__summary { color: var(--text-muted); max-width: 32rem; }
+  .plan__features { grid-area: feat; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.7; color: var(--text-muted); max-width: 30rem; }
+  .plan__price { grid-area: price; display: flex; align-items: baseline; gap: 0.45rem; font-family: var(--font-mono); white-space: nowrap; }
+  .plan__price strong { font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--text); }
+  .plan__price strong.plan__custom { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); letter-spacing: -0.02em; }
+  .plan__from { font-size: 0.8rem; color: var(--text-muted); }
+  .plan__cta {
+    grid-area: cta; justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
+    font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: var(--text); text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
   }
-  .pkg__badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-  .pkg__price { display: grid; gap: 0.35rem; }
-  .pkg__from { font-size: var(--step--1); }
-  .pkg__amount { display: flex; align-items: baseline; gap: 0.4rem; white-space: nowrap; }
-  .pkg__price strong { font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
-  .pkg__from, .pkg__period { color: var(--text-muted); }
-  .pkg__summary { color: var(--text-muted); padding-bottom: 1.1rem; border-bottom: 1px solid var(--border); }
-  .pkg--featured .pkg__summary { border-color: var(--accent-line); }
-  .pkg__features { margin-bottom: 0.75rem; }
-  .pkg__amount--custom strong { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); letter-spacing: -0.03em; }
-  .pkg--custom { background: var(--bg); border-style: dashed; border-color: var(--border-strong); }
-  .pkg--custom:hover { border-color: var(--accent-line); }
-  .pkg .btn { margin-top: auto; text-align: center; }
+  .plan__cta span { color: var(--accent); transition: transform 0.2s var(--ease-out); }
+  .plan__cta:hover { border-color: var(--accent); }
+  .plan__cta:hover span { transform: translateX(4px); }
+  .plan__cta--primary { padding: 0 1.1rem; border: 0; border-radius: var(--radius-btn); background: var(--accent); color: var(--accent-ink); }
+  .plan__cta--primary span { color: var(--accent-ink); }
+  .plan__cta--primary:hover { background: var(--accent-hover); }
   .offer-note { margin-top: 2.5rem; color: var(--text-muted); max-width: 46rem; }
-  @media (min-width: 44rem) {
-    .packages { grid-template-columns: repeat(2, 1fr); }
+
+  @media (min-width: 64rem) {
+    .plan, .plan--featured {
+      grid-template-columns: 3rem minmax(0, 1.15fr) minmax(0, 1.1fr) 11rem 9.5rem;
+      grid-template-areas: 'idx main feat price cta';
+      align-items: start;
+      gap: 0 2rem;
+      padding: 2.25rem 0;
+    }
+    .plan--featured { padding-left: 1.25rem; margin-left: -1.25rem; }
+    .plan__features { padding-top: 0.55rem; }
+    .plan__price { justify-content: flex-end; padding-top: 0.2rem; }
+    .plan__cta { justify-self: end; }
+    /* reflektor pod kursorem na wierszu (subtelny, tylko mysz) */
+    .plan { transition: background-color 0.3s; }
   }
-  @media (min-width: 72rem) {
-    .packages { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-    .pkg { padding: 1.6rem; }
-    .pkg .btn { font-size: var(--step--1); padding-inline: 1rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .plan:hover { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.02) 30%, transparent); }
   }
 </style>

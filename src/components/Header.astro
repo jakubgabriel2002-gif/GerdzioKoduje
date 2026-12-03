@@ -43,9 +43,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(11, 11, 12, 0.92);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
+    background: rgba(9, 9, 11, 0.86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
   }
   .site-header__inner {
     min-height: var(--header-h);
@@ -67,17 +68,20 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     min-height: 2.75rem;
     padding: 0.4rem 0.85rem;
     border-radius: var(--radius-btn);
-    background: var(--accent-tint);
-    border: 1px solid var(--accent-line);
+    background: transparent;
+    border: 1px solid var(--line-strong);
     color: var(--text);
-    font-size: var(--step--1);
-    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     text-decoration: none;
     transition: border-color 0.15s;
   }
   .apps-link:hover { border-color: var(--accent); }
   .apps-link__icon { display: grid; grid-template-columns: 5px 5px; gap: 2px; }
-  .apps-link__icon i { width: 5px; height: 5px; border-radius: 1.5px; background: var(--accent); }
+  .apps-link__icon i { width: 5px; height: 5px; background: var(--accent); }
   /* Na wąskich ekranach: mniejsze odstępy */
   @media (max-width: 30rem) {
     .menu-toggle { padding: 0.4rem 0.7rem; }
@@ -92,10 +96,14 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .site-nav__list { list-style: none; padding: 0; display: flex; flex-direction: column; }
   .site-nav__list a {
     display: block;
-    padding: 0.7rem 0;
+    padding: 0.85rem 0;
     color: var(--text);
     text-decoration: none;
-    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
   }
   .site-nav__list a { transition: color 0.15s; }
   .site-nav__list a:hover { color: var(--accent); }
@@ -113,8 +121,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     min-height: 2.75rem;
     padding: 0.4rem 0.8rem;
     background: transparent;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-btn);
     cursor: pointer;
   }
   .menu-toggle:hover { border-color: var(--accent); }
@@ -142,7 +150,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       gap: 1.75rem;
     }
     .site-nav__list { flex-direction: row; gap: 1.5rem; }
-    .site-nav__list a { border: 0; padding: 0.5rem 0; font-size: var(--step--1); }
+    .site-nav__list a { border: 0; padding: 0.5rem 0; font-size: 0.74rem; }
   }
 </style>
 

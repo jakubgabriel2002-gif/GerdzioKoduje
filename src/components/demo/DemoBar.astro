@@ -1,6 +1,6 @@
 ---
 /**
- * Pasek na górze każdego dema: pakiet (nazwa i cena z configu), przełącznik wersji i „Chcę taką →”.
+ * Pasek na górze każdego dema: pakiet (nazwa i cena z configu), przełącznik wersji i „Chcę darmowy podgląd →”.
  */
 import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-ext-500.css';
@@ -29,7 +29,7 @@ const versions: { v: DemoVersion; label: string }[] = [
           <a href={demoUrl(firm, x.v)} aria-current={x.v === version ? 'page' : undefined}>{x.label}</a>
         ))}
       </nav>
-      <a href={`/dla-firm/?pakiet=${pkg.id}#kontakt`} class="demo-bar__cta">Chcę taką <span aria-hidden="true">→</span></a>
+      <a href={`/dla-firm/?pakiet=${pkg.id}#kontakt`} class="demo-bar__cta">Chcę darmowy podgląd <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </div>

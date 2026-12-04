@@ -1,5 +1,5 @@
 ---
-/** Sekcje dema Bistro Kminek — Wizytówka i Strona firmowa. */
+/** Sekcje dema Bistro Kminek - Wizytówka i Strona firmowa. */
 import DemoForm from '../../components/demo/DemoForm.astro';
 import DemoMap from '../../components/demo/DemoMap.astro';
 import DemoHours from '../../components/demo/DemoHours.astro';
@@ -39,7 +39,7 @@ const short = [
 ];
 const specials = [menu[1].items[0], menu[0].items[0], menu[2].items[0]];
 const highlights = [
-  { t: 'Menu z porami roku', d: 'Karta zmienia się co kilka tygodni — gotujemy z tego, co akurat najlepsze.' },
+  { t: 'Menu z porami roku', d: 'Karta zmienia się co kilka tygodni - gotujemy z tego, co akurat najlepsze.' },
   { t: 'Chleb z własnego pieca', d: 'Pieczywo na zakwasie pieczemy codziennie rano, a masło robimy sami.' },
   { t: 'Lokalni dostawcy', d: 'Warzywa, mięso i nabiał bierzemy od rolników z okolicy.' },
 ];
@@ -50,14 +50,14 @@ const parties = [
 ];
 const hours: [string, string][] = [
   ['Poniedziałek', 'zamknięte'],
-  ['Wtorek – czwartek', '12:00 – 21:00'],
-  ['Piątek – sobota', '10:00 – 22:00'],
-  ['Niedziela', '10:00 – 20:00'],
+  ['Wtorek - czwartek', '12:00 - 21:00'],
+  ['Piątek - sobota', '10:00 - 22:00'],
+  ['Niedziela', '10:00 - 20:00'],
 ];
 const reviews = [
   { text: 'Kaczka rozpływa się w ustach. Wracamy z rodziną co niedzielę.', who: 'Paweł' },
   { text: 'Najlepsza szakszuka w okolicy i świetna kawa. Obsługa bardzo miła.', who: 'Magda' },
-  { text: 'Zamówiłam stolik przez stronę — wszystko gotowe, nawet tort przechowali.', who: 'Ola' },
+  { text: 'Zamówiłam stolik przez stronę - wszystko gotowe, nawet tort przechowali.', who: 'Ola' },
 ];
 ---
 {part === 'hero' && (
@@ -66,7 +66,7 @@ const reviews = [
       <div class="r-hero__copy">
         <p class="r-kicker">Kuchnia sezonowa · Przykładowo</p>
         <h1>Domowe smaki,<br /><em>podane z pomysłem.</em></h1>
-        <p class="r-lead">Lokalne produkty, menu zmieniane z porami roku i kuchnia, w której wszystko robimy sami — od pieczywa po lody.</p>
+        <p class="r-lead">Lokalne produkty, menu zmieniane z porami roku i kuchnia, w której wszystko robimy sami - od pieczywa po lody.</p>
         <div class="r-cta">
           <a class="r-btn" href={url('rezerwacja')}>Zarezerwuj stolik</a>
           <a class="r-btn r-btn--ghost" href={url('menu')}>Zobacz menu</a>
@@ -92,7 +92,7 @@ const reviews = [
         <ul class="r-chips">
           <li><span>Rezerwacje</span><a href="tel:000000000">000 000 000</a></li>
           <li><span>Adres</span>ul. Przykładowa 1</li>
-          <li><span>Dziś</span>12:00 – 21:00</li>
+          <li><span>Dziś</span>12:00 - 21:00</li>
         </ul>
         <div class="r-cta">
           <a class="r-btn" href="tel:000000000">Zadzwoń i zarezerwuj</a>
@@ -149,7 +149,7 @@ const reviews = [
           </ul>
         </div>
       ))}
-      <p class="r-note">Menu i ceny przykładowe — restauracja jest fikcyjna.</p>
+      <p class="r-note">Menu i ceny przykładowe - restauracja jest fikcyjna.</p>
     </div>
   </section>
 )}
@@ -161,7 +161,7 @@ const reviews = [
       <ul class="r-list" data-anim>
         {short.map((s) => <li><span class="r-item__name">{s.name}</span><span class="r-item__dots" aria-hidden="true"></span><span class="r-item__price">{s.price}</span></li>)}
       </ul>
-      <p class="r-note">Pełne menu w restauracji — zmienia się z porami roku.</p>
+      <p class="r-note">Pełne menu w restauracji - zmienia się z porami roku.</p>
     </div>
   </section>
 )}
@@ -173,7 +173,7 @@ const reviews = [
         <p class="r-kicker">Nasza historia</p>
         <h2>Mała kuchnia, <em>wielkie serce</em></h2>
         <p>Bistro Kminek prowadzimy we dwoje: ona gotuje, on piecze chleb i pilnuje sali. Produkty bierzemy od rolników z okolicy, dlatego menu zmienia się co kilka tygodni.</p>
-        <p>Organizujemy też małe przyjęcia — chrzciny, urodziny, spotkania firmowe do 30 osób.</p>
+        <p>Organizujemy też małe przyjęcia - chrzciny, urodziny, spotkania firmowe do 30 osób.</p>
       </div>
       <ul class="r-facts" data-anim="right">
         <li><b><span data-count="40">40</span></b><span>miejsc na sali</span></li>
@@ -209,8 +209,8 @@ const reviews = [
   <section class="d-section">
     <div class="d-container">
       <div class="r-head" data-anim><p class="r-kicker">Opinie <span class="r-tag">przykładowe</span></p><h2>Goście o nas</h2></div>
-      <ul class="r-reviews">{reviews.map((r) => <li data-anim><p class="r-stars" aria-label="Ocena 5 na 5">★★★★★</p><blockquote><p>„{r.text}”</p></blockquote><p class="r-reviews__who">— {r.who}</p></li>)}</ul>
-      <p class="r-note">Opinie przykładowe — restauracja jest fikcyjna.</p>
+      <ul class="r-reviews">{reviews.map((r) => <li data-anim><p class="r-stars" aria-label="Ocena 5 na 5">★★★★★</p><blockquote><p>„{r.text}”</p></blockquote><p class="r-reviews__who">- {r.who}</p></li>)}</ul>
+      <p class="r-note">Opinie przykładowe - restauracja jest fikcyjna.</p>
     </div>
   </section>
 )}

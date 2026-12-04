@@ -3,7 +3,7 @@
  *  - [data-anim]            → element „wjeżdża” przy przewijaniu (wariant: data-anim="left|right|zoom"),
  *  - [data-count="120"]     → liczba odlicza od 0 do wartości, gdy pojawi się na ekranie.
  * Gdy przeglądarka ma animacje sterowane przewijaniem (animation-timeline), [data-anim] wjeżdżają RAZEM
- * z przewijaniem (i cofają się przy przewijaniu w górę), a nagłówek odpływa w głąb — klasa .anim-scrub, CSS w DemoLayout.
+ * z przewijaniem (i cofają się przy przewijaniu w górę), a nagłówek odpływa w głąb - klasa .anim-scrub, CSS w DemoLayout.
  * Przy prefers-reduced-motion wszystko jest od razu widoczne.
  */
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

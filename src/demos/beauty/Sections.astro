@@ -1,5 +1,5 @@
 ---
-/** Sekcje dema Atelier Malwa — używane przez Wizytówkę i Stronę firmową. */
+/** Sekcje dema Atelier Malwa - używane przez Wizytówkę i Stronę firmową. */
 import DemoForm from '../../components/demo/DemoForm.astro';
 import DemoMap from '../../components/demo/DemoMap.astro';
 import DemoHours from '../../components/demo/DemoHours.astro';
@@ -40,8 +40,8 @@ const short = [
 ];
 const popular = [categories[0].items[0], categories[1].items[0], categories[2].items[1]];
 const hours: [string, string][] = [
-  ['Poniedziałek – piątek', '9:00 – 19:00'],
-  ['Sobota', '9:00 – 14:00'],
+  ['Poniedziałek - piątek', '9:00 - 19:00'],
+  ['Sobota', '9:00 - 14:00'],
   ['Niedziela', 'zamknięte'],
 ];
 const reviews = [
@@ -52,7 +52,7 @@ const reviews = [
 const highlights = [
   { t: 'Najpierw rozmowa', d: 'Każdy pierwszy zabieg zaczynamy od krótkiej konsultacji i dobrania pielęgnacji do Twojej skóry.' },
   { t: 'Sterylne narzędzia', d: 'Narzędzia metalowe sterylizujemy w autoklawie, pilniki są jednorazowe.' },
-  { t: 'Czas tylko dla Ciebie', d: 'Nie umawiamy wizyt na zakładkę — nikt nie czeka w poczekalni i nikt Cię nie pogania.' },
+  { t: 'Czas tylko dla Ciebie', d: 'Nie umawiamy wizyt na zakładkę - nikt nie czeka w poczekalni i nikt Cię nie pogania.' },
 ];
 const team = [
   { name: 'Ola', role: 'kosmetolożka', d: 'Zabiegi na twarz i konsultacje. Lubi trudne przypadki i cerę wrażliwą.' },
@@ -97,7 +97,7 @@ const services = categories.flatMap((c) => c.items.map((i) => i.name));
         <ul class="m-chips">
           <li><span>Telefon</span><a href="tel:000000000">000 000 000</a></li>
           <li><span>Adres</span>ul. Przykładowa 1</li>
-          <li><span>Dziś</span>9:00 – 19:00</li>
+          <li><span>Dziś</span>9:00 - 19:00</li>
         </ul>
         <div class="m-cta">
           <a class="m-btn" href="tel:000000000">Zadzwoń i umów się</a>
@@ -151,7 +151,7 @@ const services = categories.flatMap((c) => c.items.map((i) => i.name));
           </div>
         ))}
       </div>
-      <p class="m-note">Ceny przykładowe — salon jest fikcyjny.</p>
+      <p class="m-note">Ceny przykładowe - salon jest fikcyjny.</p>
     </div>
   </section>
 )}
@@ -163,7 +163,7 @@ const services = categories.flatMap((c) => c.items.map((i) => i.name));
       <ul class="m-list" data-anim>
         {short.map((s) => <li><span>{s.name}</span><i aria-hidden="true"></i><b>{s.price}</b></li>)}
       </ul>
-      <p class="m-note">Pełny cennik i szczegóły zabiegów — zadzwoń, chętnie doradzimy.</p>
+      <p class="m-note">Pełny cennik i szczegóły zabiegów - zadzwoń, chętnie doradzimy.</p>
     </div>
   </section>
 )}
@@ -196,7 +196,7 @@ const services = categories.flatMap((c) => c.items.map((i) => i.name));
       <div data-anim="right">
         <p class="m-eyebrow">O nas</p>
         <h2>Mały salon, <em>duża uważność</em></h2>
-        <p>Dwie kosmetolożki, sprawdzone kosmetyki i spokojna atmosfera. Każdy zabieg zaczynamy od rozmowy o Twojej skórze — bez pośpiechu i bez sprzedawania na siłę.</p>
+        <p>Dwie kosmetolożki, sprawdzone kosmetyki i spokojna atmosfera. Każdy zabieg zaczynamy od rozmowy o Twojej skórze - bez pośpiechu i bez sprzedawania na siłę.</p>
       </div>
     </div>
   </section>
@@ -214,7 +214,7 @@ const services = categories.flatMap((c) => c.items.map((i) => i.name));
           </li>
         ))}
       </ul>
-      <p class="m-note">Osoby fikcyjne — salon jest pokazowy.</p>
+      <p class="m-note">Osoby fikcyjne - salon jest pokazowy.</p>
     </div>
   </section>
 )}
@@ -228,7 +228,7 @@ const services = categories.flatMap((c) => c.items.map((i) => i.name));
           <li data-anim><p class="m-stars" aria-label="Ocena 5 na 5">★★★★★</p><blockquote><p>„{r.text}”</p></blockquote><p class="m-reviews__who">{r.who}</p></li>
         ))}
       </ul>
-      <p class="m-note">Opinie przykładowe — salon jest fikcyjny.</p>
+      <p class="m-note">Opinie przykładowe - salon jest fikcyjny.</p>
     </div>
   </section>
 )}

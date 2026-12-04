@@ -3,9 +3,9 @@ export interface Env {
   CANONICAL_HOST?: string;
   /** URL wdrożonego Google Apps Script (kończy się na /exec). */
   APPS_SCRIPT_URL?: string;
-  /** Wspólny sekret — ten sam co SECRET w apps-script.gs. */
+  /** Wspólny sekret - ten sam co SECRET w apps-script.gs. */
   APPS_SCRIPT_SECRET?: string;
-  /** Publiczny klucz Turnstile (Site Key) — podawany przeglądarce przez /api/turnstile-key. */
+  /** Publiczny klucz Turnstile (Site Key) - podawany przeglądarce przez /api/turnstile-key. */
   TURNSTILE_SITE_KEY?: string;
   /** Stripe: tajny klucz API (sk_test_… albo sk_live_…, najlepiej klucz ograniczony rk_…). Brak = płatności wyłączone. */
   STRIPE_SECRET_KEY?: string;

@@ -1,6 +1,6 @@
 ---
 /**
- * Strona odpowiedzi na wycenę — otwierana z przycisków w mailu z wyceną.
+ * Strona odpowiedzi na wycenę - otwierana z przycisków w mailu z wyceną.
  * Link: /wycena/?ref=W-2026-001&t=<podpis>&a=accept|negotiate|reject
  * Dane pobiera i zapisuje przez /api/quote (→ Google Apps Script).
  */
@@ -37,7 +37,7 @@ import { terms } from '../config';
           </dl>
           <h2 class="q-h2">Zakres</h2>
           <p id="q-scope" class="q-scope"></p>
-          <p class="q-note">Domenę zawsze rejestruję na klienta — strona i adres są Twoje.</p>
+          <p class="q-note">Domenę zawsze rejestruję na klienta - strona i adres są Twoje.</p>
         </div>
 
         <div id="q-closed" class="q-closed" hidden>
@@ -61,10 +61,10 @@ import { terms } from '../config';
             <label class="q-option">
               <input type="radio" name="action" value="reject" />
               <span class="q-option__mark" aria-hidden="true"></span>
-              <span class="q-option__body"><b>Odrzucam wycenę</b><small>Możesz napisać, co zdecydowało — to mi pomoże.</small></span>
+              <span class="q-option__body"><b>Odrzucam wycenę</b><small>Możesz napisać, co zdecydowało - to mi pomoże.</small></span>
             </label>
           </div>
-          <p id="q-expired" class="q-warn" hidden>Ta wycena wygasła — nie można jej już zaakceptować. Wybierz „Chcę negocjować”, a przygotuję aktualną.</p>
+          <p id="q-expired" class="q-warn" hidden>Ta wycena wygasła - nie można jej już zaakceptować. Wybierz „Chcę negocjować”, a przygotuję aktualną.</p>
 
           <div class="field" data-for="negotiate" hidden>
             <label for="q-price">Proponowana kwota <span class="dim">(opcjonalnie)</span></label>
@@ -101,7 +101,7 @@ import { terms } from '../config';
           <h2 class="q-h2">Zaliczka</h2>
           <p>Do zapłaty teraz: <strong id="q-deposit" class="q-pay__amount"></strong> <span class="muted">(50% wyceny)</span>. Resztę zapłacisz po publikacji strony.</p>
           <button type="button" class="btn" id="q-pay-btn">Zapłać zaliczkę <span class="btn__arrow" aria-hidden="true">→</span></button>
-          <p class="q-methods">karta · BLIK · Przelewy24 — bezpieczna płatność przez Stripe</p>
+          <p class="q-methods">karta · BLIK · Przelewy24 - bezpieczna płatność przez Stripe</p>
           <div class="form__status" id="q-pay-status" role="status" aria-live="polite"></div>
         </div>
 
@@ -281,13 +281,13 @@ import { terms } from '../config';
       const done = {
         accept: ['Dziękuję za akceptację!', 'W ciągu 24 h wyślę Ci osobnego maila z linkiem do płatności zaliczki (50%). Po wpłacie ustalimy termin startu. Potwierdzenie jest już na Twoim mailu.'],
         negotiate: ['Dzięki za propozycję!', 'Przeanalizuję ją i odezwę się w ciągu 24 h z poprawioną wyceną. Potwierdzenie jest już na Twoim mailu.'],
-        reject: ['Dziękuję za odpowiedź', 'Szkoda, ale rozumiem. Gdyby pomysł wrócił — odpowiedz na maila z wyceną.'],
+        reject: ['Dziękuję za odpowiedź', 'Szkoda, ale rozumiem. Gdyby pomysł wrócił - odpowiedz na maila z wyceną.'],
       }[action as 'accept' | 'negotiate' | 'reject'];
       $('q-done-title').textContent = done[0];
       $('q-done-text').textContent = done[1];
       $('q-done').classList.toggle('q-done--neutral', action === 'reject');
       if (action === 'accept' && payments) {
-        $('q-done-text').textContent = 'Potwierdzenie jest już na Twoim mailu. Możesz od razu zapłacić zaliczkę poniżej — albo później, przyciskiem z maila.';
+        $('q-done-text').textContent = 'Potwierdzenie jest już na Twoim mailu. Możesz od razu zapłacić zaliczkę poniżej - albo później, przyciskiem z maila.';
         showPay(q.deposit);
       }
       hide('q-form'); show('q-done');
@@ -298,7 +298,7 @@ import { terms } from '../config';
 </script>
 
 <style>
-  /* Wycena dla klienta — ten sam język co strona: linie 1 px, mono do danych i kwot, bez pudełek i poświat (CLAUDE.md) */
+  /* Wycena dla klienta - ten sam język co strona: linie 1 px, mono do danych i kwot, bez pudełek i poświat (CLAUDE.md) */
   .q-page { min-height: calc(100svh - var(--header-h)); border-top: 0; }
   .q-wrap { max-width: 46rem; }
   .q-state { display: grid; gap: 1rem; justify-items: start; padding-block: 3rem; }

@@ -1,3 +1,7 @@
+> **Ważne po każdej zmianie `apps-script.gs`:** wklej nowy kod w edytorze Apps Script, zapisz, a potem
+> **Wdróż → Zarządzaj wdrożeniami → ołówek (Edytuj) → Wersja: Nowa wersja → Wdróż**.
+> Bez nowej wersji wdrożenia zmiana NIE zadziała (formularz dalej korzysta ze starego kodu). URL zostaje ten sam.
+
 # Automatyzacja formularzy — Google Sheets + Apps Script
 
 Jak to działa:

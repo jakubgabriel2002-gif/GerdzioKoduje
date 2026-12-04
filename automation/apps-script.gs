@@ -1,5 +1,5 @@
 /**
- * Gerdzio Koduje — obsługa formularzy (Google Apps Script)
+ * Gerdzio Koduje - obsługa formularzy (Google Apps Script)
  *
  * Odbiera dane z funkcji Cloudflare (/api/lead i /api/waitlist),
  * zapisuje je w arkuszu Google i wysyła maile:
@@ -7,7 +7,7 @@
  *  - indywidualne wyceny         → zakładka „Wyceny” (numer W-RRRR-NNN, wysyłka wyceny z arkusza),
  *  - lista oczekujących (Nauka)  → zakładka „Lista oczekujących”.
  *
- * Arkusz „Gerdzio Koduje — zgłoszenia” tworzy się SAM przy pierwszym uruchomieniu.
+ * Arkusz „Gerdzio Koduje - zgłoszenia” tworzy się SAM przy pierwszym uruchomieniu.
  * Po wklejeniu tej wersji uruchom RAZ funkcję `setup` (patrz automation/README.md).
  */
 
@@ -33,7 +33,7 @@ const QUOTE_PACKAGE = 'Indywidualna wycena';
  */
 const SECRET_FALLBACK = '';
 
-const SPREADSHEET_NAME = 'Gerdzio Koduje — zgłoszenia';
+const SPREADSHEET_NAME = 'Gerdzio Koduje - zgłoszenia';
 const SHEET_LEADS = 'Leady';
 const SHEET_WAITLIST = 'Lista oczekujących';
 const SHEET_QUOTES = 'Wyceny';
@@ -95,9 +95,9 @@ function doPost(e) {
   return json_({ ok: true, ref: ref });
 }
 
-/** Wejście z przeglądarki — pozwala sprawdzić, że wdrożenie żyje. */
+/** Wejście z przeglądarki - pozwala sprawdzić, że wdrożenie żyje. */
 function doGet() {
-  return json_({ ok: true, info: 'Gerdzio Koduje — Apps Script działa. Formularze wysyłają POST.' });
+  return json_({ ok: true, info: 'Gerdzio Koduje - Apps Script działa. Formularze wysyłają POST.' });
 }
 
 // ===== LEADY (pakiety) =====
@@ -114,16 +114,16 @@ function handleLead_(d) {
     to: d.email,
     replyTo: OWNER_EMAIL,
     name: SIGNATURE,
-    subject: 'Dzięki za zapytanie — ' + SIGNATURE,
+    subject: 'Dzięki za zapytanie - ' + SIGNATURE,
     body:
-      'Cześć ' + (d.name || '') + ',\n\n' +
-      'dzięki za zapytanie o stronę dla ' + (d.company || 'Twojej firmy') + '. Odezwę się w ciągu 24 h.\n\n' +
-      'Jeśli chcesz coś dopisać, po prostu odpowiedz na tego maila.\n\n' + signatureText_(),
-    htmlBody: emailHtml_('Dzięki za zapytanie!',
-      p_('Cześć ' + esc_(d.name) + ',') +
-      p_('dzięki za zapytanie o stronę dla <b>' + esc_(d.company || 'Twojej firmy') + '</b>. Odezwę się w ciągu <b>24 h</b>.') +
+      'Dziękuję za zgłoszenie! Darmowy podgląd strony przygotuję w 1-2 dni. ' +
+      'Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.\n\n' +
+      'Pozdrawiam,\nJakub - ' + SIGNATURE,
+    htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
+      p_('Darmowy podgląd strony przygotuję w <b>1-2 dni</b>.') +
+      p_('Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.') +
       rows_([['Pakiet', d.package], ['Branża', d.industry]]) +
-      p_('Jeśli chcesz coś dopisać, po prostu odpowiedz na tego maila.')),
+      p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
   });
 
   sendSafe_({
@@ -170,8 +170,8 @@ function handleQuote_(d) {
   sh.getRange(r, Q['status']).setDataValidation(statusRule_());
 
   const summary = [
-    ['Numer zgłoszenia', ref], ['Firma', d.company], ['Rodzaj projektu', d.projectTypes || '—'],
-    ['Budżet', d.budget || '—'], ['Termin startu', d.deadline || '—'], ['Opis', d.message],
+    ['Numer zgłoszenia', ref], ['Firma', d.company], ['Rodzaj projektu', d.projectTypes || '-'],
+    ['Budżet', d.budget || '-'], ['Termin startu', d.deadline || '-'], ['Opis', d.message],
   ];
 
   // Mail do klienta
@@ -179,11 +179,11 @@ function handleQuote_(d) {
     to: d.email,
     replyTo: OWNER_EMAIL,
     name: SIGNATURE,
-    subject: 'Zapytanie o wycenę ' + ref + ' — ' + SIGNATURE,
+    subject: 'Zapytanie o wycenę ' + ref + ' - ' + SIGNATURE,
     body:
       'Cześć ' + (d.name || '') + ',\n\n' +
       'dziękuję za zapytanie o indywidualną wycenę. Numer zgłoszenia: ' + ref + '.\n\n' +
-      'Co dalej:\n1. W ciągu 24 h przeanalizuję Twój pomysł.\n2. Jeśli będę miał pytania — napiszę albo zadzwonię.\n' +
+      'Co dalej:\n1. W ciągu 24 h przeanalizuję Twój pomysł.\n2. Jeśli będę miał pytania - napiszę albo zadzwonię.\n' +
       '3. Dostaniesz wycenę mailem: zakres, cenę i czas realizacji.\n\n' +
       plainRows_(summary) + '\n\n' + signatureText_(),
     htmlBody: emailHtml_('Mam Twoje zapytanie!',
@@ -192,7 +192,7 @@ function handleQuote_(d) {
       h2_('Co dalej?') +
       steps_([
         'W ciągu <b>24 h</b> przeanalizuję Twój pomysł.',
-        'Jeśli będę miał pytania — napiszę albo zadzwonię.',
+        'Jeśli będę miał pytania - napiszę albo zadzwonię.',
         'Dostaniesz wycenę mailem: <b>zakres, cenę i czas realizacji</b>.',
       ]) +
       h2_('Podsumowanie zgłoszenia') + rows_(summary) +
@@ -270,19 +270,19 @@ function sendQuote_(sh, row) {
 
   const plain =
     'Cześć ' + name + ',\n\n' +
-    'dziękuję za cierpliwość — poniżej wycena ' + ref + ' dla ' + company + '.\n\n' +
+    'dziękuję za cierpliwość - poniżej wycena ' + ref + ' dla ' + company + '.\n\n' +
     'ZAKRES:\n' + scope + '\n\n' +
     'Czas realizacji: ' + time + '\n' +
     'Kwota: ' + price + '\n' +
     'Płatność: zaliczka 50% przed startem (link do płatności wyślę po akceptacji), reszta po publikacji.\n' +
     'Wycena ważna do: ' + fmtDate_(validUntil) + '\n\n' +
-    'Domenę zawsze rejestruję na klienta — strona i adres są Twoje.\n\n' +
+    'Domenę zawsze rejestruję na klienta - strona i adres są Twoje.\n\n' +
     'Odpowiedz na wycenę (akceptacja, negocjacja lub odrzucenie):\n' + link('accept') + '\n\n' +
     'Masz pytania? Po prostu odpowiedz na tego maila.\n\n' + signatureText_();
 
   const html = emailHtml_('Wycena ' + esc_(ref),
     p_('Cześć ' + esc_(name) + ',') +
-    p_('dziękuję za cierpliwość — poniżej wycena dla <b>' + esc_(company) + '</b>.') +
+    p_('dziękuję za cierpliwość - poniżej wycena dla <b>' + esc_(company) + '</b>.') +
     h2_('Zakres') +
     '<div style="margin:0 0 16px;padding:14px 16px;background:#f6f7f4;border-radius:8px;font-size:15px;line-height:1.6;color:#1b1b1b">' +
     esc_(scope).replace(/\n/g, '<br>') + '</div>' +
@@ -290,7 +290,7 @@ function sendQuote_(sh, row) {
     '<div style="margin:18px 0;padding:18px 16px;border:2px solid #15803d;border-radius:10px;text-align:center">' +
     '<div style="font-size:13px;color:#555;text-transform:uppercase;letter-spacing:1px">Kwota</div>' +
     '<div style="font-size:30px;font-weight:bold;color:#15803d;margin-top:4px">' + price + '</div></div>' +
-    p_('Domenę zawsze rejestruję na klienta — strona i adres są Twoje.') +
+    p_('Domenę zawsze rejestruję na klienta - strona i adres są Twoje.') +
     h2_('Twoja decyzja') +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 10px"><tr>' +
     '<td style="padding:0 8px 8px 0"><a href="' + esc_(link('accept')) + '" style="display:inline-block;padding:13px 20px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px">Akceptuję wycenę</a></td>' +
@@ -305,7 +305,7 @@ function sendQuote_(sh, row) {
       bcc: OWNER_EMAIL,
       replyTo: OWNER_EMAIL,
       name: SIGNATURE,
-      subject: 'Wycena ' + ref + ' — ' + SIGNATURE,
+      subject: 'Wycena ' + ref + ' - ' + SIGNATURE,
       body: plain,
       htmlBody: html,
     });
@@ -321,7 +321,7 @@ function sendQuote_(sh, row) {
 }
 
 // ===== ODPOWIEDŹ KLIENTA NA WYCENĘ (strona /wycena) =====
-/** Podpis linku: HMAC-SHA256(numer wyceny, SECRET) — bez niego nie da się zmienić statusu. */
+/** Podpis linku: HMAC-SHA256(numer wyceny, SECRET) - bez niego nie da się zmienić statusu. */
 function quoteToken_(ref) {
   const secret = PropertiesService.getScriptProperties().getProperty('SECRET') || SECRET_FALLBACK;
   const bytes = Utilities.computeHmacSha256Signature(String(ref), secret);
@@ -392,7 +392,7 @@ function depositOf_(q) {
   return Math.round(parseAmount_(q.get('kwota (zł)')) * 50) / 100;
 }
 
-/** Czy płatności online (Stripe) są włączone — właściwość skryptu STRIPE_ENABLED = tak. */
+/** Czy płatności online (Stripe) są włączone - właściwość skryptu STRIPE_ENABLED = tak. */
 function paymentsEnabled_() {
   return String(PropertiesService.getScriptProperties().getProperty('STRIPE_ENABLED') || '').toLowerCase() === 'tak';
 }
@@ -403,7 +403,7 @@ function payLink_(ref) {
 
 /**
  * Wpłata zaliczki potwierdzona przez Stripe (wywołuje to funkcja /api/stripe-webhook,
- * po sprawdzeniu podpisu Stripe). Zapis jest idempotentny — powtórka nic nie zmienia.
+ * po sprawdzeniu podpisu Stripe). Zapis jest idempotentny - powtórka nic nie zmienia.
  */
 function paidQuote_(d) {
   const sh = sheet_(SHEET_QUOTES);
@@ -431,23 +431,23 @@ function paidQuote_(d) {
 
   sendSafe_({
     to: email, replyTo: OWNER_EMAIL, name: SIGNATURE,
-    subject: 'Zaliczka otrzymana — ' + ref + ' — ' + SIGNATURE,
-    body: 'Cześć ' + name + ',\n\ndziękuję — zaliczka ' + fmtMoney_(paid) + ' za wycenę ' + ref + ' dotarła.\n\n' +
-      'Co dalej:\n1. W ciągu 24 h odezwę się, żeby ustalić termin startu.\n2. Pierwszą makietę zobaczysz w 1–2 dni od startu.\n' +
+    subject: 'Zaliczka otrzymana - ' + ref + ' - ' + SIGNATURE,
+    body: 'Cześć ' + name + ',\n\ndziękuję - zaliczka ' + fmtMoney_(paid) + ' za wycenę ' + ref + ' dotarła.\n\n' +
+      'Co dalej:\n1. W ciągu 24 h odezwę się, żeby ustalić termin startu.\n2. Pierwszą makietę zobaczysz w 1-2 dni od startu.\n' +
       '3. Pozostałą kwotę (' + fmtMoney_(Math.max(0, total - paid)) + ') zapłacisz po publikacji strony.\n\n' + signatureText_(),
-    htmlBody: emailHtml_('Zaliczka otrzymana — startujemy!',
+    htmlBody: emailHtml_('Zaliczka otrzymana - startujemy!',
       p_('Cześć ' + esc_(name) + ',') +
-      p_('dziękuję — zaliczka <b>' + esc_(fmtMoney_(paid)) + '</b> za wycenę <b>' + esc_(ref) + '</b> dotarła. Potwierdzenie płatności wysłał Ci też Stripe.') +
+      p_('dziękuję - zaliczka <b>' + esc_(fmtMoney_(paid)) + '</b> za wycenę <b>' + esc_(ref) + '</b> dotarła. Potwierdzenie płatności wysłał Ci też Stripe.') +
       h2_('Co dalej?') +
       steps_([
         'W ciągu <b>24 h</b> odezwę się, żeby ustalić termin startu.',
-        'Pierwszą makietę zobaczysz w <b>1–2 dni</b> od startu.',
+        'Pierwszą makietę zobaczysz w <b>1-2 dni</b> od startu.',
         'Pozostałą kwotę (<b>' + esc_(fmtMoney_(Math.max(0, total - paid))) + '</b>) zapłacisz po publikacji strony.',
       ])),
   });
   sendSafe_({
     to: OWNER_EMAIL, replyTo: email, name: 'Formularz ' + SIGNATURE,
-    subject: 'Wpłata zaliczki ' + fmtMoney_(paid) + ' — ' + ref + ' (' + company + ')',
+    subject: 'Wpłata zaliczki ' + fmtMoney_(paid) + ' - ' + ref + ' (' + company + ')',
     body: plainRows_([['Wycena', ref], ['Firma', company], ['Wpłata', fmtMoney_(paid)], ['ID płatności', d.paymentId || d.sessionId || '']]) +
       '\n\nArkusz: ' + spreadsheet_().getUrl(),
     htmlBody: emailHtml_('Wpłata zaliczki: ' + esc_(fmtMoney_(paid)),
@@ -480,7 +480,7 @@ function respondQuote_(d) {
   q.sh.getRange(q.row, Q['status']).setValue(statuses[action]);
   q.sh.getRange(q.row, Q['odpowiedź klienta']).setValue(labels[action]);
   q.sh.getRange(q.row, Q['komentarz klienta']).setValue(
-    safe_((prev ? prev + '\n— ' : '') + (fullComment ? '[' + stamp + '] ' + fullComment : '[' + stamp + '] ' + labels[action])));
+    safe_((prev ? prev + '\n- ' : '') + (fullComment ? '[' + stamp + '] ' + fullComment : '[' + stamp + '] ' + labels[action])));
   q.sh.getRange(q.row, Q['data odpowiedzi']).setValue(new Date());
 
   const ref = String(q.get('numer'));
@@ -494,41 +494,41 @@ function respondQuote_(d) {
   // Mail do klienta
   const client = {
     accept: {
-      subject: 'Wycena ' + ref + ' zaakceptowana — ' + SIGNATURE,
+      subject: 'Wycena ' + ref + ' zaakceptowana - ' + SIGNATURE,
       title: 'Dziękuję za akceptację!',
       html: p_('Cześć ' + esc_(name) + ',') +
-        p_('dziękuję za zaufanie — wycena <b>' + esc_(ref) + '</b> (' + esc_(amount) + ') została zaakceptowana.') +
+        p_('dziękuję za zaufanie - wycena <b>' + esc_(ref) + '</b> (' + esc_(amount) + ') została zaakceptowana.') +
         h2_('Co dalej?') +
         (pay
           ? steps_([
-              'Zapłać zaliczkę <b>' + esc_(deposit) + '</b> (50%) online — kartą, BLIK-iem albo Przelewy24.',
+              'Zapłać zaliczkę <b>' + esc_(deposit) + '</b> (50%) online - kartą, BLIK-iem albo Przelewy24.',
               'Po wpłacie odezwę się w ciągu <b>24 h</b>, żeby ustalić termin startu.',
-              'Pierwszą makietę zobaczysz w <b>1–2 dni</b> od startu.',
+              'Pierwszą makietę zobaczysz w <b>1-2 dni</b> od startu.',
             ]) + button_('Zapłać zaliczkę ' + deposit, payLink_(ref))
           : steps_([
               'W ciągu <b>24 h</b> wyślę Ci <b>osobnego maila z linkiem do płatności zaliczki (50%)</b>.',
               'Po wpłacie ustalimy termin startu.',
-              'Pierwszą makietę zobaczysz w <b>1–2 dni</b> od startu.',
+              'Pierwszą makietę zobaczysz w <b>1-2 dni</b> od startu.',
             ])),
       text: 'Dziękuję za akceptację wyceny ' + ref + ' (' + amount + ').\n\nCo dalej:\n' +
         (pay
-          ? '1. Zapłać zaliczkę ' + deposit + ' (50%) online: ' + payLink_(ref) + '\n2. Po wpłacie odezwę się w ciągu 24 h, żeby ustalić termin startu.\n3. Pierwszą makietę zobaczysz w 1–2 dni od startu.'
-          : '1. W ciągu 24 h wyślę Ci osobnego maila z linkiem do płatności zaliczki (50%).\n2. Po wpłacie ustalimy termin startu.\n3. Pierwszą makietę zobaczysz w 1–2 dni od startu.'),
+          ? '1. Zapłać zaliczkę ' + deposit + ' (50%) online: ' + payLink_(ref) + '\n2. Po wpłacie odezwę się w ciągu 24 h, żeby ustalić termin startu.\n3. Pierwszą makietę zobaczysz w 1-2 dni od startu.'
+          : '1. W ciągu 24 h wyślę Ci osobnego maila z linkiem do płatności zaliczki (50%).\n2. Po wpłacie ustalimy termin startu.\n3. Pierwszą makietę zobaczysz w 1-2 dni od startu.'),
     },
     negotiate: {
-      subject: 'Wycena ' + ref + ' — otrzymałem Twoją propozycję',
+      subject: 'Wycena ' + ref + ' - otrzymałem Twoją propozycję',
       title: 'Dzięki za propozycję!',
       html: p_('Cześć ' + esc_(name) + ',') +
-        p_('otrzymałem Twoją odpowiedź na wycenę <b>' + esc_(ref) + '</b>. Przeanalizuję ją i odezwę się w ciągu <b>24 h</b> — z poprawioną wyceną albo propozycją innego zakresu.') +
+        p_('otrzymałem Twoją odpowiedź na wycenę <b>' + esc_(ref) + '</b>. Przeanalizuję ją i odezwę się w ciągu <b>24 h</b> - z poprawioną wyceną albo propozycją innego zakresu.') +
         (fullComment ? rows_([['Twoja wiadomość', fullComment]]) : ''),
       text: 'Otrzymałem Twoją propozycję do wyceny ' + ref + '. Odezwę się w ciągu 24 h.' + (fullComment ? '\n\nTwoja wiadomość:\n' + fullComment : ''),
     },
     reject: {
-      subject: 'Wycena ' + ref + ' — dziękuję za odpowiedź',
+      subject: 'Wycena ' + ref + ' - dziękuję za odpowiedź',
       title: 'Dziękuję za informację',
       html: p_('Cześć ' + esc_(name) + ',') +
-        p_('szkoda, ale rozumiem — dziękuję za informację w sprawie wyceny <b>' + esc_(ref) + '</b>.') +
-        p_('Gdyby pomysł wrócił, po prostu odpowiedz na tego maila — chętnie przygotuję nową wycenę.'),
+        p_('szkoda, ale rozumiem - dziękuję za informację w sprawie wyceny <b>' + esc_(ref) + '</b>.') +
+        p_('Gdyby pomysł wrócił, po prostu odpowiedz na tego maila - chętnie przygotuję nową wycenę.'),
       text: 'Dziękuję za informację w sprawie wyceny ' + ref + '. Gdyby pomysł wrócił, po prostu odpowiedz na tego maila.',
     },
   }[action];
@@ -539,14 +539,14 @@ function respondQuote_(d) {
   });
 
   // Powiadomienie dla mnie
-  const headline = { accept: 'zaakceptowana!', negotiate: '— klient chce negocjować', reject: 'odrzucona' }[action];
+  const headline = { accept: 'zaakceptowana!', negotiate: '- klient chce negocjować', reject: 'odrzucona' }[action];
   sendSafe_({
     to: OWNER_EMAIL, replyTo: email, name: 'Formularz ' + SIGNATURE,
     subject: 'Wycena ' + ref + ' ' + headline + ' (' + company + ')',
     body: plainRows_([['Wycena', ref], ['Firma', company], ['Kwota', amount], ['Decyzja', labels[action]], ['Komentarz', fullComment || '-']]) +
       '\n\nArkusz: ' + spreadsheet_().getUrl(),
     htmlBody: emailHtml_('Wycena ' + esc_(ref) + ' ' + headline,
-      rows_([['Firma', company], ['Kwota', amount], ['Decyzja', labels[action]], ['Komentarz', fullComment || '—']]) +
+      rows_([['Firma', company], ['Kwota', amount], ['Decyzja', labels[action]], ['Komentarz', fullComment || '-']]) +
       (action === 'negotiate'
         ? p_('Żeby wysłać poprawioną wycenę: zmień kwotę/zakres, wyczyść kolumnę <b>„wysłano”</b> i ponownie zaznacz <b>„wyślij wycenę”</b>.')
         : '') +
@@ -569,14 +569,14 @@ function handleWaitlist_(d) {
     to: d.email,
     replyTo: OWNER_EMAIL,
     name: SIGNATURE,
-    subject: 'Jesteś na liście — ' + SIGNATURE,
+    subject: 'Jesteś na liście - ' + SIGNATURE,
     body:
       'Cześć,\n\njesteś na liście, dam znać, gdy ruszymy z materiałami, kursem i mentoringiem.\n\n' +
-      'Jeśli zmienisz zdanie, odpowiedz na tego maila — usunę Twój adres.\n\n' + signatureText_(),
+      'Jeśli zmienisz zdanie, odpowiedz na tego maila - usunę Twój adres.\n\n' + signatureText_(),
     htmlBody: emailHtml_('Jesteś na liście!',
       p_('Cześć,') +
       p_('jesteś na liście, dam znać, gdy ruszymy z <b>materiałami, kursem i mentoringiem</b>.') +
-      p_('Jeśli zmienisz zdanie, odpowiedz na tego maila — usunę Twój adres.')),
+      p_('Jeśli zmienisz zdanie, odpowiedz na tego maila - usunę Twój adres.')),
   });
 
   sendSafe_({
@@ -617,7 +617,7 @@ function setup() {
 // ===== POMOCNICZE: ARKUSZ =====
 /**
  * Arkusz ze zgłoszeniami: ten, do którego przypięty jest skrypt, a jeśli skrypt
- * jest samodzielny — arkusz utworzony automatycznie (jego ID zapisuje się we właściwościach).
+ * jest samodzielny - arkusz utworzony automatycznie (jego ID zapisuje się we właściwościach).
  */
 function spreadsheet_() {
   const active = SpreadsheetApp.getActiveSpreadsheet();
@@ -625,7 +625,7 @@ function spreadsheet_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('SHEET_ID');
   if (id) {
-    try { return SpreadsheetApp.openById(id); } catch (err) { /* arkusz usunięty — utwórz nowy */ }
+    try { return SpreadsheetApp.openById(id); } catch (err) { /* arkusz usunięty - utwórz nowy */ }
   }
   const ss = SpreadsheetApp.create(SPREADSHEET_NAME);
   props.setProperty('SHEET_ID', ss.getId());
@@ -642,7 +642,7 @@ function sheet_(name) {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS[name].length).setFontWeight('bold');
   } else if (sh.getLastColumn() < HEADERS[name].length) {
-    // nowa wersja skryptu dodała kolumny — dopisz brakujące nagłówki na końcu
+    // nowa wersja skryptu dodała kolumny - dopisz brakujące nagłówki na końcu
     const from = sh.getLastColumn() + 1;
     const missing = HEADERS[name].slice(from - 1);
     sh.getRange(1, from, 1, missing.length).setValues([missing]).setFontWeight('bold');
@@ -768,7 +768,7 @@ function testQuote() {
   runTest_({
     type: 'lead', name: 'Test', company: 'Firma Testowa', email: OWNER_EMAIL, phone: '000 000 000',
     industry: 'test', package: QUOTE_PACKAGE, hasSite: 'nie', siteUrl: '',
-    projectTypes: 'Sklep internetowy, Rezerwacje / zapisy online', budget: '2000–5000 zł', deadline: 'W ciągu miesiąca',
+    projectTypes: 'Sklep internetowy, Rezerwacje / zapisy online', budget: '2000-5000 zł', deadline: 'W ciągu miesiąca',
     message: 'Testowe zapytanie o indywidualną wycenę: sklep z rezerwacjami.',
   });
 }

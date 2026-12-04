@@ -1,5 +1,5 @@
 /**
- * robots.txt generowany przy buildzie — adres mapy strony bierze się z `site` w astro.config.mjs.
+ * robots.txt generowany przy buildzie - adres mapy strony bierze się z `site` w astro.config.mjs.
  */
 import type { APIRoute } from 'astro';
 

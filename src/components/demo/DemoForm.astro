@@ -28,7 +28,7 @@ const { id, services, submitLabel = 'Wyślij' } = Astro.props;
     <textarea id={`${id}-msg`} name="message" rows="4"></textarea>
   </div>
   <button type="submit" class="d-btn">{submitLabel}</button>
-  <p class="d-form__note" id={`${id}-note`}>To demo — formularz nie wysyła danych.</p>
+  <p class="d-form__note" id={`${id}-note`}>To demo - formularz nie wysyła danych.</p>
   <p class="d-form__status" role="status" aria-live="polite"></p>
 </form>
 
@@ -63,7 +63,7 @@ const { id, services, submitLabel = 'Wyślij' } = Astro.props;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const status = form.querySelector('.d-form__status');
-      if (status) status.textContent = 'To demo — formularz nie wysyła danych. Na prawdziwej stronie zgłoszenie trafiłoby do arkusza, a klient dostałby automatyczną odpowiedź.';
+      if (status) status.textContent = 'To demo - formularz nie wysyła danych. Na prawdziwej stronie zgłoszenie trafiłoby do arkusza, a klient dostałby automatyczną odpowiedź.';
       form.reset();
     });
   });

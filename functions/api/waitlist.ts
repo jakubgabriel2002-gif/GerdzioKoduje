@@ -1,5 +1,5 @@
 /**
- * POST /api/waitlist — zapis na listę oczekujących (Nauka).
+ * POST /api/waitlist - zapis na listę oczekujących (Nauka).
  */
 import type { Env } from '../_lib/types';
 import { readFields, text, email, consent, isBot, ValidationError } from '../_lib/validate';
@@ -7,7 +7,7 @@ import { verifyTurnstile } from '../_lib/turnstile';
 import { forwardToAppsScript } from '../_lib/forward';
 import { respond } from '../_lib/respond';
 
-const SUCCESS = 'Jesteś na liście! Sprawdź skrzynkę — wysłałem potwierdzenie.';
+const SUCCESS = 'Jesteś na liście! Sprawdź skrzynkę - wysłałem potwierdzenie.';
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let fields;

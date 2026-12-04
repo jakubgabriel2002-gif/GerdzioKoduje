@@ -4,6 +4,18 @@
  * Po zmianie: zapisz → commit → push → Cloudflare sam wdroży nową wersję.
  */
 
+/**
+ * Oferta - liczby i hasło w jednym miejscu (hero, oferta, proces, FAQ, formularz, SEO).
+ * `wolneMiejsca` zmieniasz ręcznie, gdy zajmiesz miejsce; przy 0 pasek „Ceny startowe…” znika.
+ */
+export const oferta = {
+  oneLiner: 'Robię strony dla lokalnych firm, które same odpowiadają klientom. Ty pracujesz, a żadne zapytanie nie przepada.',
+  podgladDni: '1-2',
+  terminRealizacjiMaxDni: 7,
+  miejscaStartowe: 5,
+  wolneMiejsca: 5,
+};
+
 export const site = {
   brand: 'Gerdzio Koduje',
   /** Nazwa domeny do tekstów (np. regulamin). Adres strony dla SEO/canonical: `site` w astro.config.mjs. */
@@ -14,12 +26,12 @@ export const site = {
     'Strony internetowe dla lokalnych firm z automatyczną obsługą zapytań. Wizytówki, strony firmowe i opieka. Gerdzio Koduje.',
   /**
    * E-mail kontaktowy. Na stronie składany w JS (utrudnia zbieranie przez boty).
-   * Zapisany w dwóch częściach — nie łącz ich w jeden string.
+   * Zapisany w dwóch częściach - nie łącz ich w jeden string.
    */
   email: { user: 'jakub.gabriel2002', domain: 'gmail.com' },
 };
 
-/** Regulamin usług — data wersji (zmień przy każdej zmianie treści /regulamin). */
+/** Regulamin usług - data wersji (zmień przy każdej zmianie treści /regulamin). */
 export const terms = { updated: '26 listopada 2026 r.', version: '2026-11-26' };
 
 export const social = {
@@ -45,7 +57,7 @@ export const nav = [
   { label: 'Kontakt', href: '/dla-firm#kontakt' },
 ];
 
-/** Pakiety. Cena to liczba w zł (pełne złote, np. 799) — na stronie wyświetlana jako „od …”. */
+/** Pakiety. Cena to liczba w zł (pełne złote, np. 799) - na stronie wyświetlana jako „od …”. */
 export type Pkg = {
   id: string;
   name: string;
@@ -64,6 +76,10 @@ export type Pkg = {
   inForm: boolean;
   /** Nazwa w formularzu i w arkuszu, jeśli ma być inna niż na karcie (np. „Opieka nad stroną”). */
   formName?: string;
+  /** Nagłówek w sekcji oferty (jeśli inny niż nazwa). */
+  headline?: string;
+  /** Efekty dla klienta (lista w sekcji oferty). */
+  effects?: string[];
 };
 
 export const packages: Pkg[] = [
@@ -71,7 +87,8 @@ export const packages: Pkg[] = [
     id: 'wizytowka',
     name: 'Wizytówka',
     price: 799,
-    summary: 'Jedna dopracowana strona, która mówi klientowi wszystko, czego potrzebuje.',
+    headline: 'Wystarczy Ci prosta strona?',
+    summary: 'Jedna strona z najważniejszymi informacjami: o firmie, usługi, kontakt, mapa dojazdu. Wersja mobilna.',
     features: ['1 strona', 'o firmie', 'usługi', 'kontakt', 'mapa dojazdu', 'wersja mobilna'],
     inForm: true,
   },
@@ -81,9 +98,17 @@ export const packages: Pkg[] = [
     price: 1499,
     featured: true,
     badge: 'Polecana',
+    headline: 'Strona firmowa, która sama odpowiada klientom',
     summary: 'Pełna strona, która sama odpowiada na zapytania i zbiera je w jednym miejscu.',
+    effects: [
+      'Klient zostawia zapytanie o każdej porze i od razu dostaje odpowiedź',
+      'Wszystkie zgłoszenia w jednym miejscu - nic nie przepada',
+      '3-5 podstron: usługi, cennik, o firmie, kontakt',
+      'Działa idealnie na telefonie',
+      `Gotowa maksymalnie w ${oferta.terminRealizacjiMaxDni} dni od akceptacji - zwykle dużo szybciej`,
+    ],
     features: [
-      '3–5 podstron',
+      '3-5 podstron',
       'formularz z automatyczną odpowiedzią',
       'zapis zapytań do arkusza',
       'wersja mobilna',
@@ -94,7 +119,7 @@ export const packages: Pkg[] = [
     id: 'indywidualna',
     name: 'Indywidualna wycena',
     priceLabel: 'do ustalenia',
-    summary: 'Masz pomysł, którego nie ma w pakietach? Opisz go — przygotuję wycenę dopasowaną do Ciebie.',
+    summary: 'Masz pomysł, którego nie ma w pakietach? Opisz go - przygotuję wycenę dopasowaną do Ciebie.',
     features: ['sklep internetowy', 'rezerwacje i zapisy online', 'aplikacja PWA dla firmy', 'integracje (kalendarz, płatności, CRM)', 'wszystko, co wymyślisz'],
     cta: 'Napisz, czego potrzebujesz',
     inForm: true,
@@ -104,19 +129,14 @@ export const packages: Pkg[] = [
     name: 'Opieka',
     price: 100,
     period: '/mies.',
-    summary: 'Ty prowadzisz firmę, ja pilnuję strony.',
+    summary: 'Opieka po publikacji. Nie musisz się niczym zajmować: zmiana godzin, cennika czy zdjęć w 24 h.',
     features: ['zmiany treści', 'aktualizacje', 'pilnowanie, że strona działa'],
     inForm: true,
     formName: 'Opieka nad stroną',
   },
 ];
 
-/**
- * Dopisek nad pakietami (np. promocja). Pusty tekst = dopisek się nie wyświetla.
- */
-export const pricingNote = 'Ceny startowe dla pierwszych 5 firm.';
-
-/** Najniższa cena „od” spośród stron (bez abonamentu Opieka) — np. do kafelka „Dla firm”. */
+/** Najniższa cena „od” spośród stron (bez abonamentu Opieka) - np. do kafelka „Dla firm”. */
 export const minPackagePrice = () =>
   Math.min(...packages.filter((p) => p.inForm && p.price !== undefined && !p.period).map((p) => p.price!));
 
@@ -136,8 +156,8 @@ export const formatPrice = (zl: number) => {
 };
 
 /**
- * Indywidualna wycena — dodatkowe pola formularza.
- * UWAGA: te same listy są w functions/_lib/quote.ts (walidacja) — zmieniaj w obu miejscach.
+ * Indywidualna wycena - dodatkowe pola formularza.
+ * UWAGA: te same listy są w functions/_lib/quote.ts (walidacja) - zmieniaj w obu miejscach.
  */
 export const quote = {
   package: 'Indywidualna wycena',
@@ -149,8 +169,8 @@ export const quote = {
     'Rozbudowana strona',
     'Coś innego',
   ],
-  budgets: ['Nie wiem jeszcze', 'do 2000 zł', '2000–5000 zł', '5000–10 000 zł', 'powyżej 10 000 zł'],
-  deadlines: ['Jak najszybciej', 'W ciągu miesiąca', 'W ciągu 2–3 miesięcy', 'Bez pośpiechu'],
+  budgets: ['Nie wiem jeszcze', 'do 2000 zł', '2000-5000 zł', '5000-10 000 zł', 'powyżej 10 000 zł'],
+  deadlines: ['Jak najszybciej', 'W ciągu miesiąca', 'W ciągu 2-3 miesięcy', 'Bez pośpiechu'],
 };
 
 /** Opcje pola „pakiet” w formularzu firmowym (id → wybór z adresu ?pakiet=…). */
@@ -159,41 +179,37 @@ export const packageOptions: { id: string; name: string }[] = [
   { id: 'nie-wiem', name: 'Nie wiem jeszcze' },
 ];
 
+/** „Jak to działa” - kroki (wartości z `oferta`). */
 export const processSteps = [
-  { title: 'Krótki brief', text: 'Kilka pytań o firmę, klientów i to, co strona ma załatwiać. Wystarczy formularz albo krótka rozmowa.' },
-  { title: 'Makieta w 1–2 dni', text: 'Dostajesz działający podgląd strony, a nie obrazek. Klikasz i widzisz, jak to będzie wyglądać.' },
-  { title: 'Poprawki', text: 'Dwie rundy poprawek w cenie. Zmieniamy teksty, kolejność, kolory — aż będzie dobrze.' },
-  { title: 'Publikacja i opieka', text: 'Strona trafia pod Twoją domenę. Jeśli chcesz, dalej się nią opiekuję.' },
+  { title: 'Napisz 3 rzeczy o firmie', text: 'Czym się zajmujesz, jakie usługi oferujesz i czy masz zdjęcia.' },
+  { title: `Darmowy podgląd w ${oferta.podgladDni} dni`, text: 'Widzisz swoją stronę, zanim cokolwiek zapłacisz.' },
+  { title: 'Akceptujesz - startujemy', text: 'Zaliczka 50%. Twoje zlecenie traktuję priorytetowo.' },
+  { title: `Strona online maksymalnie w ${oferta.terminRealizacjiMaxDni} dni`, text: 'Zwykle dużo szybciej. Reszta 50% po oddaniu. Domena zawsze na Ciebie.' },
 ];
 
 export const processNote =
-  'Zaliczka 50% przed startem, reszta po publikacji. Domenę zawsze rejestruję na klienta — strona i adres są Twoje.';
+  'Płacisz dopiero po akceptacji podglądu: 50% na start, 50% po oddaniu strony. Domenę zawsze rejestruję na Ciebie.';
 
 export const faq = [
   {
-    q: 'Ile trwa realizacja?',
-    a: 'Makietę pokazuję w 1–2 dni od briefu. Dalej tempo zależy głównie od tego, jak szybko dostanę teksty i zdjęcia, oraz od rund poprawek (dwie są w cenie).',
+    q: 'Czy podgląd jest naprawdę darmowy?',
+    a: `Tak. Przygotowuję stronę główną Twojej firmy w ${oferta.podgladDni} dni. Jeśli Ci się nie spodoba, nic nie płacisz i niczego nie podpisujesz.`,
   },
+  { q: 'Co muszę przygotować?', a: 'Listę usług, kilka zdjęć i dane kontaktowe. Resztę biorę na siebie.' },
   {
-    q: 'Co muszę przygotować?',
-    a: 'Logo (jeśli masz), listę usług z cenami, dane kontaktowe, godziny otwarcia i kilka zdjęć. Jeśli czegoś brakuje, napisz — ustalimy, jak to uzupełnić.',
+    q: 'Ile to trwa?',
+    a: `Podgląd w ${oferta.podgladDni} dni. Gotowa strona maksymalnie w ${oferta.terminRealizacjiMaxDni} dni od akceptacji - zwykle dużo szybciej, bo każde zlecenie traktuję priorytetowo.`,
   },
-  {
-    q: 'Czy domena i strona są moje?',
-    a: 'Tak. Domenę rejestruję na Ciebie, a po zakończeniu współpracy dostajesz pełny dostęp do strony i jej plików. Nie trzymam nikogo „na zakładnika”.',
-  },
-  {
-    q: 'Jak wygląda płatność?',
-    a: 'Zaliczka 50% przed rozpoczęciem pracy, pozostałe 50% po akceptacji i publikacji strony. Opiekę rozliczamy co miesiąc.',
-  },
+  { q: 'Czy strona i domena są moje?', a: 'Tak, domena zawsze jest rejestrowana na Ciebie.' },
+  { q: 'Jak wygląda płatność?', a: '50% po akceptacji podglądu, 50% po oddaniu strony.' },
   {
     q: 'Co się dzieje po publikacji?',
-    a: 'Strona działa, a zapytania z formularza trafiają do Twojego arkusza i na maila. Możesz wziąć pakiet Opieka — wtedy zmiany treści, aktualizacje i pilnowanie działania biorę na siebie.',
+    a: 'Strona działa, a zapytania z formularza trafiają do Twojego arkusza i na maila. Możesz wziąć Opiekę - wtedy zmiany treści, aktualizacje i pilnowanie działania biorę na siebie.',
   },
 ];
 
 /**
- * Dema w portfolio — każda firma ma 2 wersje: Wizytówka (1 strona) i Strona firmowa (podstrony).
+ * Dema w portfolio - każda firma ma 2 wersje: Wizytówka (1 strona) i Strona firmowa (podstrony).
  * Adresy: /demo/<slug>/wizytowka/ oraz /demo/<slug>/firmowa/<podstrona>/.
  * Miniatury: public/img/portfolio/<slug>-wizytowka.webp i <slug>-firmowa.webp (npm run images).
  */
@@ -219,7 +235,7 @@ export const demos: Demo[] = [
     name: 'Atelier Malwa',
     industry: 'Salon kosmetyczny',
     text: 'Kosmetyka, paznokcie, brwi i rzęsy. Elegancki cennik, opinie klientek i prośba o termin.',
-    textWiz: 'Najważniejsze zabiegi z cenami, godziny, mapa i telefon — wszystko na jednej stronie.',
+    textWiz: 'Najważniejsze zabiegi z cenami, godziny, mapa i telefon - wszystko na jednej stronie.',
     pages: [
       { path: '', label: 'Start' },
       { path: 'zabiegi', label: 'Zabiegi i cennik' },
@@ -261,7 +277,7 @@ export const demos: Demo[] = [
     name: 'Brzytwa & Grzebień',
     industry: 'Barber shop',
     text: 'Klasyczny barber z charakterem. Strzyżenia, broda, golenie brzytwą i rezerwacja terminu.',
-    textWiz: 'Cennik usług, godziny i telefon — klasyczna wizytówka zakładu.',
+    textWiz: 'Cennik usług, godziny i telefon - klasyczna wizytówka zakładu.',
     pages: [
       { path: '', label: 'Start' },
       { path: 'cennik', label: 'Cennik' },
@@ -292,7 +308,7 @@ export const demos: Demo[] = [
  *
  * Jak dodać: skopiuj przykład, usuń // i uzupełnij. Miniatura 800×500 (webp) do public/img/portfolio/.
  *  - version: 'wizytowka' albo 'firmowa' (w której zakładce ma się pokazać),
- *  - industry: branża — po niej działa blokada powtórek (pisz tak samo jak w makietach, np. 'Barber shop').
+ *  - industry: branża - po niej działa blokada powtórek (pisz tak samo jak w makietach, np. 'Barber shop').
  */
 export type Realizacja = {
   name: string;
@@ -320,9 +336,9 @@ export const demoImage = (slug: string, version: DemoVersion) => `/img/portfolio
 export const demoPackage = (version: DemoVersion) =>
   packages.find((p) => p.id === (version === 'wizytowka' ? 'wizytowka' : 'strona-firmowa'))!;
 
-/** Tabela porównawcza nad portfolio: [funkcja, Wizytówka, Strona firmowa]. true/false = ✓/—, tekst = wartość. */
+/** Tabela porównawcza nad portfolio: [funkcja, Wizytówka, Strona firmowa]. true/false = ✓/-, tekst = wartość. */
 export const packageComparison: [string, boolean | string, boolean | string][] = [
-  ['Liczba stron', '1 strona', '3–5 podstron'],
+  ['Liczba stron', '1 strona', '3-5 podstron'],
   ['O firmie, usługi, kontakt, mapa dojazdu', true, true],
   ['Wersja mobilna', true, true],
   ['Rozbudowana oferta / cennik', false, true],
@@ -337,5 +353,5 @@ export const packageComparison: [string, boolean | string, boolean | string][] =
  */
 export const appsUrl = 'https://apps.gerdziokoduje.pl/';
 
-/** Klucz publiczny Turnstile — ustawiany przy buildzie ze zmiennej TURNSTILE_SITE_KEY (patrz astro.config.mjs). Pusty = brak widgetu. */
+/** Klucz publiczny Turnstile - ustawiany przy buildzie ze zmiennej TURNSTILE_SITE_KEY (patrz astro.config.mjs). Pusty = brak widgetu. */
 export const turnstileSiteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';

@@ -18,13 +18,13 @@ export async function createDepositCheckout(
   form.set('line_items[0][quantity]', '1');
   form.set('line_items[0][price_data][currency]', 'pln');
   form.set('line_items[0][price_data][unit_amount]', String(o.amountGrosze));
-  form.set('line_items[0][price_data][product_data][name]', `Zaliczka 50% — wycena ${o.ref}`);
+  form.set('line_items[0][price_data][product_data][name]', `Zaliczka 50% - wycena ${o.ref}`);
   if (o.company) form.set('line_items[0][price_data][product_data][description]', o.company.slice(0, 200));
   if (o.email) form.set('customer_email', o.email);
   form.set('client_reference_id', o.ref);
   form.set('metadata[ref]', o.ref);
   form.set('payment_intent_data[metadata][ref]', o.ref);
-  form.set('payment_intent_data[description]', `Zaliczka — wycena ${o.ref}`);
+  form.set('payment_intent_data[description]', `Zaliczka - wycena ${o.ref}`);
   if (o.email) form.set('payment_intent_data[receipt_email]', o.email);
 
   const res = await fetch(`${env.STRIPE_API_BASE ?? 'https://api.stripe.com'}/v1/checkout/sessions`, {

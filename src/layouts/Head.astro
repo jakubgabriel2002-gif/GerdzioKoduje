@@ -7,7 +7,7 @@ interface Props {
   image?: string;
   noindex?: boolean;
   themeColor?: string;
-  /** viewport-fit=cover — treść pod notchem/paskiem gestów (dema z paskiem „Zadzwoń” na dole). */
+  /** viewport-fit=cover - treść pod notchem/paskiem gestów (dema z paskiem „Zadzwoń” na dole). */
   cover?: boolean;
 }
 const { title, description = site.defaultDescription, image = '/og.png', noindex = false, themeColor = '#0b0b0c', cover = false } = Astro.props;
@@ -36,7 +36,7 @@ const ogImage = new URL(image, Astro.site);
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Gerdzio Koduje — strony dla firm, które same obsługują klientów" />
+<meta property="og:image:alt" content="Gerdzio Koduje - strony dla firm, które same obsługują klientów" />
 <meta name="twitter:card" content="summary_large_image" />
 
 <script is:inline>document.documentElement.classList.add('js');</script>

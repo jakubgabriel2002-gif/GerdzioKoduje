@@ -2,16 +2,18 @@
 import LeadForm from '../forms/LeadForm.astro';
 import EmailLink from '../EmailLink.astro';
 import SectionHead from '../SectionHead.astro';
+import { oferta } from '../../config';
 ---
 <section id="kontakt" class="section" aria-labelledby="kontakt-title">
   <div class="container contact">
     <div class="contact__intro">
-      <SectionHead title="Wyceń stronę" id="kontakt-title">
-        Opisz krótko firmę i czego potrzebujesz. Odpowiadam z konkretną propozycją, nie z ogólnikami.
+      <SectionHead title="Zamów darmowy podgląd" id="kontakt-title">
+        Napisz kilka zdań o firmie. W {oferta.podgladDni} dni pokażę Ci, jak może wyglądać Twoja strona - za darmo.
       </SectionHead>
       <ul class="contact__list" role="list">
-        <li><span>Odpowiedź</span>w ciągu 24 h</li>
-        <li><span>Makieta</span>1–2 dni od briefu</li>
+        <li><span>Podgląd</span>{oferta.podgladDni} dni, za darmo</li>
+        <li><span>Płatność</span>dopiero po akceptacji</li>
+        <li><span>Gotowa strona</span>maks. {oferta.terminRealizacjiMaxDni} dni od akceptacji</li>
         <li><span>Domena</span>zawsze rejestrowana na Ciebie</li>
       </ul>
       <p class="contact__mail">Wolisz maila? <EmailLink subject="Zapytanie o stronę" /></p>

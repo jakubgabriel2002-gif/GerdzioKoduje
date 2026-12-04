@@ -1,5 +1,5 @@
 /**
- * Ruch przy przewijaniu — zasada „jeden spokojny ruch na blok” (CLAUDE.md → Anti-AI-Slop):
+ * Ruch przy przewijaniu - zasada „jeden spokojny ruch na blok” (CLAUDE.md → Anti-AI-Slop):
  *  - nagłówki sekcji (h2[data-head]) odsłaniane maską od dołu,
  *  - bloki treści (lista pakietów, przykłady, tabela, FAQ, formularz) pojawiają się jako całość,
  *  - bez wjazdu każdego elementu osobno i bez ruchu na boki.
@@ -38,7 +38,7 @@ if (scrub) {
   );
   const vh = window.innerHeight;
   document.querySelectorAll<HTMLElement>(`${HEADS},${BLOCKS}`).forEach((el) => {
-    if (el.getBoundingClientRect().top < vh * 0.92) return; // już na ekranie — bez animacji
+    if (el.getBoundingClientRect().top < vh * 0.92) return; // już na ekranie - bez animacji
     el.setAttribute('data-reveal', '');
     io.observe(el);
   });

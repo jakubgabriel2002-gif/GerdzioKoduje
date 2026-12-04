@@ -64,7 +64,7 @@ export function oneOf<T extends string>(f: Fields, key: string, allowed: readonl
   return allowed.includes(value) ? value : fallback;
 }
 
-/** Lista wartości (np. z checkboxów) — zostawia tylko dozwolone. */
+/** Lista wartości (np. z checkboxów) - zostawia tylko dozwolone. */
 export function manyOf(f: Fields, key: string, allowed: readonly string[]): string {
   return (f[key] ?? '')
     .split(',')

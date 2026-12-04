@@ -28,6 +28,6 @@ function errorPage(message: string): string {
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0c;color:#f5f5f2;font:500 1rem/1.6 ui-monospace,Menlo,Consolas,monospace;padding:1rem}
 main{max-width:40rem}h1{font-size:1.6rem;line-height:1.2}a{color:#22e07a}.g{color:#22e07a}.e{color:#ff7a7a}</style></head>
 <body><main><h1><span class="e">&gt;</span> nie udało się wysłać_</h1><p>${esc(message)}</p>
-<p><span class="g">&gt;</span> wróć przyciskiem „wstecz” w przeglądarce — wpisane dane powinny tam na Ciebie czekać.</p>
+<p><span class="g">&gt;</span> wróć przyciskiem „wstecz” w przeglądarce - wpisane dane powinny tam na Ciebie czekać.</p>
 <p><a href="/">strona główna</a></p></main></body></html>`;
 }

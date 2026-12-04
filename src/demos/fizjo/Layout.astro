@@ -23,7 +23,7 @@ const cta = version === 'firmowa'
   : { label: 'Zadzwoń', href: 'tel:000000000' };
 ---
 <DemoLayout
-  title={`${title} — ${firm.name} (demo: ${demoPackage(version).name}) | Gerdzio Koduje`}
+  title={`${title} - ${firm.name} (demo: ${demoPackage(version).name}) | Gerdzio Koduje`}
   description={`Strona pokazowa fikcyjnego gabinetu ${firm.name} w pakiecie ${demoPackage(version).name}. Projekt: Gerdzio Koduje.`}
   themeColor="#f6f7f3"
   theme="fizjo"
@@ -36,7 +36,7 @@ const cta = version === 'firmowa'
   <main id="tresc"><slot /></main>
   <footer class="f-footer">
     <div class="d-container">
-      <p><strong>Fizjo Równowaga</strong> — gabinet fikcyjny, dane przykładowe.</p>
+      <p><strong>Fizjo Równowaga</strong> - gabinet fikcyjny, dane przykładowe.</p>
       {version === 'firmowa' && (
         <ul class="f-footer__links">
           {firm.pages.map((p) => <li><a href={demoUrl(firm.slug, 'firmowa', p.path)}>{p.label}</a></li>)}

@@ -1,5 +1,5 @@
 /**
- * Cloudflare Turnstile — ładowany dopiero, gdy formularz zbliża się do ekranu
+ * Cloudflare Turnstile - ładowany dopiero, gdy formularz zbliża się do ekranu
  * (nie spowalnia strony). Klucz publiczny bierzemy z atrybutu data-sitekey
  * (jeśli był znany przy buildzie) albo na żywo z /api/turnstile-key.
  * Brak klucza = brak widgetu (tryb dev).

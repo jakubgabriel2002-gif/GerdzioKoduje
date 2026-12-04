@@ -1,5 +1,5 @@
 /**
- * POST /api/lead — formularz zapytania firmowego.
+ * POST /api/lead - formularz zapytania firmowego.
  */
 import type { Env } from '../_lib/types';
 import { readFields, text, email, phone, url, oneOf, manyOf, consent, isBot, ValidationError } from '../_lib/validate';
@@ -8,7 +8,7 @@ import { verifyTurnstile } from '../_lib/turnstile';
 import { forwardToAppsScript } from '../_lib/forward';
 import { respond } from '../_lib/respond';
 
-const SUCCESS = 'Dzięki! Zapytanie dotarło. Na maila przyszło potwierdzenie — odezwę się w ciągu 24 h.';
+const SUCCESS = 'Dzięki! Zapytanie dotarło. Na maila przyszło potwierdzenie - odezwę się w ciągu 24 h.';
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let fields;
@@ -18,7 +18,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return respond(request, false, 'Nie udało się odczytać formularza.');
   }
 
-  // Bot wypełnił honeypot — udajemy sukces, nic nie zapisujemy.
+  // Bot wypełnił honeypot - udajemy sukces, nic nie zapisujemy.
   if (isBot(fields)) return respond(request, true, SUCCESS);
 
   let data: Record<string, string>;

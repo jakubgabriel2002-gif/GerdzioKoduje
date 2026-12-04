@@ -1,6 +1,6 @@
 ---
 /**
- * Portfolio: tabela porównawcza pakietów + DWA rotujące kafelki — „Strona firmowa” i „Wizytówka”
+ * Portfolio: tabela porównawcza pakietów + DWA rotujące kafelki - „Strona firmowa” i „Wizytówka”
  * (na telefonie jeden pod drugim, na komputerze obok siebie). Kafelki same się wymieniają, gdy sekcja jest
  * na ekranie: bez powtórek branż, bez tej samej branży w obu kafelkach naraz (src/scripts/portfolio-pick.ts).
  * Realizacje dla klientów (config.realizacje) zastępują makiety z tej samej branży.
@@ -12,7 +12,7 @@ import { demos, demoUrl, demoImage, demoPackage, packageComparison, formatPrice,
 const wiz = demoPackage('wizytowka');
 const firm = demoPackage('firmowa');
 const tiles: { v: DemoVersion; lead: string }[] = [
-  { v: 'firmowa', lead: '3–5 podstron, rozbudowana oferta i formularz z automatyczną odpowiedzią.' },
+  { v: 'firmowa', lead: '3-5 podstron, rozbudowana oferta i formularz z automatyczną odpowiedzią.' },
   { v: 'wizytowka', lead: 'Jedna dopracowana strona: o firmie, usługi, kontakt i mapa dojazdu.' },
 ];
 const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 'firmowa');
@@ -20,7 +20,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
 <section id="portfolio" class="section" aria-labelledby="portfolio-title">
   <div class="container">
     <SectionHead title="Zobacz, jak to może wyglądać" id="portfolio-title">
-      Przykładowe strony w dwóch pakietach — {firm.name} i {wiz.name}. Przykłady same się zmieniają, możesz też przesunąć palcem.
+      Przykładowe strony w dwóch pakietach - {firm.name} i {wiz.name}. Przykłady same się zmieniają, możesz też przesunąć palcem.
     </SectionHead>
 
     <div class="rot-grid">
@@ -48,7 +48,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
                   <span class="demo-card__text">{x.text}</span>
                   <span class="demo-card__actions">
                     <a class="btn btn--sm" href={x.url} target="_blank" rel="noopener">
-                      Zobacz stronę<span class="sr-only"> — {x.name} (otwiera się w nowej karcie)</span> <span class="btn__arrow" aria-hidden="true">↗</span>
+                      Zobacz stronę<span class="sr-only"> - {x.name} (otwiera się w nowej karcie)</span> <span class="btn__arrow" aria-hidden="true">↗</span>
                     </a>
                   </span>
                 </li>
@@ -66,10 +66,10 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
                   <span class="demo-card__text">{t.v === 'wizytowka' ? d.textWiz : d.text}</span>
                   <span class="demo-card__actions">
                     <a class="btn btn--sm" href={demoUrl(d.slug, t.v)}>
-                      Zobacz demo<span class="sr-only"> — {d.name}, {pkg.name}</span> <span class="btn__arrow" aria-hidden="true">→</span>
+                      Zobacz demo<span class="sr-only"> - {d.name}, {pkg.name}</span> <span class="btn__arrow" aria-hidden="true">→</span>
                     </a>
                     <a class="btn btn--sm btn--secondary" href={demoUrl(d.slug, other(t.v))}>
-                      {demoPackage(other(t.v)).name}<span class="sr-only"> — {d.name}</span>
+                      {demoPackage(other(t.v)).name}<span class="sr-only"> - {d.name}</span>
                     </a>
                   </span>
                 </li>
@@ -107,7 +107,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
               <th scope="row">{label}</th>
               {[a, b].map((v, i) => (
                 <td class:list={{ compare__hl: i === 1 }}>
-                  {v === true ? <span class="yes" role="img" aria-label="tak"></span> : v === false ? <span class="no" role="img" aria-label="nie">—</span> : v}
+                  {v === true ? <span class="yes" role="img" aria-label="tak"></span> : v === false ? <span class="no" role="img" aria-label="nie">-</span> : v}
                 </td>
               ))}
             </tr>
@@ -216,7 +216,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
   import { makeRotation, type PickItem } from '../../scripts/portfolio-pick';
 
   /*
-   * Telefon (węższy ekran): JEDEN kafelek — na zmianę Strona firmowa i Wizytówka, za każdym razem inna branża.
+   * Telefon (węższy ekran): JEDEN kafelek - na zmianę Strona firmowa i Wizytówka, za każdym razem inna branża.
    * Komputer (od 56rem): DWA kafelki obok siebie, każdy zmienia się sam (drugi przesunięty o pół cyklu).
    * Zmiany lecą tylko, gdy sekcja jest na ekranie. Pauza / „Następny” / przesunięcie palcem działają w obu trybach.
    */
@@ -325,7 +325,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
     t.el.addEventListener('focusout', () => delete t.el.dataset.hold);
   });
   applyMode();
-  if (tiles[front]) tiles[front].fresh = false; // ten kafelek widać od startu — przy powrocie dostaje nowy przykład
+  if (tiles[front]) tiles[front].fresh = false; // ten kafelek widać od startu - przy powrocie dostaje nowy przykład
   duo.addEventListener('change', applyMode);
 
   // ===== zegar (tylko gdy sekcja jest na ekranie i karta aktywna) =====

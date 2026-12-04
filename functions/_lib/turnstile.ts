@@ -2,7 +2,7 @@ import type { Env } from './types';
 
 /**
  * Weryfikacja Cloudflare Turnstile.
- * Bez TURNSTILE_SECRET zwraca true (tryb dev — lokalnie nie ma widgetu).
+ * Bez TURNSTILE_SECRET zwraca true (tryb dev - lokalnie nie ma widgetu).
  */
 export async function verifyTurnstile(env: Env, token: string | undefined, ip: string | null): Promise<boolean> {
   if (!env.TURNSTILE_SECRET) return true;

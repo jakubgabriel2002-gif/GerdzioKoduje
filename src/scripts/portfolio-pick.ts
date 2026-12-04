@@ -1,11 +1,11 @@
 /**
- * Losowanie kafelków portfolio — czysta logika (bez DOM), żeby dało się ją przetestować.
+ * Losowanie kafelków portfolio - czysta logika (bez DOM), żeby dało się ją przetestować.
  *
  * Zasady (osobno dla każdej kategorii: Wizytówka / Strona firmowa):
- *  1. Realizacje dla klientów mają pierwszeństwo — każda zajmuje miejsce jednej makiety
+ *  1. Realizacje dla klientów mają pierwszeństwo - każda zajmuje miejsce jednej makiety
  *     (najpierw makiety z tej samej branży, bo branże na liście się nie powtarzają).
  *  2. Na liście jest najwyżej `limit` pozycji i każda branża tylko raz (wyjątek: kilka realizacji z jednej
- *     branży, gdy brakuje innych — wtedy nigdy nie stoją obok siebie).
+ *     branży, gdy brakuje innych - wtedy nigdy nie stoją obok siebie).
  *  3. Kolejność jest losowa, ale dwie sąsiednie pozycje nigdy nie są z tej samej branży.
  *  4. Pierwsza pozycja nie jest z tej samej branży co pierwsza przy poprzedniej wizycie
  *     ani co pierwsza w drugiej kategorii (`avoidFirst`).
@@ -25,7 +25,7 @@ function shuffle<T>(arr: T[], rand: Rand): T[] {
   return a;
 }
 
-/** Wybór pozycji: realizacje najpierw, potem makiety; unikalne branże, a dopiero gdy ich brakuje — powtórki. */
+/** Wybór pozycji: realizacje najpierw, potem makiety; unikalne branże, a dopiero gdy ich brakuje - powtórki. */
 function select(items: PickItem[], limit: number, rand: Rand): PickItem[] {
   const ordered = [...shuffle(items.filter((i) => i.real), rand), ...shuffle(items.filter((i) => !i.real), rand)];
   const out: PickItem[] = [];
@@ -38,7 +38,7 @@ function select(items: PickItem[], limit: number, rand: Rand): PickItem[] {
     out.push(it);
   }
   // za mało różnych branż → dobieramy kolejne REALIZACJE (kolejność pilnuje, żeby nie stały obok siebie).
-  // Makieta nigdy nie dubluje branży, która już jest — realizacja zawsze ją zastępuje.
+  // Makieta nigdy nie dubluje branży, która już jest - realizacja zawsze ją zastępuje.
   for (const it of ordered) {
     if (out.length >= limit) break;
     if (it.real && !out.includes(it)) out.push(it);
@@ -81,7 +81,7 @@ export function pickPortfolio(items: PickItem[], limit: number, avoidFirst: stri
 
 /**
  * Rotacja jednego kafelka (np. „Strona firmowa”). Następna pozycja to losowa spośród tych, których
- * NAJDAWNIEJ nie było (najpierw te jeszcze niepokazane) — więc zanim cokolwiek wróci, przewiną się
+ * NAJDAWNIEJ nie było (najpierw te jeszcze niepokazane) - więc zanim cokolwiek wróci, przewiną się
  * wszystkie branże. Ostatnie branże (do 3, zależnie od liczby branż) są zablokowane, a `next(avoid)`
  * dodatkowo pomija podane branże (to, co pokazuje drugi kafelek / pierwsza pozycja z poprzedniej wizyty).
  */

@@ -1,15 +1,15 @@
 ---
 /**
- * Strona startowa — wybór ścieżki: firma / nauka (+ kafelek aplikacji).
+ * Strona startowa - wybór ścieżki: firma / nauka (+ kafelek aplikacji).
  * Treść dla firm jest pod /dla-firm, nauka pod /nauka, aplikacje na apps.gerdziokoduje.pl.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatPrice, appsUrl, minPackagePrice } from '../config';
+import { formatPrice, appsUrl, minPackagePrice, oferta } from '../config';
 
 const minPrice = minPackagePrice();
 ---
 <BaseLayout
-  title="Gerdzio Koduje — strony dla firm i nauka budowania aplikacji z AI"
+  title="Gerdzio Koduje - strony dla firm i nauka budowania aplikacji z AI"
   description={`Buduję strony internetowe dla firm, które same obsługują klientów (od ${formatPrice(minPrice)}), i uczę budować aplikacje z AI. Wybierz, co Cię interesuje.`}
 >
   <script is:inline slot="head">
@@ -24,7 +24,7 @@ const minPrice = minPackagePrice();
     <div class="container start__inner">
       <div class="start__head">
         <h1 id="start-title">Strony dla firm i&nbsp;nauka budowania aplikacji&nbsp;z&nbsp;AI.</h1>
-        <p class="start__lead">Od czego zaczynamy? Wybierz — pokażę Ci tylko to, co dla Ciebie ważne.</p>
+        <p class="start__lead">Od czego zaczynamy? Wybierz - pokażę Ci tylko to, co dla Ciebie ważne.</p>
       </div>
 
       <div class="choices">
@@ -42,7 +42,7 @@ const minPrice = minPackagePrice();
           <span class="choice__body">
             <span class="choice__kicker">Dla firm</span>
             <span class="choice__title">Mam firmę</span>
-            <span class="choice__text">Strona, która sama przyjmuje zapytania i odpisuje klientom. Pakiety od&nbsp;{formatPrice(minPrice)}.</span>
+            <span class="choice__text">Darmowy podgląd strony w&nbsp;{oferta.podgladDni} dni. Płacisz, gdy Ci się spodoba.</span>
           </span>
           <span class="choice__go" aria-hidden="true">→</span>
         </a>
@@ -58,7 +58,7 @@ const minPrice = minPackagePrice();
           <span class="choice__body">
             <span class="choice__kicker">Nauka</span>
             <span class="choice__title">Chcę się nauczyć</span>
-            <span class="choice__text">Zbuduj własną aplikację z AI. Materiały, kurs i mentoring — startujemy wkrótce.</span>
+            <span class="choice__text">Zbuduj własną aplikację z AI. Materiały, kurs i mentoring - startujemy wkrótce.</span>
           </span>
           <span class="choice__go" aria-hidden="true">→</span>
         </a>
@@ -68,7 +68,7 @@ const minPrice = minPackagePrice();
         <span class="apps-tile__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="apps-tile__body">
           <span class="apps-tile__title">Moje aplikacje</span>
-          <span class="apps-tile__text">Aplikacje PWA — instalujesz prosto z przeglądarki, bez sklepu.</span>
+          <span class="apps-tile__text">Aplikacje PWA - instalujesz prosto z przeglądarki, bez sklepu.</span>
         </span>
         <span class="apps-tile__badge">apps.gerdziokoduje.pl</span>
         <span class="apps-tile__go" aria-hidden="true">→</span>

@@ -1,5 +1,5 @@
 ---
-/** Layout stron demo — bez stylu Gerdzio Koduje; każde demo ma własny motyw. */
+/** Layout stron demo - bez stylu Gerdzio Koduje; każde demo ma własny motyw. */
 import Head from './Head.astro';
 import DemoBar from '../components/demo/DemoBar.astro';
 import type { DemoVersion } from '../config';
@@ -52,7 +52,7 @@ const { title, description, themeColor, theme, firm, version } = Astro.props;
   .d-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   html:has(.demo) { scroll-padding-top: 4.5rem; }
 
-  /* Animacje przy przewijaniu (src/scripts/demo-anim.ts) — tylko gdy JS i ruch są dozwolone */
+  /* Animacje przy przewijaniu (src/scripts/demo-anim.ts) - tylko gdy JS i ruch są dozwolone */
   .anim-ready [data-anim] {
     opacity: 0;
     transform: translateY(28px);
@@ -64,7 +64,7 @@ const { title, description, themeColor, theme, firm, version } = Astro.props;
   .anim-ready [data-anim='zoom'] { transform: scale(0.94); }
   .anim-ready [data-anim].is-in { opacity: 1; transform: none; }
 
-  /* Animacje RAZEM z przewijaniem (Chrome/Android, nowe Safari) — w obie strony.
+  /* Animacje RAZEM z przewijaniem (Chrome/Android, nowe Safari) - w obie strony.
      translate/rotate/scale jako osobne właściwości, więc nie psują transformów z motywów. */
   .demo :is(main, section, footer) { overflow-x: clip; } /* wjeżdżające z boków kafelki nie poszerzają strony */
   @supports (animation-timeline: view()) {

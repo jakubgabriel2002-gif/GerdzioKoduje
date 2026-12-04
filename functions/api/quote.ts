@@ -1,5 +1,5 @@
 /**
- * POST /api/quote — strona /wycena:
+ * POST /api/quote - strona /wycena:
  *  - action "get"                         → szczegóły wyceny do wyświetlenia,
  *  - action "accept" | "negotiate" | "reject" → zapis decyzji klienta.
  * Link z maila zawiera numer wyceny (ref) i podpis (t), który sprawdza Apps Script.
@@ -18,7 +18,7 @@ const ERRORS: Record<string, string> = {
   not_found: 'Nie znalazłem tej wyceny. Odpowiedz na maila z wyceną, a wszystko wyjaśnimy.',
   not_sent: 'Ta wycena nie została jeszcze wysłana.',
   closed: 'Na tę wycenę udzielono już odpowiedzi.',
-  expired: 'Ta wycena wygasła. Wybierz „Chcę negocjować” albo odpowiedz na maila — przygotuję aktualną.',
+  expired: 'Ta wycena wygasła. Wybierz „Chcę negocjować” albo odpowiedz na maila - przygotuję aktualną.',
   bad_action: 'Nieznana akcja.',
   terms: 'Żeby zaakceptować wycenę, zaznacz akceptację regulaminu.',
 };
@@ -43,7 +43,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
   // Honeypot
   if (str('website', 200)) return json({ ok: true });
-  // Akceptacja wymaga zgody na regulamin — zapisujemy ją w komentarzu klienta (arkusz)
+  // Akceptacja wymaga zgody na regulamin - zapisujemy ją w komentarzu klienta (arkusz)
   if (action === 'accept' && str('terms', 5) !== 'tak') {
     return json({ ok: false, error: 'terms', message: ERRORS.terms }, 400);
   }

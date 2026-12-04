@@ -1,5 +1,5 @@
 /**
- * Logo „</G>” w 3D w hero (Dla firm, Nauka) — Three.js, warstwa przyklejona do ekranu (BgLogo).
+ * Logo „</G>” w 3D w hero (Dla firm, Nauka) - Three.js, warstwa przyklejona do ekranu (BgLogo).
  *
  * Na górze strony logo stoi dokładnie w miejscu kotwicy [data-logo-anchor].
  * Przy przewijaniu w dół (powiązane z przewijaniem, w obie strony) logo ROZPADA SIĘ NA BOKI:
@@ -33,7 +33,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 type P = [number, number];
 
 
-/** Punkty łuku SVG (A rx ry 0 largeArc sweep x y) — konwersja wg specyfikacji SVG (F.6.5). */
+/** Punkty łuku SVG (A rx ry 0 largeArc sweep x y) - konwersja wg specyfikacji SVG (F.6.5). */
 function arc(x1: number, y1: number, rx: number, ry: number, large: boolean, sweep: boolean, x2: number, y2: number, n = 48): P[] {
   const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
   const s = Math.max(1, Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry)));
@@ -58,7 +58,7 @@ function arc(x1: number, y1: number, rx: number, ry: number, large: boolean, swe
 
 /** Gruba linia (stroke z kwadratowymi końcami i ostrymi narożnikami) → zamknięty kształt. */
 function strokeShape(svgPts: P[], width: number): Shape {
-  // SVG ma oś Y w dół — odwracamy i centrujemy na środku siatki 64×64
+  // SVG ma oś Y w dół - odwracamy i centrujemy na środku siatki 64×64
   const pts = svgPts.map(([x, y]) => new Vector2(x - 32, 32 - y));
   const hw = width / 2;
   const n = pts.length;
@@ -131,7 +131,7 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
   root.add(spin);
   scene.add(root);
 
-  // materiały: przednia warstwa jasna, tylne coraz ciemniejsze — po rozwarstwieniu widać „plastry”
+  // materiały: przednia warstwa jasna, tylne coraz ciemniejsze - po rozwarstwieniu widać „plastry”
   const mat = (c: number, k: number) => {
     const col = new Color(c).multiplyScalar(1 - k * 0.22);
     return new MeshPhysicalMaterial({
@@ -221,12 +221,12 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
   ro.observe(layer);
   measure();
   readScroll();
-  // fonty / obrazki mogą jeszcze przesunąć nagłówek — mierzymy ponownie, gdy się wczytają
+  // fonty / obrazki mogą jeszcze przesunąć nagłówek - mierzymy ponownie, gdy się wczytają
   document.fonts?.ready.then(measure);
   if (document.readyState !== 'complete') window.addEventListener('load', measure, { once: true });
   Object.assign(cur, { e: tgt.e, s: tgt.s });
 
-  // wejście: z rozmycia do ostrości (krótko — płaskie logo jest już na ekranie)
+  // wejście: z rozmycia do ostrości (krótko - płaskie logo jest już na ekranie)
   const FOCUS = 0.7;
   let t0 = -1, frames = 0, last = 0;
   let lastBlur = -1, lastOpacity = -1;
@@ -262,7 +262,7 @@ export function mountBgLogo(layer: HTMLElement, anchor: HTMLElement | null, onRe
     spin.rotation.x = (wobble ? Math.sin(t * 0.33) * 0.05 * (1 - e) : 0) + cur.py * 0.15 * (1 - e) - e * 0.2;
     spin.rotation.z = 0;
 
-    // rozpad na boki: „<” i „/” w lewo, „G” i „>” w prawo — aż za krawędź ekranu; warstwy rozwarstwiają się w głąb
+    // rozpad na boki: „<” i „/” w lewo, „G” i „>” w prawo - aż za krawędź ekranu; warstwy rozwarstwiają się w głąb
     const out = (worldW * 0.75) / startScale;
     for (const p of parts) {
       const [sx, sy] = PIECES[p.piece].spread;

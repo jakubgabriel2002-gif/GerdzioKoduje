@@ -4,25 +4,24 @@
  * i pasek twardych parametrów na liniach 1 px. Logo 3D startuje w miejscu LogoAnchor (tło strony: BgLogo).
  */
 import LogoAnchor from '../LogoAnchor.astro';
-import { formatPrice, minPackagePrice } from '../../config';
+import { formatPrice, minPackagePrice, oferta } from '../../config';
 const facts = [
-  { k: 'Wizytówka', v: `od ${formatPrice(minPackagePrice())}` },
-  { k: 'Makieta', v: '1–2 dni' },
-  { k: 'Odpowiedź', v: 'do 24 h' },
+  { k: 'Podgląd', v: `${oferta.podgladDni} dni, za darmo` },
+  { k: 'Gotowa strona', v: `maks. ${oferta.terminRealizacjiMaxDni} dni` },
+  { k: 'Ceny', v: `od ${formatPrice(minPackagePrice())}` },
   { k: 'Domena', v: 'na Ciebie' },
 ];
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__grid">
     <div class="hero__copy">
-      <h1 id="hero-title" class="hero__title">Strony dla firm, które same obsługują klientów.</h1>
-      <p class="hero__lead">
-        Klient wypełnia formularz, od razu dostaje odpowiedź, a Ty masz zgłoszenie w arkuszu — bez odbierania telefonów w trakcie pracy.
-      </p>
+      <h1 id="hero-title" class="hero__title">Strona, która sama odpowiada Twoim klientom</h1>
+      <p class="hero__lead">{oferta.oneLiner}</p>
       <div class="hero__actions">
-        <a class="btn" href="#kontakt">Wyceń stronę <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="#kontakt">Chcę darmowy podgląd <span class="btn__arrow" aria-hidden="true">→</span></a>
         <a class="link-arrow" href="#portfolio">Zobacz przykłady <span aria-hidden="true">↓</span></a>
       </div>
+      <p class="hero__small">Darmowy podgląd w {oferta.podgladDni} dni. Płacisz dopiero po akceptacji.</p>
     </div>
 
     <div class="hero__visual" aria-hidden="true">
@@ -62,12 +61,13 @@ const facts = [
   .hero > .container { position: relative; z-index: 1; }
 
   .hero__grid { display: grid; gap: 1.5rem; align-items: center; }
-  .hero__title { max-width: 15ch; }
+  .hero__title { max-width: 14ch; }
   .hero__lead { margin-top: 1.5rem; max-width: 34rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; }
+  .hero__small { margin-top: 0.9rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
   .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
 
   .hero__visual { position: relative; order: -1; margin-block: -0.5rem -1.5rem; }
-  /* miejsce startu logo 3D — mobile first: nad tytułem */
+  /* miejsce startu logo 3D - mobile first: nad tytułem */
   :global(.hero__logo) { height: clamp(9.5rem, 42vw, 13rem); }
   .notify {
     position: absolute; left: 0; bottom: -2.5rem; display: none; min-width: 16rem;
@@ -89,7 +89,7 @@ const facts = [
   /* wejście: tytuł odsłaniany maską od dołu, raz */
   @media (prefers-reduced-motion: no-preference) {
     .hero__title { animation: title-in 1.1s var(--ease-out) 0.05s backwards; }
-    .hero__lead, .hero__actions { animation: soft-in 0.9s var(--ease-out) 0.35s backwards; }
+    .hero__lead, .hero__actions, .hero__small { animation: soft-in 0.9s var(--ease-out) 0.35s backwards; }
   }
   @keyframes title-in { from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); } to { clip-path: inset(0 0 -10% 0); } }
   @keyframes soft-in { from { opacity: 0; } }

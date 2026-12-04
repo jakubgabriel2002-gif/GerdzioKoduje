@@ -1,5 +1,5 @@
 /**
- * GET /api/turnstile-key — publiczny klucz Turnstile (Site Key) odczytywany na żywo
+ * GET /api/turnstile-key - publiczny klucz Turnstile (Site Key) odczytywany na żywo
  * ze zmiennych środowiskowych. Dzięki temu widget działa bez ponownego builda,
  * niezależnie od tego, czy zmienna jest typu Text czy Secret.
  */

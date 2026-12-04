@@ -1,5 +1,5 @@
 ---
-/** Sekcje dema Fizjo Równowaga — Wizytówka i Strona firmowa. */
+/** Sekcje dema Fizjo Równowaga - Wizytówka i Strona firmowa. */
 import DemoForm from '../../components/demo/DemoForm.astro';
 import DemoMap from '../../components/demo/DemoMap.astro';
 import DemoHours from '../../components/demo/DemoHours.astro';
@@ -20,7 +20,7 @@ const services = [
   { name: 'Wizyta domowa', time: '60 min', price: '250 zł', text: 'Dla osób, którym trudno dotrzeć do gabinetu.' },
 ];
 const problems = [
-  { t: 'Ból pleców i karku', d: 'Praca przy biurku, dźwiganie, napięcia — szukamy przyczyny, nie tylko ulgi.' },
+  { t: 'Ból pleców i karku', d: 'Praca przy biurku, dźwiganie, napięcia - szukamy przyczyny, nie tylko ulgi.' },
   { t: 'Urazy sportowe', d: 'Skręcenia, przeciążenia, powrót do biegania i treningu bez nawrotów.' },
   { t: 'Po operacji', d: 'Rehabilitacja po zabiegach ortopedycznych, także w domu pacjenta.' },
 ];
@@ -30,15 +30,15 @@ const team = [
 ];
 const steps = ['Rozmowa i badanie', 'Plan terapii na piśmie', 'Terapia w gabinecie', 'Ćwiczenia do domu'];
 const hours: [string, string][] = [
-  ['Poniedziałek – czwartek', '8:00 – 20:00'],
-  ['Piątek', '8:00 – 16:00'],
-  ['Sobota', '9:00 – 13:00 (co drugą)'],
+  ['Poniedziałek - czwartek', '8:00 - 20:00'],
+  ['Piątek', '8:00 - 16:00'],
+  ['Sobota', '9:00 - 13:00 (co drugą)'],
   ['Niedziela', 'zamknięte'],
 ];
 const reviews = [
   { text: 'Po trzech wizytach przestał mnie budzić ból karku. Dostałam też ćwiczenia do domu, które naprawdę robię.', who: 'Joanna, 41 lat' },
   { text: 'Spokojna atmosfera, wszystko wytłumaczone. Wróciłem do biegania po kontuzji kolana.', who: 'Piotr, 35 lat' },
-  { text: 'Wizyty domowe u mojej mamy po operacji biodra — ogromna pomoc.', who: 'Ewa, córka pacjentki' },
+  { text: 'Wizyty domowe u mojej mamy po operacji biodra - ogromna pomoc.', who: 'Ewa, córka pacjentki' },
 ];
 ---
 {part === 'hero' && (
@@ -47,7 +47,7 @@ const reviews = [
       <div class="f-hero__copy">
         <p class="f-pill">Gabinet fizjoterapii · Przykładowo</p>
         <h1>Wróć do ruchu bez bólu.</h1>
-        <p class="f-lead">Szukamy przyczyny, a nie tylko gasimy objawy. Każdą terapię zaczynamy od rozmowy i badania — potem dostajesz jasny plan.</p>
+        <p class="f-lead">Szukamy przyczyny, a nie tylko gasimy objawy. Każdą terapię zaczynamy od rozmowy i badania - potem dostajesz jasny plan.</p>
         <CallButton class="f-call" />
         <div class="f-cta">
           <a class="f-btn" href={url('zapisy')}>Umów pierwszą wizytę</a>
@@ -72,7 +72,7 @@ const reviews = [
         <ul class="f-chips">
           <li><span>Telefon</span><a href="tel:000000000">000 000 000</a></li>
           <li><span>Adres</span>ul. Przykładowa 1</li>
-          <li><span>Pn–czw</span>8:00 – 20:00</li>
+          <li><span>Pn-czw</span>8:00 - 20:00</li>
         </ul>
         <CallButton class="f-call" />
         <div class="f-cta">
@@ -114,7 +114,7 @@ const reviews = [
           <li data-anim><h3>{s.name}</h3><p>{s.text}</p><p class="f-services__meta"><span>{s.time}</span><strong>{s.price}</strong></p></li>
         ))}
       </ul>
-      <p class="f-note">Ceny przykładowe — gabinet jest fikcyjny.</p>
+      <p class="f-note">Ceny przykładowe - gabinet jest fikcyjny.</p>
     </div>
   </section>
 )}
@@ -125,7 +125,7 @@ const reviews = [
       <p class="f-pill" data-anim>Cennik</p>
       <h2 data-anim>Terapie</h2>
       <ul class="f-list" data-anim>{services.slice(0, 5).map((s) => <li><span>{s.name}</span><i aria-hidden="true"></i><b>{s.price}</b></li>)}</ul>
-      <p class="f-note">Wizyty domowe i szczegóły — zadzwoń, doradzimy.</p>
+      <p class="f-note">Wizyty domowe i szczegóły - zadzwoń, doradzimy.</p>
     </div>
   </section>
 )}
@@ -136,7 +136,7 @@ const reviews = [
       <div data-anim="left">
         <p class="f-pill">O nas</p>
         <h2>Mały gabinet, dużo uwagi</h2>
-        <p>W Fizjo Równowadze pracują dwie fizjoterapeutki. Przyjmujemy dorosłych i młodzież — z bólem pleców, po urazach sportowych, po zabiegach ortopedycznych i z przeciążeniami od pracy przy biurku.</p>
+        <p>W Fizjo Równowadze pracują dwie fizjoterapeutki. Przyjmujemy dorosłych i młodzież - z bólem pleców, po urazach sportowych, po zabiegach ortopedycznych i z przeciążeniami od pracy przy biurku.</p>
         <p>Nie sprzedajemy pakietów na zapas. Po każdej wizycie wiesz, co dalej i ile spotkań jest potrzebnych.</p>
       </div>
       <ul class="f-facts" data-anim="right">
@@ -164,7 +164,7 @@ const reviews = [
       <p class="f-pill" data-anim>Zespół</p>
       <h2 data-anim>Kto się Tobą zajmie</h2>
       <ul class="f-team">{team.map((p) => <li data-anim><span class="f-team__avatar" aria-hidden="true">{p.name[0]}</span><div><h3>{p.name}</h3><p class="f-team__role">{p.role}</p><p>{p.d}</p></div></li>)}</ul>
-      <p class="f-note">Osoby fikcyjne — gabinet jest pokazowy.</p>
+      <p class="f-note">Osoby fikcyjne - gabinet jest pokazowy.</p>
     </div>
   </section>
 )}
@@ -175,7 +175,7 @@ const reviews = [
       <p class="f-pill" data-anim>Opinie · przykładowe</p>
       <h2 data-anim>Pacjenci o nas</h2>
       <ul class="f-reviews">{reviews.map((r) => <li data-anim><blockquote><p>„{r.text}”</p></blockquote><p class="f-reviews__who">{r.who}</p></li>)}</ul>
-      <p class="f-note">Opinie przykładowe — gabinet jest fikcyjny.</p>
+      <p class="f-note">Opinie przykładowe - gabinet jest fikcyjny.</p>
     </div>
   </section>
 )}

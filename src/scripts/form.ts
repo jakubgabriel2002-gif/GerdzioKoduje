@@ -42,7 +42,7 @@ function enhance(form: HTMLFormElement) {
     } finally {
       delete form.dataset.sending;
       if (button) (sent ? buttonSuccess(button) : buttonRestore(button));
-      // Token Turnstile jest jednorazowy — po wysyłce pobieramy nowy.
+      // Token Turnstile jest jednorazowy - po wysyłce pobieramy nowy.
       const ts = form.querySelector<HTMLElement>('.ts-slot');
       if (ts?.dataset.widgetId && window.turnstile) window.turnstile.reset(ts.dataset.widgetId);
     }

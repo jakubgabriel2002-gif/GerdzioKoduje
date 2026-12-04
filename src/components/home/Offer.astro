@@ -1,50 +1,60 @@
 ---
 /**
- * Oferta: redakcyjna lista pakietów na liniach 1 px (zamiast 4 jednakowych kart).
- * Wiersz: nazwa i opis · zakres (mono) · cena (mono) · akcja. Wyróżniony pakiet: akcent na krawędzi.
+ * Oferta skupiona na efekcie: duży moduł „Strona firmowa” (lista efektów, nie funkcji) + mniejszy moduł Wizytówki,
+ * pod spodem Opieka jako dodatek i linijka „Większy projekt?” (zaznacza „Indywidualna wycena” w formularzu).
+ * Nad ofertą pasek miejsc startowych (znika przy oferta.wolneMiejsca = 0). Dane: src/config.ts.
  */
 import SectionHead from '../SectionHead.astro';
-import { packages, formatPrice, pricingNote, formPackageName } from '../../config';
+import { packages, formatPrice, formPackageName, oferta, quote } from '../../config';
+const main = packages.find((p) => p.id === 'strona-firmowa')!;
+const wiz = packages.find((p) => p.id === 'wizytowka')!;
+const care = packages.find((p) => p.id === 'opieka')!;
+const cta = 'Chcę darmowy podgląd';
 ---
 <section id="oferta" class="section" aria-labelledby="oferta-title">
   <div class="container">
     <SectionHead title="Pakiety i ceny" id="oferta-title">
-      Ceny „od” — dokładną wycenę dostajesz po krótkim briefie. Domena zawsze rejestrowana na Ciebie.
+      Najpierw darmowy podgląd strony w {oferta.podgladDni} dni. Płacisz dopiero, gdy Ci się spodoba.
     </SectionHead>
 
-    {pricingNote && <p class="label offer__note"><span class="offer__dot" aria-hidden="true"></span>{pricingNote}</p>}
+    {oferta.wolneMiejsca > 0 && (
+      <p class="label offer__note"><span class="offer__dot" aria-hidden="true"></span>Ceny startowe - zostało {oferta.wolneMiejsca} z {oferta.miejscaStartowe} miejsc</p>
+    )}
 
-    <ol class="plans" role="list">
-      {packages.map((p) => (
-        <li class:list={['plan', { 'plan--featured': p.featured }]}>
-          <div class="plan__main">
-            <h3 class="plan__name">
-              {p.name}
-              {p.badge && <span class="plan__badge">{p.badge}</span>}
-            </h3>
-            <p class="plan__summary">{p.summary}</p>
-          </div>
-          <p class="plan__features"><span class="visually-hidden">Zakres: </span>{p.features.join(' · ')}</p>
-          <p class="plan__price">
-            {p.price !== undefined ? (
-              <>
-                <span class="plan__from">od</span>
-                <strong>{formatPrice(p.price)}</strong>
-                {p.period && <span class="plan__from">{p.period}</span>}
-              </>
-            ) : (
-              <strong class="plan__custom">{p.priceLabel ?? 'wycena'}</strong>
-            )}
-          </p>
-          <a href="#kontakt" class:list={['plan__cta', { 'plan__cta--primary': p.featured }]} data-package={p.inForm ? formPackageName(p) : undefined}>
-            {p.cta ?? 'Zapytaj'}<span class="visually-hidden">: {p.name}</span> <span aria-hidden="true">→</span>
-          </a>
-        </li>
-      ))}
-    </ol>
+    <div class="offer">
+      <article class="main-plan">
+        <p class="main-plan__badge">{main.badge}</p>
+        <h3 class="main-plan__title">{main.headline}</h3>
+        <p class="main-plan__price"><span>od</span> <strong>{formatPrice(main.price!)}</strong></p>
+        <ul class="effects" role="list">
+          {main.effects!.map((e) => <li>{e}</li>)}
+        </ul>
+        <a href="#kontakt" class="btn" data-package={formPackageName(main)}>{cta}<span class="visually-hidden">: {main.name}</span> <span class="btn__arrow" aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="side-plan">
+        <h3 class="side-plan__title">{wiz.headline}</h3>
+        <p class="side-plan__name">{wiz.name} <span>od <strong>{formatPrice(wiz.price!)}</strong></span></p>
+        <p class="side-plan__text">{wiz.summary}</p>
+        <a href="#kontakt" class="plan__cta" data-package={formPackageName(wiz)}>{cta}<span class="visually-hidden">: {wiz.name}</span> <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+
+    <div class="extras">
+      <p class="extra">
+        <span class="extra__name">{care.name} <strong>{formatPrice(care.price!)}{care.period}</strong></span>
+        <span class="extra__text">{care.summary}</span>
+        <a href="#kontakt" class="extra__link" data-package={formPackageName(care)}>Zapytaj<span class="visually-hidden"> o Opiekę</span> <span aria-hidden="true">→</span></a>
+      </p>
+      <p class="extra">
+        <span class="extra__name">Większy projekt?</span>
+        <span class="extra__text">Sklep, rezerwacje online, aplikacja albo integracje - opisz, czego potrzebujesz.</span>
+        <a href="#kontakt" class="extra__link" data-package={quote.package}>Napisz, czego potrzebujesz <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
 
     <p class="offer-note">
-      Robię strony dla firm. Jeśli chcesz nauczyć się budować sam — zajrzyj do sekcji <a href="/nauka">Nauka</a>.
+      Robię strony dla firm. Jeśli chcesz nauczyć się budować sam - zajrzyj do sekcji <a href="/nauka">Nauka</a>.
     </p>
   </div>
 </section>
@@ -53,58 +63,53 @@ import { packages, formatPrice, pricingNote, formPackageName } from '../../confi
   .offer__note { color: var(--accent); margin-bottom: 1rem; align-items: center; }
   .offer__dot { width: 6px; height: 6px; background: var(--accent); flex: none; }
 
-  .plans { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
-  .plan {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-areas: 'main' 'feat' 'price' 'cta';
-    gap: 0.75rem;
-    padding: 1.75rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .plan--featured::before {
-    content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: var(--accent);
-  }
-  .plan--featured { padding-left: 1rem; }
-  .plan__main { grid-area: main; display: grid; gap: 0.45rem; }
-  .plan__name { font-size: var(--step-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.9rem; }
-  .plan__badge { font-family: var(--font-mono); font-size: var(--label); font-weight: 500; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
-  .plan__summary { color: var(--text-muted); max-width: 32rem; }
-  .plan__features { grid-area: feat; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.7; color: var(--text-muted); max-width: 30rem; }
-  .plan__price { grid-area: price; display: flex; align-items: baseline; gap: 0.45rem; font-family: var(--font-mono); white-space: nowrap; }
-  .plan__price strong { font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--text); }
-  .plan__price strong.plan__custom { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); letter-spacing: -0.02em; }
-  .plan__from { font-size: 0.8rem; color: var(--text-muted); }
+  .offer { display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
+
+  /* główny pakiet: duży moduł z akcentem na krawędzi */
+  .main-plan { position: relative; display: grid; gap: 1.1rem; padding: 2rem 0 2.25rem 1.25rem; border-bottom: 1px solid var(--line); }
+  .main-plan::before { content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: var(--accent); }
+  .main-plan__badge { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
+  .main-plan__title { font-size: var(--step-3); line-height: 1.02; letter-spacing: var(--track-tight); max-width: 16ch; }
+  .main-plan__price { display: flex; align-items: baseline; gap: 0.45rem; font-family: var(--font-mono); }
+  .main-plan__price span { font-size: 0.85rem; color: var(--text-muted); }
+  .main-plan__price strong { font-size: clamp(2.2rem, 1.7rem + 2vw, 3.2rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  .effects { list-style: none; padding: 0; margin: 0.25rem 0 0.5rem; border-top: 1px solid var(--line); max-width: 38rem; }
+  .effects li { position: relative; padding: 0.8rem 0 0.8rem 1.6rem; border-bottom: 1px solid var(--line); }
+  .effects li::before { content: ''; position: absolute; left: 0.2rem; top: 1.15em; width: 0.4rem; height: 0.7rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-50%); }
+  .main-plan .btn { justify-self: start; }
+
+  /* prostsza opcja: mniejszy moduł */
+  .side-plan { display: grid; gap: 0.75rem; align-content: start; padding: 2rem 0 2.25rem; border-bottom: 1px solid var(--line); }
+  .side-plan__title { font-size: var(--step-2); }
+  .side-plan__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; font-weight: 600; }
+  .side-plan__name span { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
+  .side-plan__name strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+  .side-plan__text { color: var(--text-muted); max-width: 30rem; }
   .plan__cta {
-    grid-area: cta; justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
-    font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: var(--text); text-decoration: none;
-    border-bottom: 1px solid var(--line-strong);
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
+    font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-strong);
   }
-  .plan__cta span { color: var(--accent); transition: transform 0.2s var(--ease-out); }
-  .plan__cta:hover { border-color: var(--accent); }
-  .plan__cta:hover span { transform: translateX(4px); }
-  .plan__cta--primary { padding: 0 1.1rem; border: 0; border-radius: var(--radius-btn); background: var(--accent); color: var(--accent-ink); }
-  .plan__cta--primary span { color: var(--accent-ink); }
-  .plan__cta--primary:hover { background: var(--accent-hover); }
+  .plan__cta span, .extra__link span { color: var(--accent); transition: transform 0.2s var(--ease-out); }
+  .plan__cta:hover, .extra__link:hover { border-color: var(--accent); }
+  .plan__cta:hover span, .extra__link:hover span { transform: translateX(4px); }
+
+  /* dodatki pod ofertą: linijki, nie karty */
+  .extras { margin-top: 1.5rem; display: grid; }
+  .extra { display: grid; gap: 0.35rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+  .extra__name { font-weight: 600; }
+  .extra__name strong { font-family: var(--font-mono); font-weight: 800; margin-left: 0.4rem; }
+  .extra__text { color: var(--text-muted); font-size: var(--step--1); max-width: 40rem; }
+  .extra__link {
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-strong);
+  }
   .offer-note { margin-top: 2.5rem; color: var(--text-muted); max-width: 46rem; }
 
   @media (min-width: 64rem) {
-    .plan, .plan--featured {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) 11rem 9.5rem;
-      grid-template-areas: 'main feat price cta';
-      align-items: start;
-      gap: 0 2rem;
-      padding: 2.25rem 0;
-    }
-    .plan--featured { padding-left: 1.25rem; margin-left: -1.25rem; }
-    .plan__features { padding-top: 0.55rem; }
-    .plan__price { justify-content: flex-end; padding-top: 0.2rem; }
-    .plan__cta { justify-self: end; }
-    /* reflektor pod kursorem na wierszu (subtelny, tylko mysz) */
-    .plan { transition: background-color 0.3s; }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .plan:hover { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.02) 30%, transparent); }
+    .offer { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+    .main-plan { padding: 2.5rem 3rem 2.75rem 1.75rem; border-bottom: 0; border-right: 1px solid var(--line); }
+    .side-plan { padding: 2.5rem 0 2.75rem 2.5rem; border-bottom: 0; }
+    .offer { border-bottom: 1px solid var(--line); }
+    .extra { grid-template-columns: 16rem minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
   }
 </style>

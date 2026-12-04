@@ -1,5 +1,5 @@
 ---
-/** Sekcje dema Forma Od Podstaw — Wizytówka i Strona firmowa. */
+/** Sekcje dema Forma Od Podstaw - Wizytówka i Strona firmowa. */
 import DemoForm from '../../components/demo/DemoForm.astro';
 import DemoMap from '../../components/demo/DemoMap.astro';
 import DemoHours from '../../components/demo/DemoHours.astro';
@@ -32,12 +32,12 @@ const results = [{ label: 'Siła', value: 86 }, { label: 'Kondycja', value: 72 }
 const forWhom = [
   { t: 'Zaczynasz od zera', d: 'Nauczę Cię techniki od podstaw, bez przeciążeń i bez wstydu na siłowni.' },
   { t: 'Wracasz po przerwie', d: 'Bezpieczny powrót po kontuzji, ciąży albo latach przy biurku.' },
-  { t: 'Chcesz konkretnego efektu', d: 'Redukcja, siła albo kondycja — z planem i pomiarami co 4 tygodnie.' },
+  { t: 'Chcesz konkretnego efektu', d: 'Redukcja, siła albo kondycja - z planem i pomiarami co 4 tygodnie.' },
 ];
 const included = ['rozgrzewka i mobilizacja', 'trening główny pod Twój cel', 'korekta techniki na bieżąco', 'plan na dni bez treningu', 'kontakt między treningami'];
 const faq = [
-  { q: 'Czy muszę mieć kondycję na pierwszy trening?', a: 'Nie. Pierwsze spotkanie to rozmowa i spokojny test — dopasuję intensywność do Ciebie.' },
-  { q: 'Ile treningów w tygodniu?', a: 'Najczęściej 2–3. Ustalamy to razem, tak żeby dało się to utrzymać.' },
+  { q: 'Czy muszę mieć kondycję na pierwszy trening?', a: 'Nie. Pierwsze spotkanie to rozmowa i spokojny test - dopasuję intensywność do Ciebie.' },
+  { q: 'Ile treningów w tygodniu?', a: 'Najczęściej 2-3. Ustalamy to razem, tak żeby dało się to utrzymać.' },
   { q: 'Czy pakiet ma termin ważności?', a: 'Pakiet 8 treningów wykorzystasz w ciągu 8 tygodni.' },
 ];
 const reviews = [
@@ -46,8 +46,8 @@ const reviews = [
   { text: 'Plan online idealnie wpasował się w moją pracę zmianową.', who: 'Kamil, 29 lat' },
 ];
 const hours: [string, string][] = [
-  ['Poniedziałek – piątek', '6:00 – 21:00'],
-  ['Sobota', '8:00 – 14:00'],
+  ['Poniedziałek - piątek', '6:00 - 21:00'],
+  ['Sobota', '8:00 - 14:00'],
   ['Niedziela', 'po umówieniu'],
 ];
 const marquee = ['siła', 'kondycja', 'redukcja', 'mobilność', 'zdrowy kręgosłup', 'trening 1:1'];
@@ -58,7 +58,7 @@ const marquee = ['siła', 'kondycja', 'redukcja', 'mobilność', 'zdrowy kręgos
       <div class="t-hero__copy">
         <p class="t-kicker">Trener personalny · Przykładowo</p>
         <h1><span>Silniejszy</span> <span>każdego</span> <span class="t-hl">tygodnia.</span></h1>
-        <p class="t-lead">Treningi 1:1 i prowadzenie online. Bez cudownych diet i bez krzyku — za to z planem, który da się utrzymać.</p>
+        <p class="t-lead">Treningi 1:1 i prowadzenie online. Bez cudownych diet i bez krzyku - za to z planem, który da się utrzymać.</p>
         <div class="t-cta">
           <a class="t-btn" href={url('zapisy')}>Umów trening próbny</a>
           <a class="t-link" href={url('oferta')}>Zobacz cennik →</a>
@@ -85,7 +85,7 @@ const marquee = ['siła', 'kondycja', 'redukcja', 'mobilność', 'zdrowy kręgos
         <ul class="t-chips">
           <li><span>Telefon</span><a href="tel:000000000">000 000 000</a></li>
           <li><span>Siłownia</span>ul. Przykładowa 1</li>
-          <li><span>Treningi</span>pn–pt 6:00–21:00</li>
+          <li><span>Treningi</span>pn-pt 6:00-21:00</li>
         </ul>
         <div class="t-cta">
           <a class="t-btn" href="tel:000000000">Zadzwoń i umów się</a>
@@ -174,7 +174,7 @@ const marquee = ['siła', 'kondycja', 'redukcja', 'mobilność', 'zdrowy kręgos
     <div class="d-container t-narrow">
       <div class="t-head" data-anim><p class="t-kicker">Cennik</p><h2>Treningi i ceny</h2></div>
       <ul class="t-list" data-anim>{short.map((s) => <li><span>{s.name}</span><i aria-hidden="true"></i><b>{s.price}</b></li>)}</ul>
-      <p class="t-note">Ceny przykładowe — trener jest fikcyjny.</p>
+      <p class="t-note">Ceny przykładowe - trener jest fikcyjny.</p>
     </div>
   </section>
 )}
@@ -185,7 +185,7 @@ const marquee = ['siła', 'kondycja', 'redukcja', 'mobilność', 'zdrowy kręgos
       <div data-anim="left">
         <p class="t-kicker">O mnie</p>
         <h2>Trenuję ludzi, nie sylwetki</h2>
-        <p>Od 8 lat pomagam początkującym i osobom wracającym do ruchu. Uczę techniki, pilnuję bezpieczeństwa i dobieram plan do Twojego grafiku — tak, żeby trening stał się nawykiem.</p>
+        <p>Od 8 lat pomagam początkującym i osobom wracającym do ruchu. Uczę techniki, pilnuję bezpieczeństwa i dobieram plan do Twojego grafiku - tak, żeby trening stał się nawykiem.</p>
       </div>
       <ul class="t-about__facts" data-anim="right">
         <li><b><span data-count="8">8</span> lat</b><span>doświadczenia</span></li>
@@ -200,7 +200,7 @@ const marquee = ['siła', 'kondycja', 'redukcja', 'mobilność', 'zdrowy kręgos
     <div class="d-container">
       <div class="t-head" data-anim><p class="t-kicker">Opinie <span class="t-tag">przykładowe</span></p><h2>Podopieczni mówią</h2></div>
       <ul class="t-reviews">{reviews.map((r) => <li data-anim><blockquote><p>„{r.text}”</p></blockquote><p class="t-reviews__who">{r.who}</p></li>)}</ul>
-      <p class="t-note">Opinie przykładowe — trener jest fikcyjny.</p>
+      <p class="t-note">Opinie przykładowe - trener jest fikcyjny.</p>
     </div>
   </section>
 )}

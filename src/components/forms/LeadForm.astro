@@ -1,8 +1,8 @@
 ---
 import Turnstile from './Turnstile.astro';
-import { packageOptions, quote } from '../../config';
+import { packageOptions, quote, oferta } from '../../config';
 ---
-<form class="form" action="/api/lead" method="post" data-quote-package={quote.package} data-enhance data-success="Dzięki! Zapytanie dotarło. Na maila przyszło potwierdzenie — odezwę się w ciągu 24 h.">
+<form class="form" action="/api/lead" method="post" data-quote-package={quote.package} data-enhance data-success={`Dzięki! Zgłoszenie dotarło. Na maila przyszło potwierdzenie - darmowy podgląd przygotuję w ${oferta.podgladDni} dni.`}>
   <div class="form__row form__row--2">
     <div class="field">
       <label for="lead-name">Imię <span class="req" aria-hidden="true">*</span></label>
@@ -78,7 +78,7 @@ import { packageOptions, quote } from '../../config';
 
   <div class="field">
     <label for="lead-message">Wiadomość <span class="req" aria-hidden="true">*</span></label>
-    <textarea id="lead-message" name="message" required minlength="10" maxlength="3000" aria-describedby="lead-message-hint"></textarea>
+    <textarea id="lead-message" name="message" required minlength="10" maxlength="3000" aria-describedby="lead-message-hint" placeholder="Czym zajmuje się Twoja firma i jakie usługi chcesz pokazać na stronie?"></textarea>
     <p class="field__hint" id="lead-message-hint">Czym zajmuje się firma i czego oczekujesz od strony? Kilka zdań wystarczy.</p>
   </div>
 
@@ -95,7 +95,7 @@ import { packageOptions, quote } from '../../config';
   <Turnstile />
 
   <div class="form__actions">
-    <button class="btn" type="submit">Wyślij zapytanie</button>
+    <button class="btn" type="submit">Chcę darmowy podgląd</button>
     <span class="field__hint"><span class="req" aria-hidden="true">*</span> pole wymagane</span>
   </div>
   <div class="form__status" role="status" aria-live="polite"></div>
@@ -128,7 +128,7 @@ import { packageOptions, quote } from '../../config';
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
-  // Opieka dotyczy istniejącej strony — od razu zaznaczamy „mam stronę” i pokazujemy pole na link.
+  // Opieka dotyczy istniejącej strony - od razu zaznaczamy „mam stronę” i pokazujemy pole na link.
   document.querySelectorAll<HTMLSelectElement>('#lead-package').forEach((sel) =>
     sel.addEventListener('change', () => {
       if (sel.selectedOptions[0]?.dataset.id !== 'opieka') return;

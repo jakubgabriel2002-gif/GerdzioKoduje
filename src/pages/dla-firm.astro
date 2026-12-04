@@ -7,18 +7,12 @@ import Process from '../components/home/Process.astro';
 import About from '../components/home/About.astro';
 import Faq from '../components/home/Faq.astro';
 import Contact from '../components/home/Contact.astro';
-import { packages, formatPrice } from '../config';
-
-const prices = packages
-  .filter((p) => p.price !== undefined)
-  .map((p) => `${p.name} od ${formatPrice(p.price!)}${p.period ?? ''}`)
-  .join(', ')
-  .replace(/\.$/, '');
+import { oferta } from '../config';
 ---
 <BaseLayout
   bgLogo
-  title="Strony internetowe dla firm | Gerdzio Koduje"
-  description={`Strony internetowe dla lokalnych firm z automatyczną obsługą zapytań. ${prices}, indywidualne wyceny. Makieta w 1–2 dni.`}
+  title="Strona, która sama odpowiada klientom | Gerdzio Koduje"
+  description={`${oferta.oneLiner} Darmowy podgląd w ${oferta.podgladDni} dni.`}
 >
   <Hero />
   <Offer />

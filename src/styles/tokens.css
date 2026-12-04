@@ -1,7 +1,7 @@
 /*
- * Tokeny marki Gerdzio Koduje — kierunek „architektoniczny dark mode”
+ * Tokeny marki Gerdzio Koduje - kierunek „architektoniczny dark mode”
  * (zasady: CLAUDE.md → Anti-AI-Slop). Jedna głęboka baza, jedna powierzchnia, linie 1 px,
- * ciepła biel, JEDEN akcent (zieleń) — tylko do akcji i kluczowych detali. Bez poświat i cieni.
+ * ciepła biel, JEDEN akcent (zieleń) - tylko do akcji i kluczowych detali. Bez poświat i cieni.
  */
 :root {
   /* kolory */
@@ -11,7 +11,7 @@
   --bg-input: #0c0c0f;
   --text: #f4f4ef;           /* ciepła biel */
   --text-muted: #a3a39c;     /* 8:1 na --bg */
-  --text-dim: #85857f;       /* 5.4:1 — tylko drobne dopiski */
+  --text-dim: #85857f;       /* 5.4:1 - tylko drobne dopiski */
   --line: rgba(255, 255, 255, 0.08);        /* linie konstrukcyjne 1 px */
   --line-strong: rgba(255, 255, 255, 0.16);
   --border: var(--line);

@@ -14,10 +14,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <summary class="pop__btn" aria-label="Nauka z AI">
           <svg class="pop__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" /><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" /><path d="M22 9.5V15" /></svg>
           <span class="pop__label">Nauka</span>
-          <span class="pop__dot" aria-hidden="true"></span>
         </summary>
+        <span class="pop__dot" aria-hidden="true"></span>
         <div class="pop__panel">
-          <span class="pop__typing" aria-hidden="true"><i></i><i></i><i></i></span>
           <div class="pop__body">
           <p class="pop__kicker">Nauka z AI</p>
           <p class="pop__title">Zbuduj własną aplikację z&nbsp;AI</p>
@@ -30,10 +29,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <summary class="pop__btn" aria-label="Moje aplikacje">
           <span class="apps-link__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="pop__label">Aplikacje</span>
-          <span class="pop__dot" aria-hidden="true"></span>
         </summary>
+        <span class="pop__dot" aria-hidden="true"></span>
         <div class="pop__panel">
-          <span class="pop__typing" aria-hidden="true"><i></i><i></i><i></i></span>
           <div class="pop__body">
           <p class="pop__kicker">Moje aplikacje</p>
           <p class="pop__title">Aplikacje, które zbudowałem</p>
@@ -147,7 +145,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     transform: rotate(45deg);
   }
   .pop__body { display: grid; gap: 0.5rem; }
-  .pop__typing { display: none; }
   .pop__dot { display: none; }
   .pop__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--c); }
   .pop__title { font-weight: 700; font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.01em; }
@@ -169,52 +166,38 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .pop__go span { color: var(--c); transition: transform 0.2s; }
   .pop__go:hover { border-color: var(--c); }
   .pop__go:hover span { transform: translateX(4px); }
-  /* Animacja: kropka wypada z przycisku, „klika” i rozlewa się w dymek, chwilę „pisze…”, potem treść */
+  /* Animacja (klasa is-anim, pozycje liczy skrypt): kropka spada z przycisku na środek dymka,
+     „klika się” (wgniecenie i odbicie) i z tego punktu otwiera się dymek z tekstem */
   @media (prefers-reduced-motion: no-preference) {
-    .pop[open] .pop__dot {
+    .pop.is-anim[open] .pop__dot {
       display: block;
       position: absolute;
-      left: 50%;
-      top: 100%;
-      width: 10px;
-      height: 10px;
-      margin-left: -5px;
+      z-index: 61;
+      left: var(--land-x);
+      top: var(--land-y);
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
       border-radius: 50%;
       background: var(--c);
       pointer-events: none;
-      animation: pop-drop 0.34s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+      animation: pop-drop 0.72s forwards;
     }
-    .pop[open] .pop__panel {
-      transform-origin: var(--tail-x) -8px;
-      animation: pop-bubble 0.42s 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
-    }
-    .pop[open] .pop__typing {
-      display: flex;
-      gap: 4px;
-      position: absolute;
-      left: 1.1rem;
-      top: 1.15rem;
-      animation: pop-hide 0.01s 0.95s forwards;
-    }
-    .pop__typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); animation: pop-type 0.6s ease-in-out infinite; }
-    .pop__typing i:nth-child(2) { animation-delay: 0.12s; }
-    .pop__typing i:nth-child(3) { animation-delay: 0.24s; }
-    .pop[open] .pop__body { animation: pop-text 0.3s 0.95s ease-out backwards; }
+    .pop.is-anim[open] .pop__panel { animation: pop-open 0.38s 0.5s cubic-bezier(0.2, 0.85, 0.25, 1) backwards; }
   }
   @keyframes pop-drop {
-    0% { opacity: 0; transform: translateY(-6px) scale(0.4); }
-    45% { opacity: 1; transform: translateY(6px) scale(1); }
-    70% { opacity: 1; transform: translateY(9px) scale(0.8); }
-    100% { opacity: 0; transform: translateY(12px) scale(2.2); }
+    0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6); }
+    12% { opacity: 1; transform: translate(var(--dx), calc(var(--dy) + 6px)) scale(1); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6); }
+    55% { opacity: 1; transform: translate(0, 0) scale(1); animation-timing-function: ease-out; }
+    63% { transform: scale(1.35, 0.65); }
+    71% { transform: scale(0.75); }
+    80% { opacity: 1; transform: scale(1.15); }
+    100% { opacity: 0; transform: scale(3.2); }
   }
-  @keyframes pop-bubble {
-    0% { opacity: 0; transform: scale(0.08); clip-path: circle(0% at var(--tail-x) -8px); }
-    35% { opacity: 1; }
-    100% { opacity: 1; transform: none; clip-path: circle(150% at var(--tail-x) -8px); }
+  @keyframes pop-open {
+    from { opacity: 0.6; clip-path: circle(0% at 50% 50%); }
+    to { opacity: 1; clip-path: circle(90% at 50% 50%); }
   }
-  @keyframes pop-type { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-3px); opacity: 1; } }
-  @keyframes pop-text { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  @keyframes pop-hide { to { opacity: 0; visibility: hidden; } }
   /* od tej szerokości przyciski mają też podpis */
   @media (min-width: 30rem) {
     .pop__btn { padding: 0.4rem 0.85rem; }
@@ -296,24 +279,32 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   // Okienka „Nauka” / „Aplikacje”: jedno naraz, zamykane klikiem obok i klawiszem Escape.
   const pops = [...document.querySelectorAll<HTMLDetailsElement>('.pop')];
   const closePops = (except?: Element) => pops.forEach((p) => p !== except && p.removeAttribute('open'));
-  // Ogonek dymka celuje w środek klikniętego przycisku.
-  const aimTail = (p: HTMLDetailsElement) => {
-    const btn = p.querySelector('summary')!.getBoundingClientRect();
+  // Pozycje dla animacji i ogonka: liczone po otwarciu, przed pierwszą klatką.
+  const aim = (p: HTMLDetailsElement) => {
+    const A = p.parentElement!.getBoundingClientRect();
+    const B = p.querySelector('summary')!.getBoundingClientRect();
     const panel = p.querySelector<HTMLElement>('.pop__panel')!;
-    // przed otwarciem panel nie ma wymiarów - szerokość jak w CSS: min(19rem, 100vw - 2rem)
-    const w = panel.offsetWidth || Math.min(19 * 16, document.documentElement.clientWidth - 32);
-    const left = p.parentElement!.getBoundingClientRect().right - w;
-    panel.style.setProperty('--tail-x', `${Math.round(btn.left + btn.width / 2 - left)}px`);
+    const P = panel.getBoundingClientRect();
+    const bx = B.left + B.width / 2, cx = P.left + P.width / 2, cy = P.top + P.height / 2;
+    panel.style.setProperty('--tail-x', `${Math.round(bx - P.left)}px`);
+    p.style.setProperty('--land-x', `${Math.round(cx - A.left)}px`);
+    p.style.setProperty('--land-y', `${Math.round(cy - A.top)}px`);
+    p.style.setProperty('--dx', `${Math.round(bx - cx)}px`);
+    p.style.setProperty('--dy', `${Math.round(B.bottom - cy)}px`);
   };
-  window.addEventListener('resize', () => pops.forEach((p) => p.open && aimTail(p)));
-  // ustawiamy już przy kliknięciu, żeby animacja od pierwszej klatki startowała spod przycisku
-  pops.forEach((p) => p.querySelector('summary')!.addEventListener('click', () => aimTail(p)));
-  pops.forEach((p) => p.addEventListener('toggle', () => {
+  window.addEventListener('resize', () => pops.forEach((p) => p.open && aim(p)));
+  pops.forEach((p) => p.querySelector('summary')!.addEventListener('click', (e) => {
+    e.preventDefault();
     if (p.open) {
-      aimTail(p);
-      closePops(p);
-      document.querySelector('.menu-toggle[aria-expanded="true"]')?.dispatchEvent(new Event('click'));
+      p.open = false;
+      return;
     }
+    closePops(p);
+    document.querySelector('.menu-toggle[aria-expanded="true"]')?.dispatchEvent(new Event('click'));
+    p.classList.remove('is-anim');
+    p.open = true;
+    aim(p);
+    p.classList.add('is-anim');
   }));
   document.addEventListener('click', (e) => {
     if (!(e.target as Element).closest('.pop')) closePops();

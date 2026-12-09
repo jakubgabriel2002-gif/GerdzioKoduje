@@ -1,0 +1,91 @@
+---
+/**
+ * Odstąpienie od umowy - formularz oświadczenia (przycisk „Odstąp od umowy” w stopce).
+ * Wysyła przez /api/withdraw → Apps Script (zakładka „Odstąpienia” + potwierdzenie na maila klienta).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Turnstile from '../components/forms/Turnstile.astro';
+import EmailLink from '../components/EmailLink.astro';
+---
+<BaseLayout
+  title="Odstąpienie od umowy | Gerdzio Koduje"
+  description="Formularz odstąpienia od umowy zawartej na odległość z Gerdzio Koduje."
+  noindex
+>
+  <section class="section">
+    <div class="container withdraw">
+      <div class="withdraw__intro">
+        <h1>Odstąpienie od umowy</h1>
+        <p>Jeśli zamówienie złożyłeś jako konsument, możesz odstąpić od umowy w ciągu 14 dni od jej zawarcia, bez podawania przyczyny.</p>
+        <p class="muted">Po wysłaniu formularza dostaniesz potwierdzenie na e-mail. Zwrot wpłaty robię w ciągu 14 dni, tą samą metodą płatności. Zasady opisuje <a href="/regulamin">regulamin</a> (§ 9). Możesz też napisać na <EmailLink subject="Odstąpienie od umowy" />.</p>
+      </div>
+
+      <form
+        class="form"
+        action="/api/withdraw"
+        method="post"
+        data-enhance
+        data-success="Oświadczenie o odstąpieniu od umowy dotarło. Potwierdzenie wysłałem na podany e-mail."
+      >
+        <div class="form__row form__row--2">
+          <div class="field">
+            <label for="w-name">Imię i nazwisko <span class="req" aria-hidden="true">*</span></label>
+            <input id="w-name" name="name" type="text" autocomplete="name" required maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="w-email">E-mail <span class="req" aria-hidden="true">*</span></label>
+            <input id="w-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+          </div>
+        </div>
+        <div class="form__row form__row--2">
+          <div class="field">
+            <label for="w-ref">Numer wyceny <span class="dim">(jeśli masz)</span></label>
+            <input id="w-ref" name="ref" type="text" maxlength="60" placeholder="np. W-2026-001" />
+          </div>
+          <div class="field">
+            <label for="w-date">Data zawarcia umowy <span class="dim">(jeśli pamiętasz)</span></label>
+            <input id="w-date" name="contractDate" type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="w-message">Dodatkowe informacje <span class="dim">(opcjonalnie)</span></label>
+          <textarea id="w-message" name="message" maxlength="2000"></textarea>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="w-website">Nie wypełniaj tego pola</label>
+          <input id="w-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" name="consent" value="tak" required />
+          <span>Zgadzam się na przetwarzanie moich danych w celu obsługi odstąpienia od umowy, zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>. <span class="req" aria-hidden="true">*</span></span>
+        </label>
+
+        <Turnstile />
+
+        <div class="form__actions">
+          <button class="btn" type="submit">Odstępuję od umowy</button>
+          <span class="field__hint"><span class="req" aria-hidden="true">*</span> pole wymagane</span>
+        </div>
+        <div class="form__status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .withdraw { display: grid; gap: 2.5rem; }
+  .withdraw__intro { display: grid; gap: 1rem; align-content: start; max-width: 34rem; }
+  .withdraw__intro h1 { font-size: var(--step-3); line-height: 1; letter-spacing: var(--track-tight); }
+  .withdraw__intro p { color: var(--text); }
+  .withdraw__intro .muted { color: var(--text-muted); font-size: var(--step--1); }
+  .withdraw .form { padding-top: 1.5rem; border-top: 1px solid var(--line-strong); }
+  @media (min-width: 64rem) {
+    .withdraw { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 4rem; }
+  }
+</style>
+
+<script>
+  import '../scripts/form';
+</script>

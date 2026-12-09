@@ -1,7 +1,14 @@
 ---
 import SectionHead from '../SectionHead.astro';
 import { faq } from '../../config';
+// Dane strukturalne FAQPage (Google) - te same pytania, co na stronie.
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
 ---
+<script type="application/ld+json" set:html={faqLd} />
 <section id="faq" class="section" aria-labelledby="faq-title">
   <div class="container faq-wrap">
     <div class="faq-head">

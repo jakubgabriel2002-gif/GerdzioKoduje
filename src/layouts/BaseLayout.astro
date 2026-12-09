@@ -9,15 +9,16 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  canonicalPath?: string;
   /** Logo 3D jako tło strony (rozwarstwia się i rozmywa przy przewijaniu). */
   bgLogo?: boolean;
 }
-const { title, description, noindex, bgLogo } = Astro.props;
+const { title, description, noindex, bgLogo, canonicalPath } = Astro.props;
 ---
 <!doctype html>
 <html lang="pl">
   <head>
-    <Head title={title} description={description} noindex={noindex} />
+    <Head title={title} description={description} noindex={noindex} canonicalPath={canonicalPath} />
     <slot name="head" />
   </head>
   <body>

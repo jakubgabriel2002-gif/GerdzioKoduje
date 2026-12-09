@@ -29,11 +29,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       <ul class="site-nav__list">
         {nav.map((item) => (
           <li>
-            <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>{item.label}</a>
+            <a href={item.href} aria-current={item.href === path || (item.href === '/' && path === '/dla-firm') ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}
+        <li class="site-nav__apps"><a href={appsUrl}>Moje aplikacje</a></li>
       </ul>
-      <a href="/dla-firm#kontakt" class="btn btn--sm site-nav__cta">Darmowy podgląd</a>
+      <a href="/#kontakt" class="btn btn--sm site-nav__cta">Darmowy podgląd</a>
     </nav>
   </div>
 </header>
@@ -151,6 +152,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     }
     .site-nav__list { flex-direction: row; gap: 1.5rem; }
     .site-nav__list a { border: 0; padding: 0.5rem 0; font-size: 0.74rem; }
+    /* na komputerze aplikacje ma przycisk obok */
+    .site-nav__apps { display: none; }
   }
 </style>
 

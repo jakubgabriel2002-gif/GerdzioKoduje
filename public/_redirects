@@ -13,5 +13,5 @@
 /aplikacje                https://apps.gerdziokoduje.pl/  301
 /aplikacje/               https://apps.gerdziokoduje.pl/  301
 # Usunięte demo warsztatu
-/demo/warsztat            /dla-firm/#portfolio         301
-/demo/warsztat/           /dla-firm/#portfolio         301
+/demo/warsztat            /#portfolio         301
+/demo/warsztat/           /#portfolio         301

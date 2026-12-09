@@ -51,10 +51,9 @@ export const socialList = [
 ];
 
 export const nav = [
-  { label: 'Dla firm', href: '/dla-firm' },
-  { label: 'Portfolio', href: '/dla-firm#portfolio' },
-  { label: 'Nauka', href: '/nauka' },
-  { label: 'Kontakt', href: '/dla-firm#kontakt' },
+  { label: 'Strony dla firm', href: '/' },
+  { label: 'Przykłady', href: '/#portfolio' },
+  { label: 'Nauka z AI', href: '/nauka' },
 ];
 
 /** Pakiety. Cena to liczba w zł (pełne złote, np. 799) - na stronie wyświetlana jako „od …”. */

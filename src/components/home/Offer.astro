@@ -53,6 +53,24 @@ const cta = 'Chcę darmowy podgląd';
       </p>
     </div>
 
+    <div class="promises" aria-labelledby="promises-title">
+      <p class="label promises__label" id="promises-title">Bez ryzyka</p>
+      <ul class="promises__list" role="list">
+        <li>
+          <strong>Podgląd przed płatnością</strong>
+          <span>Pierwszą wersję strony widzisz za darmo w {oferta.podgladDni} dni. Nie podoba się - nic nie płacisz.</span>
+        </li>
+        <li>
+          <strong>Domena, kod i klienci są Twoje</strong>
+          <span>Domenę rejestruję na Ciebie, po zapłacie prawa do strony przechodzą na Ciebie, a zapytania z formularza trafiają prosto na Twój e-mail.</span>
+        </li>
+        <li>
+          <strong>Opieka bez długiej umowy</strong>
+          <span>Bez umowy na rok. Rezygnujesz jednym e-mailem ze skutkiem na koniec miesiąca, a strona zostaje u Ciebie.</span>
+        </li>
+      </ul>
+    </div>
+
     <p class="offer-note">
       Robię strony dla firm. Jeśli chcesz nauczyć się budować sam - zajrzyj do sekcji <a href="/nauka">Nauka</a>.
     </p>
@@ -103,6 +121,13 @@ const cta = 'Chcę darmowy podgląd';
     justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
     font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-strong);
   }
+  /* trzy obietnice: lista na liniach, bez kart */
+  .promises { margin-top: 2.5rem; display: grid; gap: 0.9rem; }
+  .promises__label { color: var(--accent); margin: 0; }
+  .promises__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); }
+  .promises__list li { display: grid; gap: 0.3rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .promises__list strong { font-weight: 700; font-size: var(--step-1); letter-spacing: -0.01em; line-height: 1.2; }
+  .promises__list span { color: var(--text-muted); font-size: var(--step--1); max-width: 40rem; }
   .offer-note { margin-top: 2.5rem; color: var(--text-muted); max-width: 46rem; }
 
   @media (min-width: 64rem) {
@@ -111,5 +136,8 @@ const cta = 'Chcę darmowy podgląd';
     .side-plan { padding: 2.5rem 0 2.75rem 2.5rem; border-bottom: 0; }
     .offer { border-bottom: 1px solid var(--line); }
     .extra { grid-template-columns: 16rem minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
+    .promises { grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .promises__label { padding-top: 1.15rem; }
+    .promises__list li { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 2rem; align-items: baseline; }
   }
 </style>

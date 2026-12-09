@@ -56,7 +56,7 @@ import { oferta } from '../../config';
       if (location.hash !== '#kontakt') history.pushState(null, '', '#kontakt');
       go(true);
     });
-    // Wejście z innej strony (np. /dla-firm#kontakt z menu albo z dema).
+    // Wejście z innej strony (np. /#kontakt z menu albo z dema).
     if (location.hash === '#kontakt') {
       requestAnimationFrame(() => go(false));
       window.addEventListener('load', () => {

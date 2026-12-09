@@ -37,9 +37,11 @@ const SPREADSHEET_NAME = 'Gerdzio Koduje - zgłoszenia';
 const SHEET_LEADS = 'Leady';
 const SHEET_WAITLIST = 'Lista oczekujących';
 const SHEET_QUOTES = 'Wyceny';
+const SHEET_WITHDRAWALS = 'Odstąpienia';
 const HEADERS = {
   [SHEET_LEADS]: ['data', 'imię', 'firma', 'e-mail', 'telefon', 'branża', 'pakiet', 'strona', 'wiadomość', 'status'],
   [SHEET_WAITLIST]: ['data', 'e-mail', 'cel'],
+  [SHEET_WITHDRAWALS]: ['data', 'imię i nazwisko', 'e-mail', 'numer wyceny / zamówienia', 'data zawarcia umowy', 'dodatkowe informacje', 'status'],
   [SHEET_QUOTES]: [
     'numer', 'data', 'imię', 'firma', 'e-mail', 'telefon', 'branża',
     'rodzaj projektu', 'budżet', 'termin startu', 'obecna strona', 'opis',
@@ -83,6 +85,8 @@ function doPost(e) {
       handleLead_(body);
     } else if (body.type === 'waitlist') {
       handleWaitlist_(body);
+    } else if (body.type === 'withdrawal') {
+      handleWithdrawal_(body);
     } else {
       return json_({ ok: false, error: 'unknown_type' });
     }
@@ -584,6 +588,42 @@ function handleWaitlist_(d) {
     name: 'Formularz ' + SIGNATURE,
     subject: 'Nowy zapis na listę: ' + d.email,
     body: 'E-mail: ' + d.email + '\nCel: ' + (d.goal || '-'),
+  });
+}
+
+// ===== ODSTĄPIENIE OD UMOWY (przycisk „Odstąp od umowy”) =====
+function handleWithdrawal_(d) {
+  const when = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm');
+  sheet_(SHEET_WITHDRAWALS).appendRow([
+    new Date(), safe_(d.name), safe_(d.email), safe_(d.ref), safe_(d.contractDate), safe_(d.message), 'nowe',
+  ]);
+  const rows = [
+    ['Imię i nazwisko', d.name], ['E-mail', d.email], ['Numer wyceny / zamówienia', d.ref || '-'],
+    ['Data zawarcia umowy', d.contractDate || '-'], ['Dodatkowe informacje', d.message || '-'], ['Data i godzina złożenia', when],
+  ];
+
+  // potwierdzenie dla klienta (trwały nośnik)
+  sendSafe_({
+    to: d.email,
+    replyTo: OWNER_EMAIL,
+    name: SIGNATURE,
+    subject: 'Potwierdzenie odstąpienia od umowy - ' + SIGNATURE,
+    body:
+      'Dzień dobry,\n\npotwierdzam otrzymanie oświadczenia o odstąpieniu od umowy, złożonego ' + when + '.\n\n' +
+      plainRows_(rows) + '\n\nZwrot płatności (jeśli należny) nastąpi w ciągu 14 dni, tą samą metodą, którą zapłacono.\n\n' + signatureText_(),
+    htmlBody: emailHtml_('Potwierdzenie odstąpienia od umowy',
+      p_('Dzień dobry,') +
+      p_('potwierdzam otrzymanie oświadczenia o odstąpieniu od umowy, złożonego <b>' + esc_(when) + '</b>.') +
+      rows_(rows) +
+      p_('Zwrot płatności (jeśli należny) nastąpi w ciągu 14 dni, tą samą metodą, którą zapłacono.')),
+  });
+
+  sendSafe_({
+    to: OWNER_EMAIL,
+    replyTo: d.email,
+    name: 'Formularz ' + SIGNATURE,
+    subject: 'ODSTĄPIENIE od umowy: ' + (d.name || '?') + (d.ref ? ' (' + d.ref + ')' : ''),
+    body: plainRows_(rows) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
   });
 }
 

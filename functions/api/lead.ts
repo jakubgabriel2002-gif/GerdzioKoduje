@@ -23,16 +23,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   let data: Record<string, string>;
   try {
-    const hasSite = oneOf(fields, 'hasSite', ['tak', 'nie'] as const, 'nie');
+    // Formularz nie pyta już „Czy masz stronę?” - wystarczy link (puste = brak strony).
+    const siteUrl = url(fields, 'siteUrl', 'Link do obecnej strony');
+    const hasSite = siteUrl ? 'tak' : oneOf(fields, 'hasSite', ['tak', 'nie'] as const, 'nie');
     data = {
       name: text(fields, 'name', 'Imię', { required: true, max: 80 }),
       company: text(fields, 'company', 'Nazwa firmy', { required: true, max: 120 }),
       email: email(fields),
       phone: phone(fields),
-      industry: text(fields, 'industry', 'Branża', { required: true, max: 80 }),
+      industry: text(fields, 'industry', 'Branża i miasto', { required: true, max: 120 }),
       package: text(fields, 'package', 'Pakiet', { max: 60 }) || 'Nie wiem jeszcze',
       hasSite,
-      siteUrl: url(fields, 'siteUrl', 'Link do strony'),
+      siteUrl,
       message: text(fields, 'message', 'Wiadomość', { required: true, min: 10, max: 3000 }),
     };
     // Indywidualna wycena: dodatkowe pola (tylko dozwolone wartości)

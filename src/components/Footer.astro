@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
   </div>
   <div class="container site-footer__bottom">
     <p>© {year} {site.brand}</p>
-    <span class="site-footer__links"><a href="/regulamin">Regulamin</a><a href="/polityka-prywatnosci">Polityka prywatności</a></span>
+    <span class="site-footer__links"><a href="/regulamin">Regulamin</a><a href="/polityka-prywatnosci">Polityka prywatności</a><a href="/odstapienie" class="site-footer__withdraw">Odstąp od umowy</a></span>
   </div>
 </footer>
 
@@ -44,9 +44,12 @@ const year = new Date().getFullYear();
     margin-top: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--line);
     color: var(--text-muted); font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase;
   }
-  .site-footer__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  .site-footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
   .site-footer__bottom a { color: var(--text-muted); padding-block: 0.6rem; text-decoration: none; }
   .site-footer__bottom a:hover { color: var(--accent); }
+  /* przycisk odstąpienia (wymóg UE dla umów zawieranych online) - widoczny, ale spokojny */
+  .site-footer__bottom .site-footer__withdraw { padding: 0.45rem 0.7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-btn); color: var(--text); }
+  .site-footer__bottom .site-footer__withdraw:hover { border-color: var(--accent); }
   @media (min-width: 48rem) {
     .site-footer__inner { grid-template-columns: 1.4fr 1fr; }
   }

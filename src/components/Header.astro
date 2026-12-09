@@ -14,24 +14,32 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <summary class="pop__btn" aria-label="Nauka z AI">
           <svg class="pop__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" /><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" /><path d="M22 9.5V15" /></svg>
           <span class="pop__label">Nauka</span>
+          <span class="pop__dot" aria-hidden="true"></span>
         </summary>
         <div class="pop__panel">
+          <span class="pop__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="pop__body">
           <p class="pop__kicker">Nauka z AI</p>
           <p class="pop__title">Zbuduj własną aplikację z&nbsp;AI</p>
           <p class="pop__text">Kurs i mentoring krok po kroku. Zapisz się na listę - startujemy wkrótce.</p>
           <a class="pop__go" href="/nauka">Przejdź do nauki <span aria-hidden="true">→</span></a>
+          </div>
         </div>
       </details>
       <details class="pop pop--apps">
         <summary class="pop__btn" aria-label="Moje aplikacje">
           <span class="apps-link__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="pop__label">Aplikacje</span>
+          <span class="pop__dot" aria-hidden="true"></span>
         </summary>
         <div class="pop__panel">
+          <span class="pop__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="pop__body">
           <p class="pop__kicker">Moje aplikacje</p>
           <p class="pop__title">Aplikacje, które zbudowałem</p>
           <p class="pop__text">Instalujesz prosto z przeglądarki, bez sklepu z aplikacjami.</p>
           <a class="pop__go" href={appsUrl}>Przejdź do aplikacji <span aria-hidden="true">→</span></a>
+          </div>
         </div>
       </details>
       <button
@@ -86,6 +94,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .pop { --c: var(--accent); --c-line: var(--accent-line); }
   .pop--learn { --c: var(--learn); --c-line: var(--learn-line); }
   .pop__btn {
+    position: relative;
     list-style: none;
     display: inline-flex;
     align-items: center;
@@ -112,20 +121,34 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .pop__label { display: none; }
   .apps-link__icon { display: grid; grid-template-columns: 5px 5px; gap: 2px; }
   .apps-link__icon i { width: 5px; height: 5px; background: var(--accent); }
+  /* dymek jak nowa wiadomość: ogonek wskazuje kliknięty przycisk (--tail-x ustawia skrypt) */
   .pop__panel {
+    --tail-x: calc(100% - 1.4rem);
     position: absolute;
     right: 0;
-    top: calc(100% + 0.6rem);
+    top: calc(100% + 0.85rem);
     z-index: 60;
     width: min(19rem, calc(100vw - 2rem));
-    display: grid;
-    gap: 0.5rem;
     padding: 1.1rem 1.1rem 1rem;
     background: var(--bg);
-    border: 1px solid var(--line-strong);
-    border-top: 2px solid var(--c);
-    border-radius: var(--radius);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg, 8px);
   }
+  .pop__panel::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: calc(var(--tail-x) - 6px);
+    width: 12px;
+    height: 12px;
+    background: var(--bg);
+    border-left: 1px solid var(--c-line);
+    border-top: 1px solid var(--c-line);
+    transform: rotate(45deg);
+  }
+  .pop__body { display: grid; gap: 0.5rem; }
+  .pop__typing { display: none; }
+  .pop__dot { display: none; }
   .pop__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--c); }
   .pop__title { font-weight: 700; font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.01em; }
   .pop__text { color: var(--text-muted); font-size: var(--step--1); }
@@ -146,10 +169,52 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .pop__go span { color: var(--c); transition: transform 0.2s; }
   .pop__go:hover { border-color: var(--c); }
   .pop__go:hover span { transform: translateX(4px); }
+  /* Animacja: kropka wypada z przycisku, „klika” i rozlewa się w dymek, chwilę „pisze…”, potem treść */
   @media (prefers-reduced-motion: no-preference) {
-    .pop[open] .pop__panel { animation: pop-in 0.18s ease-out; }
+    .pop[open] .pop__dot {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      border-radius: 50%;
+      background: var(--c);
+      pointer-events: none;
+      animation: pop-drop 0.34s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+    }
+    .pop[open] .pop__panel {
+      transform-origin: var(--tail-x) -8px;
+      animation: pop-bubble 0.42s 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+    }
+    .pop[open] .pop__typing {
+      display: flex;
+      gap: 4px;
+      position: absolute;
+      left: 1.1rem;
+      top: 1.15rem;
+      animation: pop-hide 0.01s 0.95s forwards;
+    }
+    .pop__typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); animation: pop-type 0.6s ease-in-out infinite; }
+    .pop__typing i:nth-child(2) { animation-delay: 0.12s; }
+    .pop__typing i:nth-child(3) { animation-delay: 0.24s; }
+    .pop[open] .pop__body { animation: pop-text 0.3s 0.95s ease-out backwards; }
   }
-  @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @keyframes pop-drop {
+    0% { opacity: 0; transform: translateY(-6px) scale(0.4); }
+    45% { opacity: 1; transform: translateY(6px) scale(1); }
+    70% { opacity: 1; transform: translateY(9px) scale(0.8); }
+    100% { opacity: 0; transform: translateY(12px) scale(2.2); }
+  }
+  @keyframes pop-bubble {
+    0% { opacity: 0; transform: scale(0.08); clip-path: circle(0% at var(--tail-x) -8px); }
+    35% { opacity: 1; }
+    100% { opacity: 1; transform: none; clip-path: circle(150% at var(--tail-x) -8px); }
+  }
+  @keyframes pop-type { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-3px); opacity: 1; } }
+  @keyframes pop-text { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes pop-hide { to { opacity: 0; visibility: hidden; } }
   /* od tej szerokości przyciski mają też podpis */
   @media (min-width: 30rem) {
     .pop__btn { padding: 0.4rem 0.85rem; }
@@ -231,8 +296,21 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   // Okienka „Nauka” / „Aplikacje”: jedno naraz, zamykane klikiem obok i klawiszem Escape.
   const pops = [...document.querySelectorAll<HTMLDetailsElement>('.pop')];
   const closePops = (except?: Element) => pops.forEach((p) => p !== except && p.removeAttribute('open'));
+  // Ogonek dymka celuje w środek klikniętego przycisku.
+  const aimTail = (p: HTMLDetailsElement) => {
+    const btn = p.querySelector('summary')!.getBoundingClientRect();
+    const panel = p.querySelector<HTMLElement>('.pop__panel')!;
+    // przed otwarciem panel nie ma wymiarów - szerokość jak w CSS: min(19rem, 100vw - 2rem)
+    const w = panel.offsetWidth || Math.min(19 * 16, document.documentElement.clientWidth - 32);
+    const left = p.parentElement!.getBoundingClientRect().right - w;
+    panel.style.setProperty('--tail-x', `${Math.round(btn.left + btn.width / 2 - left)}px`);
+  };
+  window.addEventListener('resize', () => pops.forEach((p) => p.open && aimTail(p)));
+  // ustawiamy już przy kliknięciu, żeby animacja od pierwszej klatki startowała spod przycisku
+  pops.forEach((p) => p.querySelector('summary')!.addEventListener('click', () => aimTail(p)));
   pops.forEach((p) => p.addEventListener('toggle', () => {
     if (p.open) {
+      aimTail(p);
       closePops(p);
       document.querySelector('.menu-toggle[aria-expanded="true"]')?.dispatchEvent(new Event('click'));
     }

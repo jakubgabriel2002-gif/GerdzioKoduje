@@ -32,7 +32,7 @@ export const site = {
 };
 
 /** Regulamin usług - data wersji (zmień przy każdej zmianie treści /regulamin). */
-export const terms = { updated: '26 listopada 2026 r.', version: '2026-11-26' };
+export const terms = { updated: '9 grudnia 2026 r.', version: '2026-12-09' };
 
 export const social = {
   // zmienić na @gerdziokoduje ok. 14.12.2026

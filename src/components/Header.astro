@@ -15,7 +15,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
           <svg class="pop__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" /><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" /><path d="M22 9.5V15" /></svg>
           <span class="pop__label">Nauka</span>
         </summary>
-        <span class="pop__dot" aria-hidden="true"></span>
         <div class="pop__panel">
           <div class="pop__body">
           <p class="pop__kicker">Nauka z AI</p>
@@ -25,12 +24,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
           </div>
         </div>
       </details>
+      <div class="hint" role="status" hidden>
+        <a class="hint__text" href="/nauka#zapisy"><strong>Nauka z AI</strong> - zapisz się na listę oczekujących na&nbsp;kurs&nbsp;<span aria-hidden="true">→</span></a>
+        <button class="hint__close" type="button" aria-label="Zamknij podpowiedź">×</button>
+      </div>
       <details class="pop pop--apps">
         <summary class="pop__btn" aria-label="Moje aplikacje">
           <span class="apps-link__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="pop__label">Aplikacje</span>
         </summary>
-        <span class="pop__dot" aria-hidden="true"></span>
         <div class="pop__panel">
           <div class="pop__body">
           <p class="pop__kicker">Moje aplikacje</p>
@@ -145,7 +147,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     transform: rotate(45deg);
   }
   .pop__body { display: grid; gap: 0.5rem; }
-  .pop__dot { display: none; }
   .pop__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--c); }
   .pop__title { font-weight: 700; font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.01em; }
   .pop__text { color: var(--text-muted); font-size: var(--step--1); }
@@ -166,34 +167,60 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .pop__go span { color: var(--c); transition: transform 0.2s; }
   .pop__go:hover { border-color: var(--c); }
   .pop__go:hover span { transform: translateX(4px); }
-  /* Animacja (klasa is-anim, pozycje liczy skrypt): kropka spada z przycisku na środek dymka,
-     „klika się” (wgniecenie i odbicie) i z tego punktu otwiera się dymek z tekstem */
+  /* Animacja: dymek otwiera się kołem od środka (bez opóźnienia) */
   @media (prefers-reduced-motion: no-preference) {
-    .pop.is-anim[open] .pop__dot {
-      display: block;
-      position: absolute;
-      z-index: 61;
-      left: var(--land-x);
-      top: var(--land-y);
-      width: 12px;
-      height: 12px;
-      margin: -6px 0 0 -6px;
-      border-radius: 50%;
-      background: var(--c);
-      pointer-events: none;
-      animation: pop-drop 0.72s forwards;
-    }
-    .pop.is-anim[open] .pop__panel { animation: pop-open 0.38s 0.5s cubic-bezier(0.2, 0.85, 0.25, 1) backwards; }
+    .pop[open] .pop__panel, .hint.is-in { animation: pop-open 0.38s cubic-bezier(0.2, 0.85, 0.25, 1) backwards; }
+    .hint.is-out { animation: pop-open 0.25s ease-in reverse forwards; }
   }
-  @keyframes pop-drop {
-    0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6); }
-    12% { opacity: 1; transform: translate(var(--dx), calc(var(--dy) + 6px)) scale(1); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6); }
-    55% { opacity: 1; transform: translate(0, 0) scale(1); animation-timing-function: ease-out; }
-    63% { transform: scale(1.35, 0.65); }
-    71% { transform: scale(0.75); }
-    80% { opacity: 1; transform: scale(1.15); }
-    100% { opacity: 0; transform: scale(3.2); }
+  /* Podpowiedź po załadowaniu: mały szarozielony dymek wskazujący przycisk „Nauka” */
+  .hint {
+    --tail-x: 2rem;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.85rem);
+    z-index: 59;
+    width: min(16rem, calc(100vw - 2rem));
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem 0.5rem 0.75rem 0.9rem;
+    background: #121815;
+    border: 1px solid rgba(34, 224, 122, 0.22);
+    border-radius: var(--radius-lg);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
   }
+  .hint__text { color: inherit; text-decoration: none; }
+  .hint[hidden] { display: none; }
+  .hint::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: calc(var(--tail-x) - 6px);
+    width: 12px;
+    height: 12px;
+    background: #121815;
+    border-left: 1px solid rgba(34, 224, 122, 0.22);
+    border-top: 1px solid rgba(34, 224, 122, 0.22);
+    transform: rotate(45deg);
+  }
+  .hint strong { color: var(--text); font-weight: 700; }
+  .hint__text span { color: var(--learn); }
+  .hint:hover { border-color: rgba(34, 224, 122, 0.45); }
+  .hint__close {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    margin: -0.35rem 0 -0.35rem auto;
+    border: 0;
+    background: none;
+    color: var(--text-dim);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .hint__close:hover { color: var(--text); }
   @keyframes pop-open {
     from { opacity: 0.6; clip-path: circle(0% at 50% 50%); }
     to { opacity: 1; clip-path: circle(90% at 50% 50%); }
@@ -279,32 +306,58 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   // Okienka „Nauka” / „Aplikacje”: jedno naraz, zamykane klikiem obok i klawiszem Escape.
   const pops = [...document.querySelectorAll<HTMLDetailsElement>('.pop')];
   const closePops = (except?: Element) => pops.forEach((p) => p !== except && p.removeAttribute('open'));
-  // Pozycje dla animacji i ogonka: liczone po otwarciu, przed pierwszą klatką.
-  const aim = (p: HTMLDetailsElement) => {
-    const A = p.parentElement!.getBoundingClientRect();
-    const B = p.querySelector('summary')!.getBoundingClientRect();
-    const panel = p.querySelector<HTMLElement>('.pop__panel')!;
-    const P = panel.getBoundingClientRect();
-    const bx = B.left + B.width / 2, cx = P.left + P.width / 2, cy = P.top + P.height / 2;
-    panel.style.setProperty('--tail-x', `${Math.round(bx - P.left)}px`);
-    p.style.setProperty('--land-x', `${Math.round(cx - A.left)}px`);
-    p.style.setProperty('--land-y', `${Math.round(cy - A.top)}px`);
-    p.style.setProperty('--dx', `${Math.round(bx - cx)}px`);
-    p.style.setProperty('--dy', `${Math.round(B.bottom - cy)}px`);
+  // Ogonek dymka celuje w środek przycisku.
+  const aimAt = (el: HTMLElement, btn: Element) => {
+    const B = btn.getBoundingClientRect();
+    const P = el.getBoundingClientRect();
+    el.style.setProperty('--tail-x', `${Math.round(B.left + B.width / 2 - P.left)}px`);
   };
+  const aim = (p: HTMLDetailsElement) => aimAt(p.querySelector<HTMLElement>('.pop__panel')!, p.querySelector('summary')!);
   window.addEventListener('resize', () => pops.forEach((p) => p.open && aim(p)));
+
+  // Podpowiedź o nauce: chwilę po wejściu, do zamknięcia albo na 9 s; po zamknięciu nie wraca.
+  const hint = document.querySelector<HTMLElement>('.hint');
+  const learnBtn = document.querySelector('.pop--learn summary');
+  const HINT_KEY = 'gk-hint-nauka';
+  const hideHint = (remember: boolean) => {
+    if (!hint || hint.hidden) return;
+    if (remember) {
+      try { localStorage.setItem(HINT_KEY, '1'); } catch {}
+    }
+    hint.classList.remove('is-in');
+    hint.classList.add('is-out');
+    setTimeout(() => (hint.hidden = true), 260);
+  };
+  let seen = false;
+  try { seen = localStorage.getItem(HINT_KEY) === '1'; } catch {}
+  if (hint && learnBtn && !seen && !location.pathname.startsWith('/nauka')) {
+    setTimeout(() => {
+      if (pops.some((p) => p.open) || document.querySelector('.menu-toggle[aria-expanded="true"]')) return;
+      hint.hidden = false;
+      aimAt(hint, learnBtn);
+      hint.classList.add('is-in');
+      setTimeout(() => hideHint(false), 9000);
+    }, 1400);
+    hint.querySelector('.hint__close')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      hideHint(true);
+    });
+    hint.querySelector('.hint__text')!.addEventListener('click', () => {
+      try { localStorage.setItem(HINT_KEY, '1'); } catch {}
+    });
+  }
+
   pops.forEach((p) => p.querySelector('summary')!.addEventListener('click', (e) => {
     e.preventDefault();
+    hideHint(p.classList.contains('pop--learn'));
     if (p.open) {
       p.open = false;
       return;
     }
     closePops(p);
     document.querySelector('.menu-toggle[aria-expanded="true"]')?.dispatchEvent(new Event('click'));
-    p.classList.remove('is-anim');
     p.open = true;
     aim(p);
-    p.classList.add('is-anim');
   }));
   document.addEventListener('click', (e) => {
     if (!(e.target as Element).closest('.pop')) closePops();
@@ -326,7 +379,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     };
     toggle.addEventListener('click', () => {
       const open = toggle.getAttribute('aria-expanded') !== 'true';
-      if (open) closePops();
+      if (open) {
+        closePops();
+        hideHint(false);
+      }
       setOpen(open);
     });
     navEl.addEventListener('click', (e) => {

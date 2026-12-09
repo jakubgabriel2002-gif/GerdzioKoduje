@@ -10,10 +10,30 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </a>
 
     <div class="site-header__actions">
-      <a href={appsUrl} class="apps-link">
-        <span class="apps-link__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        Aplikacje
-      </a>
+      <details class="pop pop--learn">
+        <summary class="pop__btn" aria-label="Nauka z AI">
+          <svg class="pop__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" /><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" /><path d="M22 9.5V15" /></svg>
+          <span class="pop__label">Nauka</span>
+        </summary>
+        <div class="pop__panel">
+          <p class="pop__kicker">Nauka z AI</p>
+          <p class="pop__title">Zbuduj własną aplikację z&nbsp;AI</p>
+          <p class="pop__text">Kurs i mentoring krok po kroku. Zapisz się na listę - startujemy wkrótce.</p>
+          <a class="pop__go" href="/nauka">Przejdź do nauki <span aria-hidden="true">→</span></a>
+        </div>
+      </details>
+      <details class="pop pop--apps">
+        <summary class="pop__btn" aria-label="Moje aplikacje">
+          <span class="apps-link__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="pop__label">Aplikacje</span>
+        </summary>
+        <div class="pop__panel">
+          <p class="pop__kicker">Moje aplikacje</p>
+          <p class="pop__title">Aplikacje, które zbudowałem</p>
+          <p class="pop__text">Instalujesz prosto z przeglądarki, bez sklepu z aplikacjami.</p>
+          <a class="pop__go" href={appsUrl}>Przejdź do aplikacji <span aria-hidden="true">→</span></a>
+        </div>
+      </details>
       <button
         class="menu-toggle"
         type="button"
@@ -28,7 +48,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <nav id="site-nav" class="site-nav" aria-label="Główna nawigacja">
       <ul class="site-nav__list">
         {nav.map((item) => (
-          <li>
+          <li class={item.href === '/nauka' ? 'site-nav__learn' : undefined}>
             <a href={item.href} aria-current={item.href === path || (item.href === '/' && path === '/dla-firm') ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}
@@ -61,15 +81,20 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .site-header__brand { text-decoration: none; display: inline-flex; padding-block: 0.25rem; }
   .site-header__actions { display: flex; align-items: center; gap: 0.5rem; }
 
-  /* Przycisk „Aplikacje” - widoczny obok menu na telefonie */
-  .apps-link {
+  /* Przyciski „Nauka” (żółty) i „Aplikacje” (zielony) - każdy otwiera małe okienko z przejściem */
+  .site-header__actions { position: relative; }
+  .pop { --c: var(--accent); --c-line: var(--accent-line); }
+  .pop--learn { --c: var(--learn); --c-line: var(--learn-line); }
+  .pop__btn {
+    list-style: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
+    min-width: 2.75rem;
     min-height: 2.75rem;
-    padding: 0.4rem 0.85rem;
+    padding: 0.4rem 0.7rem;
     border-radius: var(--radius-btn);
-    background: transparent;
     border: 1px solid var(--line-strong);
     color: var(--text);
     font-family: var(--font-mono);
@@ -77,20 +102,65 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
     transition: border-color 0.15s;
   }
-  .apps-link:hover { border-color: var(--accent); }
+  .pop__btn::-webkit-details-marker { display: none; }
+  .pop__btn:hover, .pop[open] .pop__btn { border-color: var(--c); }
+  .pop__svg { width: 20px; height: 20px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .pop__label { display: none; }
   .apps-link__icon { display: grid; grid-template-columns: 5px 5px; gap: 2px; }
   .apps-link__icon i { width: 5px; height: 5px; background: var(--accent); }
+  .pop__panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.6rem);
+    z-index: 60;
+    width: min(19rem, calc(100vw - 2rem));
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.1rem 1.1rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-top: 2px solid var(--c);
+    border-radius: var(--radius);
+  }
+  .pop__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--c); }
+  .pop__title { font-weight: 700; font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.01em; }
+  .pop__text { color: var(--text-muted); font-size: var(--step--1); }
+  .pop__go {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .pop__go span { color: var(--c); transition: transform 0.2s; }
+  .pop__go:hover { border-color: var(--c); }
+  .pop__go:hover span { transform: translateX(4px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pop[open] .pop__panel { animation: pop-in 0.18s ease-out; }
+  }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  /* od tej szerokości przyciski mają też podpis */
+  @media (min-width: 30rem) {
+    .pop__btn { padding: 0.4rem 0.85rem; }
+    .pop__label { display: inline; }
+  }
   /* Na wąskich ekranach: mniejsze odstępy */
   @media (max-width: 30rem) {
     .menu-toggle { padding: 0.4rem 0.7rem; }
-    .apps-link { padding: 0.4rem 0.7rem; }
   }
   @media (max-width: 22.5rem) {
     .site-header__brand :global(.lockup) { --lk: 1rem; }
-    .apps-link__icon { display: none; }
   }
 
   .site-nav { display: flex; flex-direction: column; gap: 1rem; width: 100%; padding-block: 0.5rem 1rem; }
@@ -152,12 +222,32 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     }
     .site-nav__list { flex-direction: row; gap: 1.5rem; }
     .site-nav__list a { border: 0; padding: 0.5rem 0; font-size: 0.74rem; }
-    /* na komputerze aplikacje ma przycisk obok */
-    .site-nav__apps { display: none; }
+    /* na komputerze nauka i aplikacje mają własne przyciski obok */
+    .site-nav__apps, .site-nav__learn { display: none; }
   }
 </style>
 
 <script>
+  // Okienka „Nauka” / „Aplikacje”: jedno naraz, zamykane klikiem obok i klawiszem Escape.
+  const pops = [...document.querySelectorAll<HTMLDetailsElement>('.pop')];
+  const closePops = (except?: Element) => pops.forEach((p) => p !== except && p.removeAttribute('open'));
+  pops.forEach((p) => p.addEventListener('toggle', () => {
+    if (p.open) {
+      closePops(p);
+      document.querySelector('.menu-toggle[aria-expanded="true"]')?.dispatchEvent(new Event('click'));
+    }
+  }));
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('.pop')) closePops();
+  });
+  document.addEventListener('keydown', (e) => {
+    const open = pops.find((p) => p.open);
+    if (e.key === 'Escape' && open) {
+      open.removeAttribute('open');
+      open.querySelector('summary')?.focus();
+    }
+  });
+
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const navEl = document.getElementById('site-nav');
   if (toggle && navEl) {
@@ -165,7 +255,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       toggle.setAttribute('aria-expanded', String(open));
       navEl.classList.toggle('is-open', open);
     };
-    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      if (open) closePops();
+      setOpen(open);
+    });
     navEl.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('a')) setOpen(false);
     });

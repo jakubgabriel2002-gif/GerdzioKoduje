@@ -1,5 +1,11 @@
 # Stan prac - 10 grudnia 2026
 
+## Repozytorium
+- GitHub: `jakubgabriel2002-gif/GerdzioKoduje` (https://github.com/jakubgabriel2002-gif/GerdzioKoduje), publiczne.
+- Commity i pushe idą na gałąź roboczą `claude/gerdzio-koduje-www-1lrm4t` (podgląd Cloudflare).
+- Po zgodzie właściciela ta sama gałąź trafia na `main` = produkcja gerdziokoduje.pl (Cloudflare Pages).
+- Innych repozytoriów nie używamy.
+
 ## Nad czym pracowaliśmy
 - Strona marki gerdziokoduje.pl: oferta dla firm na stronie głównej, nawigacja z dymkami, dokumenty prawne.
 - Pierwsza makieta dla klienta: Mamba Meble (`/podglad/mamba-meble/`), prywatna i zabezpieczona.

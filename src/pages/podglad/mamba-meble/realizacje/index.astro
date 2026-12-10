@@ -1,0 +1,53 @@
+---
+import Layout from '../../../../podglad/mamba-meble/Layout.astro';
+import { img, url, phone, phoneHref, mail, insta, offer, steps, works } from '../../../../podglad/mamba-meble/data';
+const kinds = ['Wszystkie', 'Kuchnie', 'Szafy', 'Zabudowy'];
+---
+<Layout title="Realizacje" page="realizacje/">
+  <section class="page-head">
+    <div class="wrap" data-reveal>
+      <p class="eyebrow">Realizacje</p>
+      <h1>Meble, które już stoją u klientów</h1>
+      <p>Zdjęcia z montaży. Więcej projektów i kulisy warsztatu na <a href={insta} rel="noopener">Instagramie @mamba.meble.mva</a>.</p>
+    </div>
+  </section>
+  <section class="sec sec--tint" aria-label="Galeria realizacji">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Pokaż realizacje">
+        {kinds.map((k, i) => <button type="button" data-filter={k} aria-pressed={i === 0 ? 'true' : 'false'}>{k}</button>)}
+      </div>
+      <ul class="gallery" role="list">
+        {works.map((w) => (
+            <li class="gallery__item" data-kind={w.kind}>
+              <img {...img(w.photo)} sizes="(min-width: 48rem) 25vw, 50vw" width="1080" height="1080" alt={w.alt} loading="lazy" />
+              <span>{w.label}</span>
+            </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="cta-band">
+    <div class="wrap cta-band__in">
+      <div>
+        <h2>Masz wymiary? Wyślij je do wyceny</h2>
+        <p>Wystarczą wymiary wnęki lub ściany i kilka słów o tym, czego potrzebujesz.</p>
+      </div>
+      <div class="cta-band__btns">
+        <a class="btn" href={url('wycena/')}>Wyślij wymiary</a>
+        <a class="btn btn--ghost" href={phoneHref}>Zadzwoń</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Filtr realizacji: Wszystkie / Kuchnie / Szafy / Zabudowy.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.filter!;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.gallery__item').forEach((li) => {
+      li.hidden = k !== 'Wszystkie' && li.dataset.kind !== k;
+    });
+  }));
+</script>

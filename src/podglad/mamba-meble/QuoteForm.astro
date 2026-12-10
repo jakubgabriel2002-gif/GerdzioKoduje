@@ -1,0 +1,107 @@
+---
+/** Formularz wyceny na próbę: pokazuje potwierdzenie i listę zapytań firmy, nic nie wysyła. */
+const kinds = ['Kuchnia', 'Szafa', 'Zabudowa', 'Inne'];
+---
+    <section class="sec sec--tint" id="wycena" aria-labelledby="wycena-t">
+      <div class="wrap form-wrap">
+        <div class="head" data-reveal>
+          <p>Zamiast pisać w wiadomości na Instagramie: podaj wymiary i krótko opisz, czego potrzebujesz. Odpowiemy z pierwszą wyceną.</p>
+          <p class="note">Formularz na podglądzie działa na próbę: nic nie wysyła, pokazuje tylko, jak to będzie wyglądać.</p>
+        </div>
+
+        <div class="form-col">
+          <form class="form" data-quote novalidate>
+            <div class="row">
+              <div class="field">
+                <label for="q-name">Imię</label>
+                <input id="q-name" name="name" type="text" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="q-contact">Telefon albo e-mail</label>
+                <input id="q-contact" name="contact" type="text" autocomplete="off" required />
+              </div>
+            </div>
+            <fieldset class="field">
+              <legend>Rodzaj mebli</legend>
+              <div class="chips">
+                {kinds.map((k, i) => (
+                  <label class="chip"><input type="radio" name="kind" value={k} checked={i === 0} /> {k}</label>
+                ))}
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="q-size">Wymiary</label>
+              <input id="q-size" name="size" type="text" autocomplete="off" placeholder="np. ściana 320 x 260 cm, wnęka 180 x 60 cm" required />
+            </div>
+            <div class="field">
+              <label for="q-desc">Krótki opis projektu</label>
+              <textarea id="q-desc" name="desc" rows="4" placeholder="Co ma się zmieścić, jakie kolory lub drewno, termin"></textarea>
+            </div>
+            <button class="btn" type="submit">Wyślij do wyceny</button>
+            <p class="form__error" role="alert" hidden>Uzupełnij imię, kontakt i wymiary.</p>
+          </form>
+
+          <div class="done" role="status" aria-live="polite" hidden>
+            <p class="done__title" tabindex="-1">Dziękujemy! Zgłoszenie dotarło.</p>
+            <p>Na podany kontakt od razu idzie potwierdzenie, a zapytanie trafia na listę zapytań firmy. Odpowiadamy z pierwszą wyceną.</p>
+            <div class="inbox">
+              <p class="inbox__label">Tak to zobaczy firma: lista zapytań</p>
+              <ul class="inbox__list" role="list"></ul>
+            </div>
+            <button class="btn btn--ghost" type="button" data-again>Wyślij kolejne zapytanie</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<script>
+  // Formularz na próbę: pokazuje potwierdzenie i listę zapytań, nic nie wysyła.
+  const form = document.querySelector<HTMLFormElement>('[data-quote]');
+  const done = document.querySelector<HTMLElement>('.done');
+  const list = document.querySelector<HTMLUListElement>('.inbox__list');
+  const err = form?.querySelector<HTMLElement>('.form__error');
+  const sample = [
+    { name: 'Przykładowe zapytanie', kind: 'Szafa', size: 'wnęka 210 x 265 cm', when: 'przykład' },
+    { name: 'Przykładowe zapytanie', kind: 'Kuchnia', size: 'L: 320 + 240 cm, wys. 260 cm', when: 'przykład' },
+  ];
+  const row = (r: { name: string; kind: string; size: string; when: string }, isNew = false) => {
+    const li = document.createElement('li');
+    if (isNew) {
+      const tag = document.createElement('span');
+      tag.className = 'inbox__new';
+      tag.textContent = 'Nowe';
+      li.append(tag);
+    }
+    const b = document.createElement('b');
+    b.textContent = `${r.name} - ${r.kind}`;
+    const s = document.createElement('span');
+    s.textContent = r.size;
+    const t = document.createElement('small');
+    t.textContent = r.when;
+    li.append(b, s, t);
+    return li;
+  };
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const name = String(d.get('name') ?? '').trim();
+    const contact = String(d.get('contact') ?? '').trim();
+    const size = String(d.get('size') ?? '').trim();
+    if (!name || !contact || !size) {
+      err!.hidden = false;
+      return;
+    }
+    err!.hidden = true;
+    const now = new Date();
+    const when = `teraz, ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+    list!.replaceChildren(row({ name, kind: String(d.get('kind')), size, when }, true), ...sample.map((r) => row(r)));
+    form.hidden = true;
+    done!.hidden = false;
+    done!.querySelector<HTMLElement>('.done__title')?.focus();
+  });
+  document.querySelector('[data-again]')?.addEventListener('click', () => {
+    form!.reset();
+    done!.hidden = true;
+    form!.hidden = false;
+    form!.querySelector('input')?.focus();
+  });</script>

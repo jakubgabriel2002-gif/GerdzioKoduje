@@ -1,0 +1,58 @@
+---
+import Layout from '../../../../podglad/mamba-meble/Layout.astro';
+import { img, url, phone, phoneHref, mail, insta, offer, steps, works } from '../../../../podglad/mamba-meble/data';
+---
+<Layout title="Oferta: kuchnie, szafy, zabudowy" page="oferta/">
+  <section class="page-head">
+    <div class="wrap" data-reveal>
+      <p class="eyebrow">Oferta</p>
+      <h1>Meble robione pod Twoje wnętrze</h1>
+      <p>Kuchnie, szafy i zabudowy na wymiar. Każdy projekt zaczynamy od pomiaru i kończymy montażem u Ciebie.</p>
+    </div>
+  </section>
+  <section class="sec" aria-label="Zakres oferty">
+    <div class="wrap">
+        <div class="offer">
+          {offer.map((o, i) => (
+            <article class:list={['offer__item', { 'offer__item--flip': i % 2 === 1 }]} id={o.id} data-reveal>
+              <img {...img(o.photo)} sizes="(min-width: 48rem) 40vw, 100vw" width="1080" height={o.h} alt={o.alt} loading="lazy" />
+              <div class="offer__body">
+                <h3>{o.name}</h3>
+                <p>{o.text}</p>
+                <p class="price">Cena <span class="todo">do uzupełnienia</span></p>
+                <a class="more" href={url('wycena/')}>Zapytaj o wycenę <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          ))}
+        </div>
+    </div>
+  </section>
+  <section class="sec sec--tint" aria-labelledby="w-cenie-t">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <h2 id="w-cenie-t">Co obejmuje każde zamówienie</h2>
+        <p>Projekt prowadzimy od początku do końca. Szczegóły i ceny ustalamy po pomiarze.</p>
+      </div>
+      <ol class="steps" role="list" data-reveal>
+        {steps.map((s) => (
+          <li>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+  <section class="cta-band">
+    <div class="wrap cta-band__in">
+      <div>
+        <h2>Masz wymiary? Wyślij je do wyceny</h2>
+        <p>Wystarczą wymiary wnęki lub ściany i kilka słów o tym, czego potrzebujesz.</p>
+      </div>
+      <div class="cta-band__btns">
+        <a class="btn" href={url('wycena/')}>Wyślij wymiary</a>
+        <a class="btn btn--ghost" href={phoneHref}>Zadzwoń</a>
+      </div>
+    </div>
+  </section>
+</Layout>

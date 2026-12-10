@@ -1,0 +1,66 @@
+---
+import Layout from '../../../../podglad/mamba-meble/Layout.astro';
+import { img, url, phone, phoneHref, mail, insta, offer, steps, works } from '../../../../podglad/mamba-meble/data';
+---
+<Layout title="Jak pracujemy" page="jak-pracujemy/">
+  <section class="page-head">
+    <div class="wrap" data-reveal>
+      <p class="eyebrow">Jak pracujemy</p>
+      <h1>Od pomiaru do montażu</h1>
+      <p>Prowadzimy projekt sami, na każdym etapie. Wiesz, z kim rozmawiasz i co dzieje się z Twoim zamówieniem.</p>
+    </div>
+  </section>
+  <section class="sec" aria-label="Etapy współpracy">
+    <div class="wrap proc">
+      <ol class="steps" role="list" data-reveal>
+        {steps.map((s) => (
+          <li>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <figure class="proc__photo" data-reveal>
+        <img {...img('warsztat')} sizes="(min-width: 64rem) 35vw, 100vw" width="1080" height="1322" alt="Wiercenie otworów pod okucia w płycie meblowej w warsztacie" loading="lazy" />
+        <figcaption>Własna produkcja: meble powstają w naszym warsztacie.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="sec sec--dark" aria-labelledby="dla-siebie-t">
+    <div class="wrap quote">
+      <blockquote data-reveal>
+        <p id="dla-siebie-t">„Często słyszymy: Zróbcie tak, jak dla siebie - i&nbsp;dokładnie tak podchodzimy do każdego projektu.”</p>
+        <footer>Mamba Meble</footer>
+      </blockquote>
+      <div class="quote__list" data-reveal>
+        <h2 class="quote__title">Co to znaczy w praktyce</h2>
+        <ul role="list">
+          <li><strong>Okucia, które działają latami.</strong> Pracujemy na okuciach Blum: ciche domyki, a w wysokich szafach pantografy.</li>
+          <li><strong>Uczciwa cena, nie najniższa.</strong> Wyceniamy jakość i czas pracy. Nie dajemy rabatów 30-40% i nie robimy mebli „na wczoraj”.</li>
+          <li><strong>Doradzamy, a nie naciskamy.</strong> Podpowiadamy, które fronty i okucia sprawdzą się u Ciebie, np. w kuchni z dziećmi. Najdroższy front nie zawsze jest najlepszy.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="jezyki-t">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <h2 id="jezyki-t">Rozmawiamy po polsku, ukraińsku i rosyjsku</h2>
+        <p>Napisz albo zadzwoń w języku, w którym jest Ci wygodniej.</p>
+      </div>
+    </div>
+  </section>
+  <section class="cta-band">
+    <div class="wrap cta-band__in">
+      <div>
+        <h2>Masz wymiary? Wyślij je do wyceny</h2>
+        <p>Wystarczą wymiary wnęki lub ściany i kilka słów o tym, czego potrzebujesz.</p>
+      </div>
+      <div class="cta-band__btns">
+        <a class="btn" href={url('wycena/')}>Wyślij wymiary</a>
+        <a class="btn btn--ghost" href={phoneHref}>Zadzwoń</a>
+      </div>
+    </div>
+  </section>
+</Layout>

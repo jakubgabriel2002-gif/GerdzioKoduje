@@ -16,7 +16,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // /dziekuje, /wycena, /odstapienie i kopia /dla-firm (kanoniczny /) to strony techniczne (noindex) - nie trafiają do mapy strony
-      filter: (page) => !page.includes('/dziekuje') && !page.includes('/wycena') && !page.includes('/dla-firm') && !page.includes('/odstapienie'),
+      filter: (page) => !page.includes('/dziekuje') && !page.includes('/wycena') && !page.includes('/dla-firm') && !page.includes('/odstapienie') && !page.includes('/podglad'),
     }),
   ],
   vite: {

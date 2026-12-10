@@ -1,0 +1,541 @@
+---
+/**
+ * Prywatny podgląd strony dla Mamba Meble (Poznań). Dane z Instagrama @mamba.meble.mva (stan 2026-12-09).
+ * Dostęp tylko z kluczem (functions/podglad/_middleware.ts), noindex, poza mapą strony.
+ * Brakujące dane oznaczone jako „do uzupełnienia” - niczego nie dopisujemy od siebie.
+ */
+import '@fontsource/playfair-display/latin-600.css';
+import '@fontsource/playfair-display/latin-ext-600.css';
+import '@fontsource/playfair-display/latin-500-italic.css';
+import '@fontsource/playfair-display/latin-ext-500-italic.css';
+import '@fontsource/manrope/latin-400.css';
+import '@fontsource/manrope/latin-ext-400.css';
+import '@fontsource/manrope/latin-600.css';
+import '@fontsource/manrope/latin-ext-600.css';
+import '@fontsource/manrope/latin-700.css';
+import '@fontsource/manrope/latin-ext-700.css';
+
+const base = '/podglad/mamba-meble';
+const img = (name: string) => ({
+  src: `${base}/img/${name}-1080.webp`,
+  srcset: `${base}/img/${name}-640.webp 640w, ${base}/img/${name}-1080.webp 1080w`,
+});
+const phone = '+48 796 364 913';
+const phoneHref = 'tel:+48796364913';
+const mail = 'meble.mva@gmail.com';
+const insta = 'https://www.instagram.com/mamba.meble.mva/';
+
+const offer = [
+  { name: 'Kuchnie na wymiar', text: 'Zabudowa pod sufit, wnęki na AGD, blaty i oświetlenie pod szafkami. Projekt pod Twoje wymiary i sposób gotowania.', photo: 'kuchnia-u', alt: 'Kuchnia w kształcie U z drewnianymi frontami i jasnym blatem' },
+  { name: 'Szafy na wymiar', text: 'Szafy wnękowe pod sufit, z szufladami, półkami i drążkami tam, gdzie ich potrzebujesz.', photo: 'szafa-dab', alt: 'Szafa wnękowa pod sufit z dębowymi frontami i czarnymi uchwytami' },
+  { name: 'Zabudowy na wymiar', text: 'Przedpokoje, łazienki, spiżarnie, komody i zabudowy AGD. Także meble łączone, np. szafa z biurkiem.', photo: 'przedpokoj-dab', alt: 'Zabudowa przedpokoju w dębie z ławką i wnęką' },
+];
+
+const steps = [
+  { name: 'Pomiar', text: 'Mierzymy wnętrze co do milimetra. Na start wystarczą Twoje wymiary w wiadomości.' },
+  { name: 'Projekt indywidualny', text: 'Układ, materiały, okucia i uchwyty dobrane do tego, jak korzystasz z mebli.' },
+  { name: 'Wizualizacja 3D', text: 'Widzisz meble w swoim wnętrzu, zanim ruszy produkcja.' },
+  { name: 'Własna produkcja', text: 'Meble powstają w naszym warsztacie. Czas produkcji to około 45 dni roboczych.' },
+  { name: 'Montaż', text: 'Montujemy u Ciebie i zabezpieczamy podłogi na czas montażu.' },
+];
+
+const gallery = [
+  { photo: 'szafa-czerwona', alt: 'Szafa w fornirze z czerwonym wnętrzem i szufladami', label: 'Szafa z kolorowym wnętrzem' },
+  { photo: 'szafa-biurko', alt: 'Biała szafa z szufladami i dębowym biurkiem w jednej zabudowie', label: 'Szafa z biurkiem' },
+  { photo: 'przedpokoj-wieszaki', alt: 'Przedpokój z drewnianą ścianą, wieszakami i podświetleniem', label: 'Przedpokój z wieszakami' },
+  { photo: 'szafa-nisza', alt: 'Szafa pod sufit z podświetloną niszą i biurkiem', label: 'Szafa z podświetloną niszą' },
+];
+
+const kinds = ['Kuchnia', 'Szafa', 'Zabudowa', 'Inne'];
+---
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#f6f1ea" />
+  <title>Mamba Meble - meble na wymiar, Poznań (podgląd)</title>
+  <meta name="description" content="Kuchnie, szafy i zabudowy na wymiar w Poznaniu i okolicach. Projekt, własna produkcja i montaż." />
+  <link rel="icon" href={`${base}/img/logo.png`} />
+</head>
+<body>
+  <a class="skip" href="#tresc">Przejdź do treści</a>
+
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="brand" href="#tresc" aria-label="Mamba Meble - początek strony">
+        <img src={`${base}/img/logo.png`} alt="" width="44" height="44" />
+        <span>Mamba <em>Meble na wymiar</em></span>
+      </a>
+      <nav aria-label="Menu">
+        <ul>
+          <li><a href="#oferta">Oferta</a></li>
+          <li><a href="#realizacje">Realizacje</a></li>
+          <li><a href="#jak-pracujemy">Jak pracujemy</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--sm" href="#wycena">Wyślij wymiary</a>
+    </div>
+  </header>
+
+  <main id="tresc">
+    <section class="hero">
+      <div class="wrap hero__in">
+        <div class="hero__text" data-reveal>
+          <p class="eyebrow">Poznań i okolice</p>
+          <h1>Kuchnie, szafy i&nbsp;zabudowy na&nbsp;wymiar</h1>
+          <p class="lead">Projekt, własna produkcja i montaż. Robimy meble tak, jak robilibyśmy je dla siebie.</p>
+          <div class="hero__cta">
+            <a class="btn" href="#wycena">Wyślij wymiary do wyceny</a>
+            <a class="btn btn--ghost" href={phoneHref}>Zadzwoń: {phone}</a>
+          </div>
+          <ul class="facts" role="list">
+            <li><strong>Projekt i wizualizacja 3D</strong></li>
+            <li><strong>Własna produkcja</strong></li>
+            <li><strong>Obsługa PL / UA / RU</strong></li>
+          </ul>
+        </div>
+        <figure class="hero__photo" data-reveal>
+          <img {...img('kuchnia-l')} sizes="(min-width: 64rem) 50vw, 100vw" width="1080" height="1080" alt="Kuchnia w kształcie L z matowymi frontami greige i drewnianymi szafkami wiszącymi" fetchpriority="high" />
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec" id="oferta" aria-labelledby="oferta-t">
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <h2 id="oferta-t">Co robimy</h2>
+          <p>Każdy mebel projektujemy od zera pod konkretne wnętrze. Bez gotowych modułów i dopasowywania „na oko”.</p>
+        </div>
+        <div class="offer">
+          {offer.map((o, i) => (
+            <article class:list={['offer__item', { 'offer__item--flip': i % 2 === 1 }]} data-reveal>
+              <img {...img(o.photo)} sizes="(min-width: 48rem) 40vw, 100vw" width="1080" height={o.photo === 'kuchnia-u' ? 1080 : 1440} alt={o.alt} loading="lazy" />
+              <div class="offer__body">
+                <h3>{o.name}</h3>
+                <p>{o.text}</p>
+                <p class="price">Cena <span class="todo">do uzupełnienia</span></p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec--tint" id="realizacje" aria-labelledby="real-t">
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <h2 id="real-t">Nasze realizacje</h2>
+          <p>Kilka projektów z ostatnich miesięcy. Więcej na <a href={insta} rel="noopener">Instagramie @mamba.meble.mva</a>.</p>
+        </div>
+        <ul class="gallery" role="list" data-reveal>
+          {gallery.map((g) => (
+            <li class="gallery__item">
+              <img {...img(g.photo)} sizes="(min-width: 48rem) 25vw, 50vw" width="1080" height="1080" alt={g.alt} loading="lazy" />
+              <span>{g.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="jak-pracujemy" aria-labelledby="proc-t">
+      <div class="wrap proc">
+        <div class="proc__main">
+          <div class="head" data-reveal>
+            <h2 id="proc-t">Jak pracujemy</h2>
+            <p>Od pomiaru do montażu prowadzimy projekt sami. Wiesz, z kim rozmawiasz na każdym etapie.</p>
+          </div>
+          <ol class="steps" role="list" data-reveal>
+            {steps.map((s) => (
+              <li>
+                <h3>{s.name}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <figure class="proc__photo" data-reveal>
+          <img {...img('warsztat')} sizes="(min-width: 64rem) 35vw, 100vw" width="1080" height="1322" alt="Wiercenie otworów pod okucia w płycie meblowej w warsztacie" loading="lazy" />
+          <figcaption>Własna produkcja: meble powstają w naszym warsztacie.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec sec--dark" aria-labelledby="dla-siebie-t">
+      <div class="wrap quote">
+        <blockquote data-reveal>
+          <p id="dla-siebie-t">„Często słyszymy: Zróbcie tak, jak dla siebie - i&nbsp;dokładnie tak podchodzimy do każdego projektu.”</p>
+          <footer>Mamba Meble</footer>
+        </blockquote>
+        <div class="quote__list" data-reveal>
+          <h2 class="quote__title">Co to znaczy w praktyce</h2>
+          <ul role="list">
+            <li><strong>Okucia, które działają latami.</strong> Pracujemy na okuciach Blum: ciche domyki, a w wysokich szafach pantografy.</li>
+            <li><strong>Uczciwa cena, nie najniższa.</strong> Wyceniamy jakość i czas pracy. Nie dajemy rabatów 30-40% i nie robimy mebli „na wczoraj”.</li>
+            <li><strong>Doradzamy, a nie naciskamy.</strong> Podpowiadamy, które fronty i okucia sprawdzą się u Ciebie, np. w kuchni z dziećmi. Najdroższy front nie zawsze jest najlepszy.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="opinie-t">
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <h2 id="opinie-t">Opinie klientów</h2>
+        </div>
+        <div class="placeholder" data-reveal>
+          <span class="todo">do uzupełnienia</span>
+          <p>Tu pokażemy opinie klientów (np. z Google albo z wiadomości). Na podglądzie celowo nie ma wymyślonych opinii.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec--tint" id="wycena" aria-labelledby="wycena-t">
+      <div class="wrap form-wrap">
+        <div class="head" data-reveal>
+          <h2 id="wycena-t">Wyślij wymiary do wyceny</h2>
+          <p>Zamiast pisać w wiadomości na Instagramie: podaj wymiary i krótko opisz, czego potrzebujesz. Odpowiemy z pierwszą wyceną.</p>
+          <p class="note">Formularz na podglądzie działa na próbę: nic nie wysyła, pokazuje tylko, jak to będzie wyglądać.</p>
+        </div>
+
+        <div class="form-col">
+          <form class="form" data-quote novalidate>
+            <div class="row">
+              <div class="field">
+                <label for="q-name">Imię</label>
+                <input id="q-name" name="name" type="text" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="q-contact">Telefon albo e-mail</label>
+                <input id="q-contact" name="contact" type="text" autocomplete="off" required />
+              </div>
+            </div>
+            <fieldset class="field">
+              <legend>Rodzaj mebli</legend>
+              <div class="chips">
+                {kinds.map((k, i) => (
+                  <label class="chip"><input type="radio" name="kind" value={k} checked={i === 0} /> {k}</label>
+                ))}
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="q-size">Wymiary</label>
+              <input id="q-size" name="size" type="text" autocomplete="off" placeholder="np. ściana 320 x 260 cm, wnęka 180 x 60 cm" required />
+            </div>
+            <div class="field">
+              <label for="q-desc">Krótki opis projektu</label>
+              <textarea id="q-desc" name="desc" rows="4" placeholder="Co ma się zmieścić, jakie kolory lub drewno, termin"></textarea>
+            </div>
+            <button class="btn" type="submit">Wyślij do wyceny</button>
+            <p class="form__error" role="alert" hidden>Uzupełnij imię, kontakt i wymiary.</p>
+          </form>
+
+          <div class="done" role="status" aria-live="polite" hidden>
+            <p class="done__title" tabindex="-1">Dziękujemy! Zgłoszenie dotarło.</p>
+            <p>Na podany kontakt od razu idzie potwierdzenie, a zapytanie trafia na listę zapytań firmy. Odpowiadamy z pierwszą wyceną.</p>
+            <div class="inbox">
+              <p class="inbox__label">Tak to zobaczy firma: lista zapytań</p>
+              <ul class="inbox__list" role="list"></ul>
+            </div>
+            <button class="btn btn--ghost" type="button" data-again>Wyślij kolejne zapytanie</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="kontakt" aria-labelledby="kontakt-t">
+      <div class="wrap contact">
+        <div class="head" data-reveal>
+          <h2 id="kontakt-t">Kontakt</h2>
+          <p>Działamy w Poznaniu i okolicach. Obsługa po polsku, ukraińsku i rosyjsku.</p>
+        </div>
+        <dl class="contact__list" data-reveal>
+          <div><dt>Telefon</dt><dd><a href={phoneHref}>{phone}</a></dd></div>
+          <div><dt>E-mail</dt><dd><a href={`mailto:${mail}`}>{mail}</a></dd></div>
+          <div><dt>Instagram</dt><dd><a href={insta} rel="noopener">@mamba.meble.mva</a></dd></div>
+          <div><dt>Godziny kontaktu</dt><dd><span class="todo">do uzupełnienia</span></dd></div>
+          <div><dt>Adres pracowni</dt><dd><span class="todo">do uzupełnienia</span></dd></div>
+          <div><dt>Obszar dojazdu</dt><dd>Poznań i okolice <span class="todo">dokładny zasięg do uzupełnienia</span></dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <p class="foot__brand">Mamba <em>Meble na wymiar</em></p>
+      <p>Kuchnie, szafy, zabudowy. Projekt, produkcja, montaż.</p>
+    </div>
+    <p class="made">Podgląd przygotowany przez <a href="https://gerdziokoduje.pl/" rel="noopener">Gerdzio Koduje</a></p>
+  </footer>
+
+  <div class="callbar" aria-label="Szybki kontakt">
+    <a href={phoneHref}>Zadzwoń</a>
+    <a href="#wycena" class="callbar__main">Wyślij wymiary</a>
+  </div>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f6f1ea;
+    --surface: #fbf8f3;
+    --tint: #ede4d8;
+    --text: #2a1c14;
+    --muted: #6b5a4e;
+    --brown: #3b2417;
+    --brown-2: #4a2e1e;
+    --wood: #b98a5a;
+    --line: #dfd3c4;
+    --line-strong: #c9b8a4;
+    --cream: #f3e9da;
+    --radius: 6px;
+    --head: 'Playfair Display', Georgia, serif;
+    --body: 'Manrope', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.75rem; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--body); -webkit-font-smoothing: antialiased; padding-bottom: 4.5rem; overflow-x: clip; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--brown); text-underline-offset: 3px; }
+  input, textarea, button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--brown); outline-offset: 3px; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; color: var(--brown); }
+  .wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+  .skip { position: absolute; left: 1rem; top: -100px; z-index: 100; padding: 0.5rem 1rem; background: var(--brown); color: var(--cream); }
+  .skip:focus { top: 1rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.7rem 1.4rem;
+    background: var(--brown); color: var(--cream); border: 0; border-radius: var(--radius);
+    font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 0.2s;
+  }
+  .btn:hover { background: var(--brown-2); }
+  .btn--ghost { background: transparent; color: var(--brown); box-shadow: inset 0 0 0 1.5px var(--brown); }
+  .btn--ghost:hover { background: rgba(59, 36, 23, 0.06); }
+  .btn--sm { min-height: 2.6rem; padding: 0.5rem 1rem; font-size: 0.9rem; }
+  .eyebrow, .todo, .inbox__label, .contact__list dt, .chip, .note { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .eyebrow { color: var(--wood); font-weight: 700; }
+  .todo { display: inline-block; padding: 0.15rem 0.5rem; border: 1px dashed var(--wood); border-radius: 4px; color: #8a5f33; font-weight: 700; letter-spacing: 0.06em; background: rgba(185, 138, 90, 0.08); }
+
+  /* nagłówek */
+  .top { position: sticky; top: 0; z-index: 50; background: rgba(246, 241, 234, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--brown); }
+  .brand img { width: 44px; height: 44px; border-radius: 4px; }
+  .brand span { display: grid; font-family: var(--head); font-weight: 600; font-size: 1.2rem; line-height: 1; }
+  .brand em { font-family: var(--body); font-style: normal; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 0.25rem; }
+  .top nav { display: none; }
+  .top nav ul { list-style: none; padding: 0; display: flex; gap: 1.75rem; }
+  .top nav a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  .top nav a:hover { color: var(--wood); }
+  @media (min-width: 60rem) { .top nav { display: block; margin-left: auto; margin-right: 1rem; } }
+
+  /* hero */
+  .hero { padding-block: 1.5rem 3rem; }
+  .hero__in { display: grid; gap: 2rem; }
+  .hero__text { display: grid; gap: 1.1rem; align-content: center; }
+  .hero h1 { font-size: clamp(2.5rem, 1.6rem + 4.2vw, 4.6rem); line-height: 1.02; letter-spacing: -0.02em; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 34rem; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .facts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
+  .facts li { position: relative; padding-left: 0.9rem; }
+  .facts li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--wood); }
+  .facts strong { font-weight: 600; }
+  .hero__photo { order: -1; margin-inline: -1rem; }
+  .hero__photo img { width: 100%; aspect-ratio: 4 / 3.4; object-fit: cover; }
+  @media (min-width: 64rem) {
+    .hero { padding-block: 3rem 4.5rem; }
+    .hero__in { grid-template-columns: 1fr 1.05fr; gap: 3.5rem; }
+    .hero__photo { order: 0; margin: 0; }
+    .hero__photo img { aspect-ratio: 1; border-radius: var(--radius); }
+  }
+
+  /* sekcje */
+  .sec { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); border-top: 1px solid var(--line); }
+  .sec--tint { background: var(--tint); border-top-color: transparent; }
+  .sec--dark { background: var(--brown); color: var(--cream); border-top: 0; }
+  .head { display: grid; align-content: start; gap: 0.8rem; max-width: 40rem; margin-bottom: 2.25rem; }
+  .head h2 { font-size: clamp(2rem, 1.5rem + 2.2vw, 3.1rem); }
+  .head p { color: var(--muted); font-size: 1.05rem; }
+  .note { color: var(--wood) !important; font-weight: 700; font-size: 0.74rem !important; }
+
+  /* oferta: zdjęcie + tekst, na zmianę, na liniach */
+  .offer { display: grid; border-top: 1px solid var(--line-strong); }
+  .offer__item { display: grid; gap: 1.25rem; padding-block: 1.75rem; border-bottom: 1px solid var(--line); }
+  .offer__item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  .offer__body { display: grid; gap: 0.6rem; align-content: center; }
+  .offer__body h3 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
+  .offer__body p { color: var(--muted); max-width: 32rem; }
+  .price { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.4rem; font-weight: 600; color: var(--text) !important; }
+  @media (min-width: 48rem) {
+    .offer__item { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3rem; padding-block: 2.25rem; }
+    .offer__item--flip img { order: 2; }
+  }
+
+  /* galeria */
+  .gallery { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+  .gallery__item { position: relative; overflow: hidden; border-radius: var(--radius); }
+  .gallery { grid-template-columns: 1fr 1fr; }
+  .gallery__item img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .gallery__item span { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem; justify-self: start; width: fit-content; padding: 0.3rem 0.6rem; background: rgba(42, 28, 20, 0.78); color: var(--cream); font-size: 0.8rem; font-weight: 600; border-radius: 4px; }
+  @media (hover: hover) { .gallery__item:hover img { transform: scale(1.03); } }
+  @media (min-width: 48rem) {
+    .gallery { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  }
+
+  /* proces: linia z kropkami, bez numerów */
+  .proc { display: grid; gap: 2.5rem; }
+  .steps { list-style: none; padding: 0; display: grid; border-left: 1px solid var(--line-strong); margin-left: 0.3rem; }
+  .steps li { position: relative; padding: 0 0 1.6rem 1.5rem; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before { content: ''; position: absolute; left: -6px; top: 0.45rem; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--wood); }
+  .steps h3 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+  .steps p { color: var(--muted); max-width: 32rem; }
+  .proc__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  .proc__photo figcaption { margin-top: 0.6rem; font-size: 0.88rem; color: var(--muted); }
+  @media (min-width: 64rem) {
+    .proc { grid-template-columns: 1.2fr 0.8fr; gap: 4rem; align-items: center; }
+  }
+
+  /* cytat i zasady */
+  .quote { display: grid; gap: 2.5rem; }
+  .quote blockquote p { font-family: var(--head); font-style: italic; font-weight: 500; font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.8rem); line-height: 1.2; color: var(--cream); }
+  .quote blockquote footer { margin-top: 1rem; color: #d2b48c; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+  .quote__title { color: var(--cream); font-size: 1.5rem; margin-bottom: 1rem; }
+  .quote__list ul { list-style: none; padding: 0; border-top: 1px solid rgba(243, 233, 218, 0.22); }
+  .quote__list li { padding-block: 1rem; border-bottom: 1px solid rgba(243, 233, 218, 0.14); color: rgba(243, 233, 218, 0.78); }
+  .quote__list strong { display: block; color: var(--cream); margin-bottom: 0.2rem; }
+  @media (min-width: 64rem) { .quote { grid-template-columns: 1.1fr 0.9fr; gap: 4.5rem; align-items: start; } }
+
+  .placeholder { display: grid; gap: 0.75rem; justify-items: start; padding: 1.5rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); max-width: 40rem; }
+
+  /* formularz */
+  .form-wrap { display: grid; gap: 1rem; }
+  .form { display: grid; gap: 1rem; }
+  .row { display: grid; gap: 1rem; }
+  @media (min-width: 36rem) { .row { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: 0.35rem; border: 0; padding: 0; min-width: 0; }
+  .field label, .field legend { font-weight: 700; font-size: 0.92rem; padding: 0; }
+  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.65rem 0.85rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 1rem; }
+  .field input:focus, .field textarea:focus { border-color: var(--brown); outline: none; box-shadow: 0 0 0 3px rgba(59, 36, 23, 0.12); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; }
+  .chips .chip { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:has(input:checked) { background: var(--brown); color: var(--cream); border-color: var(--brown); }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--brown); outline-offset: 2px; }
+  .form .btn { justify-self: start; }
+  .form__error { color: #9b2c1c; font-weight: 600; }
+  .done { display: grid; gap: 0.9rem; justify-items: start; padding: 1.5rem; background: var(--surface); border: 1px solid var(--line-strong); border-top: 3px solid var(--wood); border-radius: var(--radius); }
+  .done__title { font-family: var(--head); font-size: 1.6rem; color: var(--brown); line-height: 1.15; }
+  .inbox { width: 100%; margin-top: 0.4rem; }
+  .inbox__label { color: var(--muted); font-weight: 700; margin-bottom: 0.4rem; }
+  .inbox__list { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+  .inbox__list li { display: grid; gap: 0.15rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  .inbox__list b { font-weight: 700; }
+  .inbox__list small { color: var(--muted); font-size: 0.82rem; }
+  .inbox__new { justify-self: start; padding: 0.1rem 0.45rem; background: var(--wood); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 3px; }
+  @media (min-width: 64rem) { .form-wrap { grid-template-columns: 0.85fr 1.15fr; gap: 4rem; align-items: start; } }
+
+  /* kontakt */
+  .contact__list { display: grid; border-top: 1px solid var(--line-strong); }
+  .contact__list > div { display: grid; gap: 0.2rem; padding-block: 0.95rem; border-bottom: 1px solid var(--line); }
+  .contact__list dt { color: var(--muted); font-weight: 700; }
+  .contact__list dd { font-size: 1.1rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .contact__list a { text-decoration: none; }
+  .contact__list a:hover { text-decoration: underline; }
+  @media (min-width: 48rem) { .contact__list > div { grid-template-columns: 14rem 1fr; align-items: center; } }
+  @media (min-width: 64rem) { .contact { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 4rem; } }
+
+  /* stopka */
+  .foot { background: var(--brown); color: rgba(243, 233, 218, 0.75); padding-top: 3rem; }
+  .foot__in { display: grid; gap: 0.5rem; padding-bottom: 2.5rem; }
+  .foot__brand { font-family: var(--head); font-size: 1.8rem; color: var(--cream); }
+  .foot__brand em { font-family: var(--body); font-style: normal; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; margin-left: 0.5rem; color: #d2b48c; }
+  .made { padding: 0.85rem 1rem; text-align: center; font-size: 0.8rem; background: #2a1a10; color: rgba(243, 233, 218, 0.6); }
+  .made a { color: rgba(243, 233, 218, 0.85); }
+
+  /* pasek szybkiego kontaktu na telefonie */
+  .callbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.5rem; padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); background: rgba(246, 241, 234, 0.96); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .callbar a { display: flex; align-items: center; justify-content: center; min-height: 2.9rem; border-radius: var(--radius); font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--brown); color: var(--brown); }
+  .callbar .callbar__main { background: var(--brown); color: var(--cream); box-shadow: none; }
+  @media (min-width: 60rem) { .callbar { display: none; } body { padding-bottom: 0; } }
+
+  /* jeden spokojny ruch na blok */
+  @media (prefers-reduced-motion: no-preference) {
+    .js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .js [data-reveal].is-in { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  document.documentElement.classList.add('js');
+  // Bloki pojawiają się spokojnie przy przewijaniu.
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // Formularz na próbę: pokazuje potwierdzenie i listę zapytań, nic nie wysyła.
+  const form = document.querySelector<HTMLFormElement>('[data-quote]');
+  const done = document.querySelector<HTMLElement>('.done');
+  const list = document.querySelector<HTMLUListElement>('.inbox__list');
+  const err = form?.querySelector<HTMLElement>('.form__error');
+  const sample = [
+    { name: 'Przykładowe zapytanie', kind: 'Szafa', size: 'wnęka 210 x 265 cm', when: 'przykład' },
+    { name: 'Przykładowe zapytanie', kind: 'Kuchnia', size: 'L: 320 + 240 cm, wys. 260 cm', when: 'przykład' },
+  ];
+  const row = (r: { name: string; kind: string; size: string; when: string }, isNew = false) => {
+    const li = document.createElement('li');
+    if (isNew) {
+      const tag = document.createElement('span');
+      tag.className = 'inbox__new';
+      tag.textContent = 'Nowe';
+      li.append(tag);
+    }
+    const b = document.createElement('b');
+    b.textContent = `${r.name} - ${r.kind}`;
+    const s = document.createElement('span');
+    s.textContent = r.size;
+    const t = document.createElement('small');
+    t.textContent = r.when;
+    li.append(b, s, t);
+    return li;
+  };
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const name = String(d.get('name') ?? '').trim();
+    const contact = String(d.get('contact') ?? '').trim();
+    const size = String(d.get('size') ?? '').trim();
+    if (!name || !contact || !size) {
+      err!.hidden = false;
+      return;
+    }
+    err!.hidden = true;
+    const now = new Date();
+    const when = `teraz, ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+    list!.replaceChildren(row({ name, kind: String(d.get('kind')), size, when }, true), ...sample.map((r) => row(r)));
+    form.hidden = true;
+    done!.hidden = false;
+    done!.querySelector<HTMLElement>('.done__title')?.focus();
+  });
+  document.querySelector('[data-again]')?.addEventListener('click', () => {
+    form!.reset();
+    done!.hidden = true;
+    form!.hidden = false;
+    form!.querySelector('input')?.focus();
+  });
+</script>

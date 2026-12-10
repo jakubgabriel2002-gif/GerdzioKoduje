@@ -117,9 +117,8 @@ const { title, page } = Astro.props;
   .btn--ghost { background: transparent; color: var(--brown); box-shadow: inset 0 0 0 1.5px var(--brown); }
   .btn--ghost:hover { background: rgba(59, 36, 23, 0.06); }
   .btn--sm { min-height: 2.6rem; padding: 0.5rem 1rem; font-size: 0.9rem; }
-  .eyebrow, .todo, .inbox__label, .contact__list dt, .chip, .note { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .eyebrow, .inbox__label, .contact__list dt, .chip, .note { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
   .eyebrow { color: var(--wood); font-weight: 700; }
-  .todo { display: inline-block; padding: 0.15rem 0.5rem; border: 1px dashed var(--wood); border-radius: 4px; color: #8a5f33; font-weight: 700; letter-spacing: 0.06em; background: rgba(185, 138, 90, 0.08); }
 
   /* nagłówek */
   .top { position: sticky; top: 0; z-index: 50; background: rgba(246, 241, 234, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -211,7 +210,6 @@ const { title, page } = Astro.props;
   .quote__list strong { display: block; color: var(--cream); margin-bottom: 0.2rem; }
   @media (min-width: 64rem) { .quote { grid-template-columns: 1.1fr 0.9fr; gap: 4.5rem; align-items: start; } }
 
-  .placeholder { display: grid; gap: 0.75rem; justify-items: start; padding: 1.5rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); max-width: 40rem; }
 
   /* formularz */
   .form-wrap { display: grid; gap: 1rem; }

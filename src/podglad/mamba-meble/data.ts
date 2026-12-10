@@ -1,4 +1,4 @@
-/** Dane podglądu Mamba Meble (z Instagrama @mamba.meble.mva, stan 2026-12-09). Brakujące dane: „do uzupełnienia”. */
+/** Dane podglądu Mamba Meble (z Instagrama @mamba.meble.mva, stan 2026-12-09). Na podglądzie tylko dane podane przez firmę. */
 export const base = '/podglad/mamba-meble';
 export const img = (name: string) => ({
   src: `${base}/img/${name}-1080.webp`,
@@ -25,11 +25,11 @@ export const offer = [
 ];
 
 export const steps = [
-  { name: 'Pomiar', text: 'Mierzymy wnętrze co do milimetra. Na start wystarczą Twoje wymiary w wiadomości.' },
+  { name: 'Pomiar', text: 'Mierzymy wnętrze u Ciebie. Na start wystarczą Twoje wymiary w wiadomości.' },
   { name: 'Projekt indywidualny', text: 'Układ, materiały, okucia i uchwyty dobrane do tego, jak korzystasz z mebli.' },
   { name: 'Wizualizacja 3D', text: 'Widzisz meble w swoim wnętrzu, zanim ruszy produkcja.' },
   { name: 'Własna produkcja', text: 'Meble powstają w naszym warsztacie. Czas produkcji to około 45 dni roboczych.' },
-  { name: 'Montaż', text: 'Montujemy u Ciebie i zabezpieczamy podłogi na czas montażu.' },
+  { name: 'Montaż', text: 'Montujemy meble u Ciebie.' },
 ];
 
 export type Work = { photo: string; alt: string; label: string; kind: 'Kuchnie' | 'Szafy' | 'Zabudowy' };

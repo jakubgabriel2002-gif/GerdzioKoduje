@@ -4,7 +4,8 @@
  * i pasek twardych parametrów na liniach 1 px. Logo 3D startuje w miejscu LogoAnchor (tło strony: BgLogo).
  */
 import LogoAnchor from '../LogoAnchor.astro';
-import { formatPrice, minPackagePrice, oferta } from '../../config';
+import { formatPrice, formPackageName, minPackagePrice, oferta, packages } from '../../config';
+const firm = packages.find((p) => p.id === 'strona-firmowa')!;
 const facts = [
   { k: 'Podgląd', v: `${oferta.podgladDni} dni, za darmo` },
   { k: 'Gotowa strona', v: `maks. ${oferta.terminRealizacjiMaxDni} dni` },
@@ -15,11 +16,11 @@ const facts = [
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__grid">
     <div class="hero__copy">
-      <h1 id="hero-title" class="hero__title">Strona, która sama odpowiada Twoim klientom</h1>
-      <p class="hero__lead">{oferta.oneLiner}</p>
+      <h1 id="hero-title" class="hero__title">Ile zapytań ucieka Twojej firmie, bo odpowiedź przychodzi za&nbsp;późno?</h1>
+      <p class="hero__lead">Klient pisze do kilku firm naraz i wybiera tę, która odpowie pierwsza. {oferta.oneLiner}</p>
       <div class="hero__actions">
-        <a class="btn" href="#kontakt">Chcę darmowy podgląd <span class="btn__arrow" aria-hidden="true">→</span></a>
-        <a class="link-arrow" href="#portfolio">Zobacz przykłady <span aria-hidden="true">↓</span></a>
+        <a class="btn" href="#kontakt" data-package={formPackageName(firm)}>Chcę darmowy podgląd <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a class="link-arrow" href="#wycena">Indywidualna wycena <span aria-hidden="true">↓</span></a>
       </div>
       <p class="hero__small">Darmowy podgląd w {oferta.podgladDni} dni. Płacisz dopiero po akceptacji.</p>
     </div>
@@ -29,7 +30,7 @@ const facts = [
       <div class="notify">
         <p class="notify__head"><span class="notify__dot"></span>Nowe zapytanie · 09:41</p>
         <p class="notify__text">Manicure hybrydowy, sobota rano</p>
-        <p class="notify__meta">zapisano w arkuszu → odpowiedź wysłana</p>
+        <p class="notify__meta">potwierdzenie wysłane → zapisano</p>
       </div>
     </div>
   </div>
@@ -61,7 +62,7 @@ const facts = [
   .hero > .container { position: relative; z-index: 1; }
 
   .hero__grid { display: grid; gap: 1.5rem; align-items: center; }
-  .hero__title { max-width: 14ch; }
+  .hero__title { max-width: 17ch; font-size: clamp(2.35rem, 1.2rem + 4.6vw, 5.6rem); }
   .hero__lead { margin-top: 1.5rem; max-width: 34rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; }
   .hero__small { margin-top: 0.9rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
   .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }

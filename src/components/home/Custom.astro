@@ -1,0 +1,28 @@
+---
+/**
+ * „Projekt indywidualny” (#wycena): dla potrzeb spoza Systemu Pierwszej Odpowiedzi.
+ * Przycisk przewija do formularza i zaznacza w nim „Indywidualna wycena” (pola wyceny pokazują się same).
+ */
+import { quote } from '../../config';
+---
+<section id="wycena" class="section custom" aria-labelledby="wycena-title">
+  <div class="container custom__inner">
+    <h2 id="wycena-title" class="custom__title" data-head>Projekt indywidualny</h2>
+    <div class="custom__body">
+      <p class="custom__lead">Potrzebujesz czegoś innego niż System Pierwszej Odpowiedzi? Strony na miarę, dodatkowych funkcji albo innego układu? Opisz, czego potrzebujesz, a przygotuję indywidualną wycenę.</p>
+      <p class="custom__examples">{quote.projectTypes.filter((t) => t !== 'Coś innego').join(' · ')}</p>
+      <a href="#kontakt" class="btn" data-package={quote.package}>Zamów indywidualną wycenę <span class="btn__arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .custom__inner { display: grid; gap: 1.5rem; padding-top: 2rem; border-top: 1px solid var(--line-strong); }
+  .custom__title { font-size: var(--step-3); line-height: 1.02; letter-spacing: var(--track-tight); max-width: 12ch; }
+  .custom__body { display: grid; gap: 1.25rem; justify-items: start; max-width: 40rem; }
+  .custom__lead { font-size: var(--step-1); line-height: 1.5; color: var(--text-muted); }
+  .custom__examples { font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; color: var(--text-dim); }
+  @media (min-width: 64rem) {
+    .custom__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4rem; }
+  }
+</style>

@@ -2,14 +2,25 @@
 import SocialLinks from './SocialLinks.astro';
 import EmailLink from './EmailLink.astro';
 import { site } from '../config';
+const links = [
+  { label: 'System Pierwszej Odpowiedzi', href: '/#system' },
+  { label: 'Projekt indywidualny', href: '/#wycena' },
+  { label: 'Nauka z AI', href: '/nauka' },
+];
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__col">
       <p class="label">Kontakt</p>
-      <p class="site-footer__claim">Strony dla firm, które same obsługują klientów.</p>
+      <p class="site-footer__claim">System Pierwszej Odpowiedzi: Twoja firma odpowiada klientom od razu.</p>
       <p class="site-footer__mail"><EmailLink /></p>
+    </div>
+    <div class="site-footer__col">
+      <p class="label">Na stronie</p>
+      <ul class="site-footer__nav" role="list">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
     </div>
     <div class="site-footer__col">
       <p class="label">Znajdziesz mnie też tu</p>
@@ -31,6 +42,9 @@ const year = new Date().getFullYear();
   .site-footer__col { display: grid; align-content: start; }
   .site-footer__col :global(.label) { margin-bottom: 0.9rem; }
   .site-footer__claim { font-size: var(--step-1); max-width: 26rem; line-height: 1.35; }
+  .site-footer__nav { list-style: none; padding: 0; margin: 0; display: grid; }
+  .site-footer__nav a { display: inline-block; padding-block: 0.45rem; color: var(--text); text-decoration: none; border-bottom: 1px solid transparent; }
+  .site-footer__nav a:hover { color: var(--accent); }
   .site-footer__mail { margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.88rem; }
   /* duży znak słowny - „podpis” na dole strony */
   .site-footer__word {
@@ -51,6 +65,6 @@ const year = new Date().getFullYear();
   .site-footer__bottom .site-footer__withdraw { padding: 0.45rem 0.7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-btn); color: var(--text); }
   .site-footer__bottom .site-footer__withdraw:hover { border-color: var(--accent); }
   @media (min-width: 48rem) {
-    .site-footer__inner { grid-template-columns: 1.4fr 1fr; }
+    .site-footer__inner { grid-template-columns: 1.4fr 1fr 1fr; }
   }
 </style>

@@ -7,7 +7,7 @@
  * Dane: `demos`, `realizacje`, `packageComparison`, `packages` w src/config.ts.
  */
 import SectionHead from '../SectionHead.astro';
-import { demos, demoUrl, demoImage, demoPackage, packageComparison, formatPrice, realizacje, type DemoVersion } from '../../config';
+import { demos, demoUrl, demoImage, demoPackage, packageComparison, formatPrice, currentPrice, realizacje, type DemoVersion } from '../../config';
 
 const wiz = demoPackage('wizytowka');
 const firm = demoPackage('firmowa');
@@ -31,7 +31,7 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
           <section class="rot" data-rot={t.v} aria-labelledby={`rot-${t.v}`}>
             <div class="rot__head">
               <p class="rot__kicker">Pakiet</p>
-              <h3 id={`rot-${t.v}`}>{pkg.name} <span class="rot__price">od {formatPrice(pkg.price!)}</span></h3>
+              <h3 id={`rot-${t.v}`}>{pkg.name} <span class="rot__price">od {formatPrice(currentPrice(pkg)!)}</span></h3>
               <p class="muted">{t.lead}</p>
             </div>
             <ul class="rot__list">
@@ -97,8 +97,8 @@ const other = (v: DemoVersion): DemoVersion => (v === 'firmowa' ? 'wizytowka' : 
         <thead>
           <tr>
             <th scope="col"><span class="sr-only">Funkcja</span></th>
-            <th scope="col">{wiz.name}<span class="compare__price">od {formatPrice(wiz.price!)}</span></th>
-            <th scope="col" class="compare__hl">{firm.name}<span class="compare__price">od {formatPrice(firm.price!)}</span></th>
+            <th scope="col">{wiz.name}<span class="compare__price">od {formatPrice(currentPrice(wiz)!)}</span></th>
+            <th scope="col" class="compare__hl">{firm.name}<span class="compare__price">od {formatPrice(currentPrice(firm)!)}</span></th>
           </tr>
         </thead>
         <tbody>

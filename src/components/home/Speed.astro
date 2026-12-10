@@ -1,0 +1,38 @@
+---
+/**
+ * „Dlaczego szybkość wygrywa”: duże liczby na liniach 1 px, każda ze źródłem. Dane: speedStats w src/config.ts.
+ */
+import SectionHead from '../SectionHead.astro';
+import { speedStats } from '../../config';
+---
+<section id="szybkosc" class="section" aria-labelledby="szybkosc-title">
+  <div class="container">
+    <SectionHead title="Dlaczego szybkość wygrywa" id="szybkosc-title" />
+    <ul class="stats" role="list">
+      {speedStats.map((s) => (
+        <li class="stat">
+          <p class="stat__value">{s.value}</p>
+          <p class="stat__text">{s.text}</p>
+          <p class="stat__source">Źródło: {s.source}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="stats__close">System Pierwszej Odpowiedzi zamyka tę lukę: Twoja firma odpowiada od razu, nawet wieczorem i w weekend.</p>
+  </div>
+</section>
+
+<style>
+  .stats { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); display: grid; }
+  .stat { display: grid; gap: 0.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+  .stat__value { font-family: var(--font-mono); font-weight: 800; font-size: clamp(3.5rem, 2.5rem + 5vw, 6rem); letter-spacing: -0.06em; line-height: 0.9; color: var(--accent); }
+  .stat__text { font-size: var(--step-1); line-height: 1.35; max-width: 24rem; }
+  .stat__source { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--text-dim); }
+  .stats__close { margin-top: 2rem; padding-left: 1rem; border-left: 2px solid var(--accent); font-size: var(--step-1); line-height: 1.45; max-width: 40rem; }
+  @media (min-width: 64rem) {
+    .stats { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+    .stat { padding: 2.25rem 2.5rem 2.5rem 0; border-bottom: 0; border-right: 1px solid var(--line); }
+    .stat + .stat { padding-left: 2.5rem; }
+    .stat:last-child { border-right: 0; }
+    .stats { border-bottom: 1px solid var(--line); }
+  }
+</style>

@@ -3,6 +3,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import WaitlistForm from '../components/forms/WaitlistForm.astro';
 import LogoAnchor from '../components/LogoAnchor.astro';
 import SectionHead from '../components/SectionHead.astro';
+import { liveApps, learnFaq, social } from '../config';
+
+const builds = [
+  { title: 'Własną aplikację w przeglądarce', text: 'Działa na telefonie i komputerze, da się ją dodać do ekranu jak zwykłą aplikację. Bez sklepu z aplikacjami.' },
+  { title: 'Stronę firmową z formularzem i automatyczną odpowiedzią', text: 'Klient wysyła zapytanie, od razu dostaje potwierdzenie, a zgłoszenie zapisuje się w arkuszu.' },
+  { title: 'Projekt opublikowany pod własnym linkiem', text: 'Nie zostaje na Twoim komputerze. Wysyłasz link i każdy może go otworzyć.' },
+];
+const forYes = [
+  'Chcesz zbudować własny projekt z AI, a nie tylko o tym czytać.',
+  'Masz pomysł albo chcesz go znaleźć i masz czas, żeby nad nim posiedzieć.',
+  'Nie umiesz programować, ale chcesz rozumieć, co powstaje.',
+];
+const forNo = [
+  'Szukasz gotowych szablonów bez pracy nad własnym projektem.',
+  'Oczekujesz obietnicy szybkiego zarobku.',
+];
+const igHandle = '@' + social.instagram.replace(/\/+$/, '').split('/').pop();
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: learnFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
 
 const plans = [
   { title: 'Materiały', text: 'Poradniki i nagrania: od pomysłu do działającej aplikacji, krok po kroku, z AI jako pomocnikiem.' },
@@ -33,6 +55,42 @@ const plans = [
     </div>
   </section>
 
+  <section class="section" aria-labelledby="co-zbudujesz">
+    <div class="container">
+      <SectionHead title="Co zbudujesz" id="co-zbudujesz">
+        Konkretne efekty, które zostają z Tobą. Bez obietnic zarobku.
+      </SectionHead>
+      <ul class="builds" role="list">
+        {builds.map((b) => (
+          <li class="build">
+            <h3>{b.title}</h3>
+            <p class="muted">{b.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="na-zywo">
+    <div class="container live">
+      <SectionHead title="Zobacz, co buduję na żywo" id="na-zywo">
+        Te aplikacje zbudowałem z AI i możesz je zainstalować już teraz. Cały proces pokazuję na Instagramie <a href={social.instagram}>{igHandle}</a>.
+      </SectionHead>
+      <ul class="apps" role="list">
+        {liveApps.map((a) => (
+          <li class="app">
+            <a class="app__link" href={a.href}>
+              <img class="app__icon" src={a.icon} alt="" width="48" height="48" loading="lazy" decoding="async" />
+              <span class="app__head"><span class="app__name">{a.name}</span><span class="app__status">{a.status}</span></span>
+              <span class="app__text">{a.text}</span>
+              <span class="app__go">Otwórz aplikację <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="co-bedzie">
     <div class="container">
       <SectionHead title="Co będzie" id="co-bedzie">
@@ -46,6 +104,42 @@ const plans = [
           </li>
         ))}
       </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="dla-kogo">
+    <div class="container">
+      <SectionHead title="Dla kogo to jest, a dla kogo nie" id="dla-kogo" />
+      <div class="who">
+        <div class="who__col">
+          <p class="label who__label who__label--yes">To jest dla Ciebie, jeśli</p>
+          <ul class="who__list" role="list">{forYes.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <div class="who__col">
+          <p class="label who__label">To nie jest dla Ciebie, jeśli</p>
+          <ul class="who__list who__list--no" role="list">{forNo.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/ld+json" set:html={faqLd} />
+  <section class="section" aria-labelledby="nauka-faq">
+    <div class="container lfaq-wrap">
+      <SectionHead title="Częste pytania" id="nauka-faq" />
+      <div class="lfaq">
+        {learnFaq.map((f) => (
+          <details class="lfaq__item">
+            <summary><h3>{f.q}</h3><span class="lfaq__icon" aria-hidden="true"></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section nauka-end">
+    <div class="container">
       <p class="for-business">Szukasz strony dla swojej firmy? <a href="/#oferta" class="link-arrow">Zobacz ofertę <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
@@ -92,5 +186,69 @@ const plans = [
     .lplan + .lplan { padding-left: 2rem; }
     .lplan:last-child { border-right: 0; }
     }
+  /* Co zbudujesz: lista na liniach, znacznik zamiast numeru */
+  .builds { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); }
+  .build { position: relative; display: grid; gap: 0.45rem; padding: 1.5rem 0 1.5rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .build::before { content: ''; position: absolute; left: 0; top: 2.05rem; width: 6px; height: 6px; background: var(--accent); }
+  .build h3 { font-size: var(--step-2); max-width: 26ch; }
+  .build p { max-width: 36rem; }
+
+  /* Na żywo: aplikacje jako wiersze z ikoną */
+  .apps { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); }
+  .app { border-bottom: 1px solid var(--line); }
+  .app__link {
+    display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center;
+    padding: 1.4rem 0; color: inherit; text-decoration: none;
+  }
+  .app__icon { width: 48px; height: 48px; border-radius: 10px; grid-row: span 1; }
+  .app__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .app__name { font-size: var(--step-2); font-weight: 700; letter-spacing: -0.02em; }
+  .app__status { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim); }
+  .app__text, .app__go { grid-column: 1 / -1; }
+  .app__text { color: var(--text-muted); max-width: 40rem; }
+  .app__go { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; }
+  .app__go span { color: var(--accent); display: inline-block; transition: transform 0.2s var(--ease-out); }
+  .app__link:hover .app__name { color: var(--accent); }
+  .app__link:hover .app__go span { transform: translateX(4px); }
+
+  /* Dla kogo */
+  .who { display: grid; gap: 2rem; }
+  .who__label { margin-bottom: 0.75rem; }
+  .who__label--yes { color: var(--accent); }
+  .who__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); }
+  .who__list li { position: relative; padding: 1rem 0 1rem 1.6rem; border-bottom: 1px solid var(--line); }
+  .who__list li::before { content: ''; position: absolute; left: 0.2rem; top: 1.45em; width: 0.4rem; height: 0.7rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-50%); }
+  .who__list--no li { color: var(--text-muted); }
+  .who__list--no li::before { left: 0; top: 1.6em; width: 0.8rem; height: 0; border-width: 2px 0 0; border-color: var(--text-dim); transform: none; }
+
+  /* FAQ */
+  .lfaq-wrap { display: grid; gap: 0; }
+  .lfaq__item { border-bottom: 1px solid var(--line); }
+  .lfaq__item:first-child { border-top: 1px solid var(--line-strong); }
+  .lfaq__item summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.35rem 0; cursor: pointer; list-style: none; }
+  .lfaq__item summary::-webkit-details-marker { display: none; }
+  .lfaq__item h3 { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.015em; }
+  .lfaq__item summary:hover h3 { color: var(--accent); }
+  .lfaq__icon { position: relative; flex: none; width: 1.5rem; height: 1.5rem; }
+  .lfaq__icon::before, .lfaq__icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: var(--accent); transform: translate(-50%, -50%); transition: transform 0.2s; }
+  .lfaq__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .lfaq__item[open] .lfaq__icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .lfaq__item p { color: var(--text-muted); padding: 0 3.5rem 1.5rem 0; max-width: 44rem; }
+
+  .nauka-end { padding-top: 0; }
+  .nauka-end .for-business { margin-top: 0; }
+
+  @media (min-width: 64rem) {
+    .builds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .build { padding: 2rem 2rem 2.5rem 1.5rem; border-bottom: 0; border-right: 1px solid var(--line); }
+    .build:last-child { border-right: 0; }
+    .builds { border-bottom: 1px solid var(--line); }
+    .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app + .app .app__link { padding-left: 2rem; }
+    .app:first-child { border-right: 1px solid var(--line); }
+    .app__link { padding-right: 2rem; height: 100%; }
+    .who { grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .lfaq-wrap { grid-template-columns: 1fr 1.8fr; gap: 4rem; }
+  }
   @media (min-width: 60rem) { .nauka-hero__grid { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
 </style>

@@ -41,7 +41,7 @@ const SHEET_WITHDRAWALS = 'Odstąpienia';
 const SHEET_PREVIEWS = 'Podglądy';
 const HEADERS = {
   [SHEET_LEADS]: ['data', 'imię', 'firma', 'e-mail', 'telefon', 'branża', 'pakiet', 'strona', 'wiadomość', 'status'],
-  [SHEET_WAITLIST]: ['data', 'e-mail', 'cel'],
+  [SHEET_WAITLIST]: ['data', 'e-mail', 'cel', 'zainteresowanie'],
   [SHEET_WITHDRAWALS]: ['data', 'imię i nazwisko', 'e-mail', 'numer wyceny / zamówienia', 'data zawarcia umowy', 'dodatkowe informacje', 'status'],
   [SHEET_PREVIEWS]: ['data', 'podgląd', 'kto (kod)', 'zdarzenie', 'urządzenie', 'kraj / miasto'],
   [SHEET_QUOTES]: [
@@ -118,17 +118,22 @@ function handleLead_(d) {
     'nowe',
   ]);
 
+  // Wizytówki robię bez darmowego podglądu - inny pierwszy akapit potwierdzenia.
+  const noPreview = d.package === 'Wizytówka';
+  const firstLine = noPreview
+    ? 'Odezwę się w ciągu 24 h z wyceną i linkiem do płatności (50% na start, 50% po publikacji).'
+    : 'Darmowy podgląd strony przygotuję w 1-2 dni.';
   sendSafe_({
     to: d.email,
     replyTo: OWNER_EMAIL,
     name: SIGNATURE,
     subject: 'Dzięki za zapytanie - ' + SIGNATURE,
     body:
-      'Dziękuję za zgłoszenie! Darmowy podgląd strony przygotuję w 1-2 dni. ' +
+      'Dziękuję za zgłoszenie! ' + firstLine + ' ' +
       'Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.\n\n' +
       'Pozdrawiam,\nJakub - ' + SIGNATURE,
     htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
-      p_('Darmowy podgląd strony przygotuję w <b>1-2 dni</b>.') +
+      p_(noPreview ? esc_(firstLine) : 'Darmowy podgląd strony przygotuję w <b>1-2 dni</b>.') +
       p_('Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.') +
       rows_([['Pakiet', d.package], ['Branża', d.industry]]) +
       p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
@@ -571,7 +576,7 @@ function respondQuote_(d) {
 
 // ===== LISTA OCZEKUJĄCYCH =====
 function handleWaitlist_(d) {
-  sheet_(SHEET_WAITLIST).appendRow([new Date(), safe_(d.email), safe_(d.goal)]);
+  sheet_(SHEET_WAITLIST).appendRow([new Date(), safe_(d.email), safe_(d.goal), safe_(d.interests)]);
 
   sendSafe_({
     to: d.email,
@@ -591,7 +596,7 @@ function handleWaitlist_(d) {
     to: OWNER_EMAIL,
     name: 'Formularz ' + SIGNATURE,
     subject: 'Nowy zapis na listę: ' + d.email,
-    body: 'E-mail: ' + d.email + '\nCel: ' + (d.goal || '-'),
+    body: 'E-mail: ' + d.email + '\nZainteresowanie: ' + (d.interests || '-') + '\nCel: ' + (d.goal || '-'),
   });
 }
 

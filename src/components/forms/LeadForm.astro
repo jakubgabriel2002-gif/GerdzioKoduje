@@ -1,8 +1,10 @@
 ---
 import Turnstile from './Turnstile.astro';
-import { packageOptions, quote, oferta } from '../../config';
+import { packageOptions, quote, oferta, packages, formPackageName } from '../../config';
+/** Pakiety bez darmowego podglądu (np. Wizytówka) - przycisk formularza zmienia wtedy tekst. */
+const noPreview = packages.filter((p) => p.noPreview).map((p) => ({ name: formPackageName(p), cta: p.cta ?? 'Wyślij zamówienie' }));
 ---
-<form class="form" action="/api/lead" method="post" data-quote-package={quote.package} data-enhance data-success={`Dzięki! Zgłoszenie dotarło. Na maila przyszło potwierdzenie - darmowy podgląd przygotuję w ${oferta.podgladDni} dni.`}>
+<form class="form" action="/api/lead" method="post" data-quote-package={quote.package} data-no-preview={JSON.stringify(noPreview)} data-enhance data-success={`Dzięki! Zgłoszenie dotarło. Na maila przyszło potwierdzenie - darmowy podgląd przygotuję w ${oferta.podgladDni} dni.`}>
   <div class="form__row form__row--2">
     <div class="field">
       <label for="lead-name">Imię <span class="req" aria-hidden="true">*</span></label>
@@ -84,7 +86,7 @@ import { packageOptions, quote, oferta } from '../../config';
   <Turnstile />
 
   <div class="form__actions">
-    <button class="btn" type="submit">Chcę darmowy podgląd</button>
+    <button class="btn" type="submit" data-submit>Chcę darmowy podgląd</button>
     <span class="field__hint"><span class="req" aria-hidden="true">*</span> pole wymagane</span>
   </div>
   <div class="form__status" role="status" aria-live="polite"></div>
@@ -113,13 +115,19 @@ import { packageOptions, quote, oferta } from '../../config';
   );
   // Indywidualna wycena: dodatkowe pola tylko po wybraniu tego pakietu (bez JS widoczne zawsze).
   document.querySelectorAll<HTMLFormElement>('form[data-quote-package]').forEach((form) => {
+    const isQuoteValue = (v: string) => v === form.dataset.quotePackage;
     const box = form.querySelector<HTMLFieldSetElement>('[data-quote-fields]');
     const sel = form.querySelector<HTMLSelectElement>('#lead-package');
     const hint = form.querySelector<HTMLElement>('#lead-message-hint');
     const label = form.querySelector<HTMLElement>('label[for="lead-message"]');
     if (!box || !sel) return;
     const defaultHint = hint?.textContent ?? '';
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const defaultSubmit = submit?.textContent ?? '';
+    const noPreview: { name: string; cta: string }[] = JSON.parse(form.dataset.noPreview || '[]');
     const sync = () => {
+      const np = noPreview.find((p) => p.name === sel.value);
+      if (submit) submit.textContent = isQuoteValue(sel.value) ? 'Wyślij prośbę o wycenę' : np ? np.cta : defaultSubmit;
       const isQuote = sel.value === form.dataset.quotePackage;
       box.hidden = !isQuote;
       box.disabled = !isQuote;

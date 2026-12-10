@@ -2,7 +2,10 @@
  * POST /api/waitlist - zapis na listę oczekujących (Nauka).
  */
 import type { Env } from '../_lib/types';
-import { readFields, text, email, consent, isBot, ValidationError } from '../_lib/validate';
+import { readFields, text, email, manyOf, consent, isBot, ValidationError } from '../_lib/validate';
+
+/** Opcje pola „Co Cię interesuje?” - ta sama lista jest w src/config.ts (learnInterests). */
+const INTERESTS = ['Materiały', 'Kurs', 'Mentoring 1:1'] as const;
 import { verifyTurnstile } from '../_lib/turnstile';
 import { forwardToAppsScript } from '../_lib/forward';
 import { respond } from '../_lib/respond';
@@ -23,6 +26,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     data = {
       email: email(fields),
+      interests: manyOf(fields, 'interests', INTERESTS),
       goal: text(fields, 'goal', 'Co chcesz zbudować?', { max: 1000 }),
     };
     consent(fields);

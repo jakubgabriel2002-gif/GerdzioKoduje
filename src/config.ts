@@ -9,12 +9,31 @@
  * `wolneMiejsca` zmieniasz ręcznie, gdy zajmiesz miejsce; przy 0 pasek „Ceny startowe…” znika.
  */
 export const oferta = {
-  oneLiner: 'Robię strony dla lokalnych firm, które same odpowiadają klientom. Ty pracujesz, a żadne zapytanie nie przepada.',
+  oneLiner: 'Robię System Pierwszej Odpowiedzi: klient wysyła zapytanie, w kilka sekund dostaje potwierdzenie, a zgłoszenie zapisuje się u Ciebie w jednym miejscu. Ty pracujesz, a żadne zapytanie nie przepada.',
   podgladDni: '1-2',
   terminRealizacjiMaxDni: 7,
   miejscaStartowe: 5,
   wolneMiejsca: 5,
 };
+
+/** Ceny startowe (`promoPrice` w pakietach) obowiązują, dopóki są wolne miejsca. */
+export const promoActive = () => oferta.wolneMiejsca > 0;
+
+/**
+ * „Dlaczego szybkość wygrywa” - tylko liczby ze sprawdzonym źródłem.
+ * Dopisując nową, podaj źródło i rok badania tak, jak są w oryginale.
+ */
+export const speedStats: { value: string; text: string; source: string }[] = [
+  { value: '79%', text: 'klientów wybiera firmę, która odpowiada najszybciej', source: 'Invoca, Buyer Experience Report 2026 (klienci w USA)' },
+  { value: '62%', text: 'połączeń do małych firm zostaje bez odpowiedzi', source: '411 Locals, badanie 85 firm, 2016' },
+];
+
+/**
+ * Nagranie „Jak działa System Pierwszej Odpowiedzi” (ok. 40 s, pion).
+ * Wrzuć plik do public/video/ i wpisz ścieżki, np. src: '/video/system.mp4', poster: '/video/system.webp'.
+ * Pusty `src` = zamiast odtwarzacza ramka „Nagranie pojawi się wkrótce”.
+ */
+export const systemVideo = { src: '', poster: '' };
 
 export const site = {
   brand: 'Gerdzio Koduje',
@@ -51,7 +70,8 @@ export const socialList = [
 ];
 
 export const nav = [
-  { label: 'Strony dla firm', href: '/' },
+  { label: 'System Pierwszej Odpowiedzi', href: '/#system' },
+  { label: 'Projekt indywidualny', href: '/#wycena' },
   { label: 'Przykłady', href: '/#portfolio' },
   { label: 'Nauka z AI', href: '/nauka' },
 ];
@@ -62,6 +82,12 @@ export type Pkg = {
   name: string;
   /** Cena „od” w zł. Brak ceny = pakiet wyceniany indywidualnie. */
   price?: number;
+  /** Cena startowa w zł (dopóki `oferta.wolneMiejsca` > 0); `price` pokazuje się wtedy przekreślona. */
+  promoPrice?: number;
+  /** Pakiet bez darmowego podglądu (zamawiany od razu). */
+  noPreview?: boolean;
+  /** Płatność - dopisek przy pakiecie. */
+  payment?: string;
   period?: string;
   /** Tekst zamiast ceny (np. przy indywidualnej wycenie). */
   priceLabel?: string;
@@ -86,6 +112,10 @@ export const packages: Pkg[] = [
     id: 'wizytowka',
     name: 'Wizytówka',
     price: 799,
+    promoPrice: 499,
+    noPreview: true,
+    cta: 'Zamów wizytówkę',
+    payment: 'Płatność: 50% na start i 50% po publikacji.',
     headline: 'Wystarczy Ci prosta strona?',
     summary: 'Jedna strona z najważniejszymi informacjami: o firmie, usługi, kontakt, mapa dojazdu. Wersja mobilna.',
     features: ['1 strona', 'o firmie', 'usługi', 'kontakt', 'mapa dojazdu', 'wersja mobilna'],
@@ -95,12 +125,13 @@ export const packages: Pkg[] = [
     id: 'strona-firmowa',
     name: 'Strona firmowa',
     price: 1499,
+    promoPrice: 1000,
     featured: true,
     badge: 'Polecana',
-    headline: 'Strona firmowa, która sama odpowiada klientom',
-    summary: 'Pełna strona, która sama odpowiada na zapytania i zbiera je w jednym miejscu.',
+    headline: 'Strona firmowa z Systemem Pierwszej Odpowiedzi',
+    summary: 'Pełna strona z Systemem Pierwszej Odpowiedzi: klient od razu dostaje potwierdzenie, a zapytania zbierają się w jednym miejscu.',
     effects: [
-      'Klient zostawia zapytanie o każdej porze i od razu dostaje odpowiedź',
+      'Klient wysyła zapytanie o każdej porze i w kilka sekund dostaje potwierdzenie',
       'Wszystkie zgłoszenia w jednym miejscu - nic nie przepada',
       '3-5 podstron: usługi, cennik, o firmie, kontakt',
       'Działa idealnie na telefonie',
@@ -135,9 +166,12 @@ export const packages: Pkg[] = [
   },
 ];
 
-/** Najniższa cena „od” spośród stron (bez abonamentu Opieka) - np. do kafelka „Dla firm”. */
+/** Cena, którą płaci klient teraz: startowa, dopóki są wolne miejsca, potem standardowa. */
+export const currentPrice = (p: Pkg) => (promoActive() && p.promoPrice !== undefined ? p.promoPrice : p.price);
+
+/** Najniższa aktualna cena „od” spośród stron (bez abonamentu Opieka) - np. do kafelka „Dla firm”. */
 export const minPackagePrice = () =>
-  Math.min(...packages.filter((p) => p.inForm && p.price !== undefined && !p.period).map((p) => p.price!));
+  Math.min(...packages.filter((p) => p.inForm && p.price !== undefined && !p.period).map((p) => currentPrice(p)!));
 
 /** Nazwa pakietu tak, jak trafia do formularza i arkusza. */
 export const formPackageName = (p: Pkg) => p.formName ?? p.name;
@@ -192,7 +226,7 @@ export const processNote =
 export const faq = [
   {
     q: 'Czy podgląd jest naprawdę darmowy?',
-    a: `Tak. Przygotowuję stronę główną Twojej firmy w ${oferta.podgladDni} dni. Jeśli Ci się nie spodoba, nic nie płacisz i niczego nie podpisujesz.`,
+    a: `Tak. Przy stronie firmowej przygotowuję stronę główną Twojej firmy w ${oferta.podgladDni} dni. Jeśli Ci się nie spodoba, nic nie płacisz i niczego nie podpisujesz. Wizytówki robię bez podglądu.`,
   },
   { q: 'Co muszę przygotować?', a: 'Listę usług, kilka zdjęć i dane kontaktowe. Resztę biorę na siebie.' },
   {
@@ -200,7 +234,18 @@ export const faq = [
     a: `Podgląd w ${oferta.podgladDni} dni. Gotowa strona maksymalnie w ${oferta.terminRealizacjiMaxDni} dni od akceptacji - zwykle dużo szybciej, bo każde zlecenie traktuję priorytetowo.`,
   },
   { q: 'Czy strona i domena są moje?', a: 'Tak, domena zawsze jest rejestrowana na Ciebie.' },
-  { q: 'Jak wygląda płatność?', a: '50% po akceptacji podglądu, 50% po oddaniu strony.' },
+  {
+    q: 'Jak wygląda płatność?',
+    a: 'Strona firmowa: 50% po akceptacji podglądu, 50% po oddaniu strony. Wizytówka: 50% na start, 50% po publikacji.',
+  },
+  {
+    q: 'Czy system działa poza godzinami pracy?',
+    a: 'Tak. Klient dostaje potwierdzenie o każdej porze, także wieczorem i w weekend, a zgłoszenie czeka na Ciebie w jednym miejscu.',
+  },
+  {
+    q: 'Co się stanie, gdy klient napisze do kilku firm naraz?',
+    a: 'Zwykle wybierze tę, która odpowie pierwsza. Potwierdzenie z Systemu Pierwszej Odpowiedzi wychodzi w kilka sekund, więc to Twoja firma odpowiada pierwsza.',
+  },
   {
     q: 'Co się dzieje po publikacji?',
     a: 'Strona działa, a zapytania z formularza trafiają do Twojego arkusza i na maila. Możesz wziąć Opiekę - wtedy zmiany treści, aktualizacje i pilnowanie działania biorę na siebie.',
@@ -341,7 +386,7 @@ export const packageComparison: [string, boolean | string, boolean | string][] =
   ['O firmie, usługi, kontakt, mapa dojazdu', true, true],
   ['Wersja mobilna', true, true],
   ['Rozbudowana oferta / cennik', false, true],
-  ['Formularz z automatyczną odpowiedzią', false, true],
+  ['System Pierwszej Odpowiedzi (formularz z automatycznym potwierdzeniem)', false, true],
   ['Zapis zapytań do arkusza', false, true],
 ];
 
@@ -354,3 +399,36 @@ export const appsUrl = 'https://apps.gerdziokoduje.pl/';
 
 /** Klucz publiczny Turnstile - ustawiany przy buildzie ze zmiennej TURNSTILE_SITE_KEY (patrz astro.config.mjs). Pusty = brak widgetu. */
 export const turnstileSiteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+
+/**
+ * Aplikacje pokazywane na /nauka („Zobacz, co buduję na żywo”).
+ * Źródło prawdy: apps.json w repo gerdziokoduje-apps - po dodaniu tam nowej aplikacji dopisz ją też tutaj.
+ */
+export const liveApps: { name: string; text: string; href: string; icon: string; status: string }[] = [
+  {
+    name: 'Impuls',
+    text: 'Tracker nawyków bez poczucia winy: 3 poziomy wykonania, dni regeneracji i liczniki „dni bez…”. Dane tylko na Twoim telefonie.',
+    href: 'https://apps.gerdziokoduje.pl/impuls/',
+    icon: 'https://apps.gerdziokoduje.pl/impuls/icon-192.png',
+    status: 'wersja testowa',
+  },
+  {
+    name: 'Koszyk',
+    text: 'Wspólna lista zakupów dla rodziny i współlokatorów. Zmiany widać na żywo, nawet w sklepie bez zasięgu.',
+    href: 'https://apps.gerdziokoduje.pl/koszyk/',
+    icon: 'https://apps.gerdziokoduje.pl/koszyk/icon-192.png',
+    status: 'wersja testowa',
+  },
+];
+
+/**
+ * Nauka - lista oczekujących: opcje pola „Co Cię interesuje?”.
+ * UWAGA: ta sama lista jest w functions/api/waitlist.ts (walidacja) - zmieniaj w obu miejscach.
+ */
+export const learnInterests = ['Materiały', 'Kurs', 'Mentoring 1:1'];
+
+export const learnFaq = [
+  { q: 'Czy muszę umieć programować?', a: 'Nie. Zaczynamy od pomysłu, a AI jest Twoim pomocnikiem. Pokazuję, jak z nim pracować, żeby rozumieć, co powstaje.' },
+  { q: 'Kiedy start?', a: 'Termin i cenę podam najpierw osobom z listy oczekujących. Konkretnej daty jeszcze nie ma.' },
+  { q: 'Czy lista jest płatna?', a: 'Nie. Zapis jest darmowy i bez zobowiązań. Wypisujesz się jedną odpowiedzią na maila.' },
+];

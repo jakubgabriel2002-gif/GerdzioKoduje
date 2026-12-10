@@ -5,27 +5,32 @@
  * Nad ofertą pasek miejsc startowych (znika przy oferta.wolneMiejsca = 0). Dane: src/config.ts.
  */
 import SectionHead from '../SectionHead.astro';
-import { packages, formatPrice, formPackageName, oferta, quote } from '../../config';
+import { packages, formatPrice, formPackageName, oferta, promoActive, currentPrice } from '../../config';
 const main = packages.find((p) => p.id === 'strona-firmowa')!;
 const wiz = packages.find((p) => p.id === 'wizytowka')!;
 const care = packages.find((p) => p.id === 'opieka')!;
 const cta = 'Chcę darmowy podgląd';
+const promo = promoActive();
 ---
 <section id="oferta" class="section" aria-labelledby="oferta-title">
   <div class="container">
     <SectionHead title="Pakiety i ceny" id="oferta-title">
-      Najpierw darmowy podgląd strony w {oferta.podgladDni} dni. Płacisz dopiero, gdy Ci się spodoba.
+      Strona firmowa: najpierw darmowy podgląd w {oferta.podgladDni} dni, płacisz dopiero, gdy Ci się spodoba.
     </SectionHead>
 
-    {oferta.wolneMiejsca > 0 && (
-      <p class="label offer__note"><span class="offer__dot" aria-hidden="true"></span>Ceny startowe - zostało {oferta.wolneMiejsca} z {oferta.miejscaStartowe} miejsc</p>
+    {promo && (
+      <p class="label offer__note"><span class="offer__dot" aria-hidden="true"></span>Ceny startowe: zostało {oferta.wolneMiejsca} z {oferta.miejscaStartowe} miejsc</p>
     )}
 
     <div class="offer">
       <article class="main-plan">
         <p class="main-plan__badge">{main.badge}</p>
         <h3 class="main-plan__title">{main.headline}</h3>
-        <p class="main-plan__price"><span>od</span> <strong>{formatPrice(main.price!)}</strong></p>
+        <p class="main-plan__price">
+          <span>od</span> <strong>{formatPrice(currentPrice(main)!)}</strong>
+          {promo && main.promoPrice !== undefined && <s class="price-old"><span class="visually-hidden">zamiast </span>{formatPrice(main.price!)}</s>}
+        </p>
+        {promo && main.promoPrice !== undefined && <p class="price-low">Najniższa cena z 30 dni przed obniżką: {formatPrice(main.price!)}</p>}
         <ul class="effects" role="list">
           {main.effects!.map((e) => <li>{e}</li>)}
         </ul>
@@ -34,9 +39,11 @@ const cta = 'Chcę darmowy podgląd';
 
       <article class="side-plan">
         <h3 class="side-plan__title">{wiz.headline}</h3>
-        <p class="side-plan__name">{wiz.name} <span>od <strong>{formatPrice(wiz.price!)}</strong></span></p>
+        <p class="side-plan__name">{wiz.name} <span>od <strong>{formatPrice(currentPrice(wiz)!)}</strong>{promo && wiz.promoPrice !== undefined && <s class="price-old"><span class="visually-hidden">zamiast </span>{formatPrice(wiz.price!)}</s>}</span></p>
+        {promo && wiz.promoPrice !== undefined && <p class="price-low">Najniższa cena z 30 dni przed obniżką: {formatPrice(wiz.price!)}</p>}
         <p class="side-plan__text">{wiz.summary}</p>
-        <a href="#kontakt" class="plan__cta" data-package={formPackageName(wiz)}>{cta}<span class="visually-hidden">: {wiz.name}</span> <span aria-hidden="true">→</span></a>
+        <p class="side-plan__pay">{wiz.payment} Wizytówki robię bez darmowego podglądu.</p>
+        <a href="#kontakt" class="plan__cta" data-package={formPackageName(wiz)}>{wiz.cta}<span class="visually-hidden">: {wiz.name}</span> <span aria-hidden="true">→</span></a>
       </article>
     </div>
 
@@ -48,8 +55,8 @@ const cta = 'Chcę darmowy podgląd';
       </p>
       <p class="extra">
         <span class="extra__name">Większy projekt?</span>
-        <span class="extra__text">Sklep, rezerwacje online, aplikacja albo integracje - opisz, czego potrzebujesz.</span>
-        <a href="#kontakt" class="extra__link" data-package={quote.package}>Napisz, czego potrzebujesz <span aria-hidden="true">→</span></a>
+        <span class="extra__text">Sklep, rezerwacje online, aplikacja albo integracje.</span>
+        <a href="#wycena" class="extra__link">Projekt indywidualny <span aria-hidden="true">↓</span></a>
       </p>
     </div>
 
@@ -58,7 +65,7 @@ const cta = 'Chcę darmowy podgląd';
       <ul class="promises__list" role="list">
         <li>
           <strong>Podgląd przed płatnością</strong>
-          <span>Pierwszą wersję strony widzisz za darmo w {oferta.podgladDni} dni. Nie podoba się - nic nie płacisz.</span>
+          <span>Pierwszą wersję strony firmowej widzisz za darmo w {oferta.podgladDni} dni. Nie podoba się - nic nie płacisz.</span>
         </li>
         <li>
           <strong>Domena, kod i klienci są Twoje</strong>
@@ -103,6 +110,11 @@ const cta = 'Chcę darmowy podgląd';
   .side-plan__name span { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
   .side-plan__name strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
   .side-plan__text { color: var(--text-muted); max-width: 30rem; }
+  .side-plan__pay { font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.6; color: var(--text-muted); max-width: 30rem; padding-left: 0.75rem; border-left: 1px solid var(--line-strong); }
+  .price-old { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 400; color: var(--text-dim); text-decoration-thickness: 1px; margin-left: 0.15rem; }
+  .side-plan__name .price-old { font-size: 0.85rem; margin-left: 0.5rem; }
+  .price-low { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); margin-top: -0.6rem; }
+  .side-plan .price-low { margin-top: -0.4rem; }
   .plan__cta {
     justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem;
     font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-strong);

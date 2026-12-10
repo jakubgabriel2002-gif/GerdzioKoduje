@@ -4,7 +4,10 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
+import Speed from '../components/home/Speed.astro';
+import System from '../components/home/System.astro';
 import Offer from '../components/home/Offer.astro';
+import Custom from '../components/home/Custom.astro';
 import Portfolio from '../components/home/Portfolio.astro';
 import Process from '../components/home/Process.astro';
 import About from '../components/home/About.astro';
@@ -14,11 +17,14 @@ import { oferta } from '../config';
 ---
 <BaseLayout
   bgLogo
-  title="Strona, która sama odpowiada klientom | Gerdzio Koduje"
-  description={`${oferta.oneLiner} Darmowy podgląd w ${oferta.podgladDni} dni.`}
+  title="System Pierwszej Odpowiedzi dla firm | Gerdzio Koduje"
+  description={`System Pierwszej Odpowiedzi dla firm: klient w kilka sekund dostaje potwierdzenie, a zapytanie zapisuje się u Ciebie w jednym miejscu. Darmowy podgląd w ${oferta.podgladDni} dni.`}
 >
   <Hero />
+  <Speed />
+  <System />
   <Offer />
+  <Custom />
   <Portfolio />
   <Process />
   <About />

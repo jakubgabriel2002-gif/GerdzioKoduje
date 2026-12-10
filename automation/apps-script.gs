@@ -38,10 +38,12 @@ const SHEET_LEADS = 'Leady';
 const SHEET_WAITLIST = 'Lista oczekujących';
 const SHEET_QUOTES = 'Wyceny';
 const SHEET_WITHDRAWALS = 'Odstąpienia';
+const SHEET_PREVIEWS = 'Podglądy';
 const HEADERS = {
   [SHEET_LEADS]: ['data', 'imię', 'firma', 'e-mail', 'telefon', 'branża', 'pakiet', 'strona', 'wiadomość', 'status'],
   [SHEET_WAITLIST]: ['data', 'e-mail', 'cel'],
   [SHEET_WITHDRAWALS]: ['data', 'imię i nazwisko', 'e-mail', 'numer wyceny / zamówienia', 'data zawarcia umowy', 'dodatkowe informacje', 'status'],
+  [SHEET_PREVIEWS]: ['data', 'podgląd', 'kto (kod)', 'zdarzenie', 'urządzenie', 'kraj / miasto'],
   [SHEET_QUOTES]: [
     'numer', 'data', 'imię', 'firma', 'e-mail', 'telefon', 'branża',
     'rodzaj projektu', 'budżet', 'termin startu', 'obecna strona', 'opis',
@@ -87,6 +89,8 @@ function doPost(e) {
       handleWaitlist_(body);
     } else if (body.type === 'withdrawal') {
       handleWithdrawal_(body);
+    } else if (body.type === 'preview-open') {
+      handlePreviewOpen_(body);
     } else {
       return json_({ ok: false, error: 'unknown_type' });
     }
@@ -623,6 +627,22 @@ function handleWithdrawal_(d) {
     replyTo: d.email,
     name: 'Formularz ' + SIGNATURE,
     subject: 'ODSTĄPIENIE od umowy: ' + (d.name || '?') + (d.ref ? ' (' + d.ref + ')' : ''),
+    body: plainRows_(rows) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
+  });
+}
+
+/** Ktoś otworzył prywatny podgląd strony (/podglad/<firma>/) albo próbuje zgadnąć kod. Wpis w arkuszu + mail do właściciela. */
+function handlePreviewOpen_(d) {
+  const when = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm');
+  const events = { open: 'otwarcie podglądu', expired: 'próba wejścia po wygaśnięciu kodu', locked: 'blokada po błędnych kodach' };
+  const event = events[d.event] || 'otwarcie podglądu';
+  const place = [d.country, d.city].filter(String).join(' / ');
+  sheet_(SHEET_PREVIEWS).appendRow([new Date(), safe_(d.slug), safe_(d.who), event, safe_(d.device), safe_(place)]);
+  const rows = [['Podgląd', d.slug], ['Kto (kod)', d.who || '-'], ['Zdarzenie', event], ['Urządzenie', d.device || '-'], ['Skąd', place || '-'], ['Kiedy', when]];
+  sendSafe_({
+    to: OWNER_EMAIL,
+    name: 'Podglądy ' + SIGNATURE,
+    subject: (d.event === 'open' ? 'Otworzył podgląd: ' : 'Podgląd - uwaga: ') + (d.who || d.slug),
     body: plainRows_(rows) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
   });
 }

@@ -97,6 +97,8 @@ const { title, page } = Astro.props;
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--body); -webkit-font-smoothing: antialiased; padding-bottom: 4.5rem; overflow-x: clip; }
   img { display: block; max-width: 100%; height: auto; }
+  /* Podgląd: utrudniamy zapisywanie zdjęć (przytrzymanie na iPhonie, przeciąganie). */
+  img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
   a { color: var(--brown); text-underline-offset: 3px; }
   input, textarea, button { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
@@ -331,6 +333,17 @@ const { title, page } = Astro.props;
   }, { rootMargin: '0px 0px -10% 0px' });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
+
+  // Podgląd: bez menu prawego przycisku, przeciągania zdjęć i skrótów zapisu / źródła / druku.
+  // To tylko utrudnienie - właściwą ochroną jest klucz dostępu na serwerze.
+  const inField = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest('input, textarea, select, [contenteditable]');
+  document.addEventListener('contextmenu', (e) => { if (!inField(e.target)) e.preventDefault(); });
+  document.addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p'].includes(k) && !inField(e.target)) e.preventDefault();
+  });
+  document.querySelectorAll('img').forEach((img) => img.setAttribute('draggable', 'false'));
 
   // Menu na telefonie.
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn');

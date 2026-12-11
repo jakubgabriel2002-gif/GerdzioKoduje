@@ -33,7 +33,7 @@ export const speedStats: { value: string; text: string; source: string }[] = [
  * Wrzuć plik do public/video/ i wpisz ścieżki, np. src: '/video/system.mp4', poster: '/video/system.webp'.
  * Pusty `src` = zamiast odtwarzacza ramka „Nagranie pojawi się wkrótce”.
  */
-export const systemVideo = { src: '', poster: '' };
+export const systemVideo = { src: '/video/system.mp4', poster: '/video/system.webp' };
 
 export const site = {
   brand: 'Gerdzio Koduje',

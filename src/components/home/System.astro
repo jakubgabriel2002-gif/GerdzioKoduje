@@ -26,14 +26,24 @@ const steps = [
     </div>
     <figure class="player">
       {systemVideo.src ? (
-        <video class="player__video" src={systemVideo.src} poster={systemVideo.poster || undefined} controls playsinline preload="metadata"></video>
+        <video
+          class="player__video"
+          src={systemVideo.src}
+          poster={systemVideo.poster || undefined}
+          width="1080"
+          height="1920"
+          controls
+          playsinline
+          preload="metadata"
+          aria-label="Nagranie: jak działa System Pierwszej Odpowiedzi"
+        ></video>
       ) : (
         <div class="player__empty">
           <span class="player__play" aria-hidden="true"></span>
           <p>Nagranie pojawi się wkrótce</p>
         </div>
       )}
-      <figcaption class="player__cap">System Pierwszej Odpowiedzi w 40 sekund</figcaption>
+      <figcaption class="player__cap">Tak działa system: zapytanie, potwierdzenie w kilka sekund, zgłoszenie w jednym miejscu.</figcaption>
     </figure>
   </div>
 </section>
@@ -50,16 +60,16 @@ const steps = [
   .player__video, .player__empty {
     width: min(100%, 20rem); aspect-ratio: 9 / 16; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-raised);
   }
-  .player__video { object-fit: cover; }
+  .player__video { display: block; height: auto; object-fit: cover; background: #000; }
   .player__empty { display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; padding: 1.5rem; }
   .player__empty p { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
   .player__play { width: 3.5rem; height: 3.5rem; border: 1px solid var(--line-strong); border-radius: 50%; position: relative; }
   .player__play::after { content: ''; position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.55rem 0 0.55rem 0.9rem; border-color: transparent transparent transparent var(--accent); }
-  .player__cap { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim); }
+  .player__cap { width: min(100%, 20rem); font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.55; color: var(--text-muted); text-align: center; }
 
   @media (min-width: 64rem) {
     .system { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
     .player { justify-items: end; }
-    .player__cap { justify-self: end; }
+    .player__cap { justify-self: end; text-align: left; }
   }
 </style>

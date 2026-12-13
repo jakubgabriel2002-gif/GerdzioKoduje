@@ -1,8 +1,9 @@
 ---
 import Turnstile from './Turnstile.astro';
 import { learnInterests } from '../../config';
+import { checklistTitle, checklistUrl, checklistPdf } from '../../data/checklista';
 ---
-<form class="form" action="/api/waitlist" method="post" data-enhance data-success="Jesteś na liście! Sprawdź skrzynkę - wysłałem potwierdzenie.">
+<form class="form" action="/api/waitlist" method="post" data-enhance data-success="Jesteś na liście! Twoja darmowa checklista jest poniżej." data-success-reveal="#checklista-gotowa">
   <div class="field">
     <label for="wl-email">E-mail <span class="req" aria-hidden="true">*</span></label>
     <input id="wl-email" name="email" type="email" autocomplete="email" required maxlength="254" />
@@ -25,20 +26,40 @@ import { learnInterests } from '../../config';
   </div>
   <label class="consent">
     <input type="checkbox" name="consent" value="tak" required />
-    <span>Zgadzam się na przetwarzanie mojego e-maila w celu powiadomienia o starcie, zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>. <span class="req" aria-hidden="true">*</span></span>
+    <span>Zgadzam się na przetwarzanie mojego e-maila w celu wysłania darmowej checklisty i powiadomienia o starcie, zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>. <span class="req" aria-hidden="true">*</span></span>
   </label>
   <Turnstile />
   <div class="form__actions">
-    <button class="btn" type="submit">Zapisz mnie</button>
+    <button class="btn" type="submit">Zapisz mnie i daj checklistę</button>
   </div>
   <div class="form__status" role="status" aria-live="polite"></div>
 </form>
+
+<div class="lm-ready" id="checklista-gotowa" hidden>
+  <p class="lm-ready__kicker">Twoja darmowa checklista</p>
+  <p class="lm-ready__title">{checklistTitle}</p>
+  <div class="lm-ready__actions">
+    <a class="btn" href={checklistUrl} data-focus>Otwórz checklistę <span class="btn__arrow" aria-hidden="true">→</span></a>
+    <a class="link-arrow" href={checklistPdf} download>Pobierz PDF <span aria-hidden="true">↓</span></a>
+  </div>
+  <p class="lm-ready__note">Link do checklisty jest też w mailu z potwierdzeniem zapisu.</p>
+</div>
 
 <script>
   import '../../scripts/form';
 </script>
 
 <style>
+  /* po zapisie: blok z linkiem do darmowej checklisty */
+  .lm-ready { display: grid; gap: 0.75rem; padding: 1.1rem 0 0.25rem 1rem; border-left: 2px solid var(--accent); }
+  .lm-ready[hidden] { display: none; }
+  .lm-ready__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
+  .lm-ready__title { font-size: var(--step-1); font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+  .lm-ready__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+  .lm-ready__note { font-size: var(--step--1); color: var(--text-muted); }
+  @media (prefers-reduced-motion: no-preference) { .lm-ready:not([hidden]) { animation: lm-in 0.5s var(--ease-out) both; } }
+  @keyframes lm-in { from { opacity: 0; transform: translateY(6px); } }
+
   /* „Co Cię interesuje?” - przyciski wyboru (pod spodem checkboxy, można zaznaczyć kilka) */
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .chip { position: relative; cursor: pointer; }

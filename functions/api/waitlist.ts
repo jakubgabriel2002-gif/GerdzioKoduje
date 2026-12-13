@@ -10,7 +10,10 @@ import { verifyTurnstile } from '../_lib/turnstile';
 import { forwardToAppsScript } from '../_lib/forward';
 import { respond } from '../_lib/respond';
 
-const SUCCESS = 'Jesteś na liście! Sprawdź skrzynkę - wysłałem potwierdzenie.';
+const SUCCESS = 'Jesteś na liście! Twoja darmowa checklista jest poniżej, a potwierdzenie zapisu wysłałem na maila.';
+/** Bez JS: strona podziękowania z linkiem do checklisty. */
+const THANKS = '/nauka/dziekuje/';
+const ok = (request: Request) => respond(request, true, SUCCESS, 200, THANKS);
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let fields;
@@ -20,7 +23,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return respond(request, false, 'Nie udało się odczytać formularza.');
   }
 
-  if (isBot(fields)) return respond(request, true, SUCCESS);
+  if (isBot(fields)) return ok(request);
 
   let data: Record<string, string>;
   try {
@@ -42,5 +45,5 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!saved.ok) {
     return respond(request, false, 'Nie udało się zapisać. Spróbuj za chwilę.', 502);
   }
-  return respond(request, true, SUCCESS);
+  return ok(request);
 };

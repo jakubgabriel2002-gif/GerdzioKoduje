@@ -15,8 +15,8 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     sitemap({
-      // /dziekuje, /wycena, /odstapienie i kopia /dla-firm (kanoniczny /) to strony techniczne (noindex) - nie trafiają do mapy strony
-      filter: (page) => !page.includes('/dziekuje') && !page.includes('/wycena') && !page.includes('/dla-firm') && !page.includes('/odstapienie') && !page.includes('/podglad'),
+      // /dziekuje (też /nauka/dziekuje), /nauka/checklista, /wycena, /odstapienie i kopia /dla-firm (kanoniczny /) to strony techniczne (noindex) - nie trafiają do mapy strony
+      filter: (page) => !page.includes('/dziekuje') && !page.includes('/nauka/checklista') && !page.includes('/wycena') && !page.includes('/dla-firm') && !page.includes('/odstapienie') && !page.includes('/podglad'),
     }),
   ],
   vite: {

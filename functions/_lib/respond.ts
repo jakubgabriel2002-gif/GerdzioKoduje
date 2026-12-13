@@ -1,9 +1,9 @@
 /**
  * Odpowiedź dopasowana do klienta:
  *  - fetch z JS (Accept: application/json) → JSON { ok, message },
- *  - zwykły POST bez JS → przekierowanie na /dziekuje albo prosta strona błędu.
+ *  - zwykły POST bez JS → przekierowanie na `okLocation` (domyślnie /dziekuje/) albo prosta strona błędu.
  */
-export function respond(request: Request, ok: boolean, message: string, status = ok ? 200 : 400): Response {
+export function respond(request: Request, ok: boolean, message: string, status = ok ? 200 : 400, okLocation = '/dziekuje/'): Response {
   const accept = request.headers.get('accept') ?? '';
   if (accept.includes('application/json')) {
     return new Response(JSON.stringify({ ok, message }), {
@@ -12,7 +12,7 @@ export function respond(request: Request, ok: boolean, message: string, status =
     });
   }
   if (ok) {
-    return new Response(null, { status: 303, headers: { location: '/dziekuje/' } });
+    return new Response(null, { status: 303, headers: { location: okLocation } });
   }
   return new Response(errorPage(message), {
     status,

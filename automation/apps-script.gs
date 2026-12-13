@@ -578,17 +578,25 @@ function respondQuote_(d) {
 function handleWaitlist_(d) {
   sheet_(SHEET_WAITLIST).appendRow([new Date(), safe_(d.email), safe_(d.goal), safe_(d.interests)]);
 
+  // Darmowa checklista dla osób z listy (strona /nauka/checklista i PDF).
+  const checklist = siteUrl_() + '/nauka/checklista/';
+  const checklistPdf = siteUrl_() + '/nauka/checklista-budowania-z-ai.pdf';
   sendSafe_({
     to: d.email,
     replyTo: OWNER_EMAIL,
     name: SIGNATURE,
-    subject: 'Jesteś na liście - ' + SIGNATURE,
+    subject: 'Jesteś na liście + Twoja checklista - ' + SIGNATURE,
     body:
       'Cześć,\n\njesteś na liście, dam znać, gdy ruszymy z materiałami, kursem i mentoringiem.\n\n' +
+      'Obiecana darmowa checklista „Checklista budowania z AI: od pomysłu do działającego projektu”:\n' +
+      checklist + '\nPDF: ' + checklistPdf + '\n\n' +
       'Jeśli zmienisz zdanie, odpowiedz na tego maila - usunę Twój adres.\n\n' + signatureText_(),
     htmlBody: emailHtml_('Jesteś na liście!',
       p_('Cześć,') +
       p_('jesteś na liście, dam znać, gdy ruszymy z <b>materiałami, kursem i mentoringiem</b>.') +
+      p_('Obiecana darmowa checklista: <b>Checklista budowania z AI: od pomysłu do działającego projektu</b>.') +
+      button_('Otwórz checklistę', checklist) +
+      p_('<a href="' + esc_(checklistPdf) + '" style="color:#15803d">Pobierz PDF</a>') +
       p_('Jeśli zmienisz zdanie, odpowiedz na tego maila - usunę Twój adres.')),
   });
 

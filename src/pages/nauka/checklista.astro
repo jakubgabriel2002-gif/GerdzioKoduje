@@ -1,0 +1,129 @@
+---
+/**
+ * /nauka/checklista - darmowa checklista dla osób z listy oczekujących (link po zapisie i w mailu).
+ * Nie jest indeksowana i nie trafia do mapy strony. Odhaczone punkty zapamiętuje przeglądarka (localStorage).
+ * Ten sam widok w wersji do druku służy do wygenerowania PDF: npm run build && npm run checklista.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { checklist, checklistTitle, checklistSubtitle, checklistPdf } from '../../data/checklista';
+import { site } from '../../config';
+const slug = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<BaseLayout
+  title={`${checklistTitle}: ${checklistSubtitle.toLowerCase()} | Gerdzio Koduje`}
+  description="Darmowa checklista dla osób z listy oczekujących Nauki z AI: od pomysłu, przez brief i pracę z AI, po testy, publikację i bezpieczeństwo."
+  noindex
+>
+  <article class="section ck" aria-labelledby="ck-title">
+    <div class="container ck__wrap">
+      <header class="ck__head">
+        <p class="label ck__kicker"><span class="ck__dot" aria-hidden="true"></span>Darmowy materiał · Nauka z AI</p>
+        <h1 id="ck-title">{checklistTitle}: <span class="accent">{checklistSubtitle.toLowerCase()}</span></h1>
+        <p class="ck__lead">Przejdź po kolei przed startem i w trakcie budowy. Działa tak samo dla aplikacji webowej, mobilnej, desktopowej, automatyzacji i agenta AI.<span class="no-print"> Odhaczone punkty zapamięta Twoja przeglądarka.</span></p>
+        <div class="ck__actions no-print">
+          <a class="btn" href={checklistPdf} download>Pobierz PDF <span class="btn__arrow" aria-hidden="true">↓</span></a>
+          <button class="link-arrow ck__print" type="button" data-print>Drukuj <span aria-hidden="true">→</span></button>
+        </div>
+      </header>
+
+      <div class="ck__body">
+        {checklist.map((sec) => {
+          const id = slug(sec.title);
+          return (
+            <section class="ck__sec" aria-labelledby={`ck-${id}`}>
+              <h2 id={`ck-${id}`}>{sec.title}</h2>
+              <p class="ck__sec-lead">{sec.lead}</p>
+              <ul class="ck__list" role="list">
+                {sec.items.map((item, i) => (
+                  <li>
+                    <label class="ck__item">
+                      <input type="checkbox" data-key={`${id}-${i}`} />
+                      <span class="ck__box" aria-hidden="true"></span>
+                      <span class="ck__text">{item}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+
+      <footer class="ck__foot">
+        <p>Masz pytanie do checklisty? Odpisz na maila z potwierdzeniem zapisu, odpowiadam osobiście.</p>
+        <p class="ck__brand"><span class="accent">&lt;/</span>G<span class="accent">&gt;</span> {site.brand} · {site.domain}/nauka</p>
+        <a class="link-arrow no-print" href="/nauka">Wróć do Nauki z AI <span aria-hidden="true">→</span></a>
+      </footer>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  const KEY = 'gk-checklista';
+  let state: Record<string, boolean> = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* brak dostępu do localStorage */ }
+  document.querySelectorAll<HTMLInputElement>('.ck__item input[data-key]').forEach((box) => {
+    box.checked = !!state[box.dataset.key!];
+    box.addEventListener('change', () => {
+      state[box.dataset.key!] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* tryb prywatny */ }
+    });
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .ck__wrap { display: grid; gap: clamp(2rem, 1.5rem + 2vw, 3.5rem); max-width: 60rem; }
+  .ck__head { display: grid; gap: 1.1rem; }
+  .ck__kicker { align-items: center; color: var(--accent); }
+  .ck__dot { width: 6px; height: 6px; background: var(--accent); flex: none; }
+  .ck__head h1 { font-size: clamp(2.2rem, 1.4rem + 3.6vw, 4.25rem); line-height: 1; letter-spacing: var(--track-tight); max-width: 16ch; }
+  .ck__lead { color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; max-width: 40rem; }
+  .ck__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 0.5rem; }
+  .ck__print { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+
+  .ck__body { display: grid; border-top: 1px solid var(--line-strong); }
+  .ck__sec { display: grid; gap: 0.5rem; padding: 2rem 0; border-bottom: 1px solid var(--line); break-inside: avoid-page; }
+  .ck__sec h2 { font-size: var(--step-2); letter-spacing: -0.02em; }
+  .ck__sec-lead { color: var(--text-muted); max-width: 40rem; }
+  .ck__list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; }
+  .ck__item { position: relative; display: grid; grid-template-columns: 1.35rem minmax(0, 1fr); gap: 0.85rem; align-items: start; padding: 0.7rem 0; cursor: pointer; }
+  .ck__item input { position: absolute; opacity: 0; width: 1.35rem; height: 1.35rem; margin: 0.15rem 0 0; cursor: pointer; }
+  .ck__box { width: 1.35rem; height: 1.35rem; margin-top: 0.1rem; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg-input); position: relative; }
+  .ck__box::after { content: ''; position: absolute; left: 0.42rem; top: 0.16rem; width: 0.38rem; height: 0.72rem; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
+  .ck__item input:checked + .ck__box { background: var(--accent); border-color: var(--accent); }
+  .ck__item input:checked + .ck__box::after { opacity: 1; }
+  .ck__item input:checked ~ .ck__text { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+  .ck__item input:focus-visible + .ck__box { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ck__text { line-height: 1.55; max-width: 42rem; }
+
+  .ck__foot { display: grid; gap: 1rem; justify-items: start; color: var(--text-muted); }
+  .ck__brand { font-family: var(--font-mono); font-weight: 800; font-size: 0.85rem; color: var(--text); }
+
+  @media (min-width: 64rem) {
+    .ck__sec { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); column-gap: 3rem; align-items: start; }
+    .ck__sec h2, .ck__sec-lead { grid-column: 1; }
+    .ck__list { grid-column: 2; grid-row: 1 / span 2; margin-top: -0.7rem; }
+  }
+
+  /* Druk i PDF: sama checklista, ciemny motyw marki, bez nagłówka strony, stopki i logo 3D */
+  @media print {
+    @page { size: A4; margin: 14mm 14mm 16mm; background: #09090b; }
+    :global(html), :global(body) { background: var(--bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    :global(.site-header), :global(.site-footer), :global(.skip-link), :global(.bg-logo), .no-print { display: none !important; }
+    /* ziarno tła w PDF zamienia się w ciężki obraz na każdej stronie - w druku bez niego */
+    :global(body)::after { content: none !important; display: none !important; }
+    .ck { padding: 0 !important; }
+    .ck__head h1 { font-size: 30pt; max-width: none; }
+    .ck__lead { font-size: 11.5pt; }
+    .ck__sec { grid-template-columns: 1fr; padding: 14pt 0; }
+    .ck__sec h2 { font-size: 16pt; }
+    .ck__list { grid-column: 1; grid-row: auto; margin-top: 4pt; }
+    .ck__item { padding: 4pt 0; }
+    .ck__text, .ck__sec-lead { font-size: 10.5pt; }
+    .ck__item input:checked ~ .ck__text { text-decoration: none; color: var(--text); }
+    .ck__item input:checked + .ck__box { background: var(--bg-input); border-color: var(--line-strong); }
+    .ck__item input:checked + .ck__box::after { opacity: 0; }
+  }
+</style>

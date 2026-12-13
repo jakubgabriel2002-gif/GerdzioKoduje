@@ -34,6 +34,13 @@ function enhance(form: HTMLFormElement) {
         show('success', data.message || form.dataset.success || 'Wysłano.');
         form.reset();
         sent = true;
+        // np. zapis na listę Nauki: po sukcesie odsłania blok z linkiem do darmowej checklisty
+        const reveal = form.dataset.successReveal ? document.querySelector<HTMLElement>(form.dataset.successReveal) : null;
+        if (reveal) {
+          reveal.hidden = false;
+          reveal.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true });
+          reveal.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
       } else {
         show('error', data.message || 'Coś poszło nie tak. Spróbuj ponownie za chwilę.');
       }

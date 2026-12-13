@@ -4,14 +4,18 @@ import WaitlistForm from '../components/forms/WaitlistForm.astro';
 import LogoAnchor from '../components/LogoAnchor.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { liveApps, learnFaq, social } from '../config';
+import { checklist, checklistTitle, checklistSubtitle } from '../data/checklista';
 
+/** Tematy nauki - przykłady, nie zamknięta lista. */
+const topics = ['Aplikacje webowe', 'Aplikacje mobilne', 'Aplikacje desktopowe', 'Automatyzacje', 'Agenci AI w biznesie', 'Strony firmowe'];
 const builds = [
-  { title: 'Własną aplikację w przeglądarce', text: 'Działa na telefonie i komputerze, da się ją dodać do ekranu jak zwykłą aplikację. Bez sklepu z aplikacjami.' },
-  { title: 'Stronę firmową z formularzem i automatyczną odpowiedzią', text: 'Klient wysyła zapytanie, od razu dostaje potwierdzenie, a zgłoszenie zapisuje się w arkuszu.' },
-  { title: 'Projekt opublikowany pod własnym linkiem', text: 'Nie zostaje na Twoim komputerze. Wysyłasz link i każdy może go otworzyć.' },
+  { title: 'Własną aplikację: webową, mobilną albo desktopową', text: 'Od pomysłu do działającej wersji, którą otworzysz w przeglądarce, na telefonie albo na komputerze. Rodzaj wybierasz pod problem, nie odwrotnie.' },
+  { title: 'Automatyzację zapytań dla firmy', text: 'Formularz, automatyczne potwierdzenie dla klienta w kilka sekund i wszystkie zgłoszenia w jednym arkuszu.' },
+  { title: 'Agenta AI, który pomaga w biznesie', text: 'Czat pomocniczy dla klientów albo zespołu, zadania wykonywane cyklicznie i szkice odpowiedzi, które czekają na Twoją akceptację.' },
+  { title: 'Projekt opublikowany pod własnym linkiem', text: 'Nie zostaje na Twoim komputerze. Wysyłasz link i każdy może z niego skorzystać.' },
 ];
 const forYes = [
-  'Chcesz zbudować własny projekt z AI, a nie tylko o tym czytać.',
+  'Chcesz zbudować własny projekt z AI: aplikację, automatyzację albo agenta, a nie tylko o tym czytać.',
   'Masz pomysł albo chcesz go znaleźć i masz czas, żeby nad nim posiedzieć.',
   'Nie umiesz programować, ale chcesz rozumieć, co powstaje.',
 ];
@@ -27,30 +31,34 @@ const faqLd = JSON.stringify({
 });
 
 const plans = [
-  { title: 'Materiały', text: 'Poradniki i nagrania: od pomysłu do działającej aplikacji, krok po kroku, z AI jako pomocnikiem.' },
-  { title: 'Kurs', text: 'Uporządkowana ścieżka, w której budujesz własny projekt - nie kolejną listę zadań z tutoriala.' },
+  { title: 'Materiały', text: 'Poradniki i nagrania krok po kroku: aplikacje, automatyzacje, agenci AI i strony, z AI jako pomocnikiem.' },
+  { title: 'Kurs', text: 'Uporządkowana ścieżka, w której budujesz własny projekt, a nie kolejną listę zadań z tutoriala.' },
   { title: 'Mentoring 1:1', text: 'Spotkania, na których razem przechodzimy przez Twój projekt: kod, decyzje i blokady.' },
 ];
 ---
 <BaseLayout
   bgLogo
-  title="Nauka - buduj aplikacje z AI | Gerdzio Koduje"
-  description="Uczę budować aplikacje z AI. Materiały, kurs i mentoring 1:1 - startujemy wkrótce. Zapisz się na listę oczekujących."
+  title="Nauka z AI - aplikacje, automatyzacje, agenci AI | Gerdzio Koduje"
+  description="Uczę budować z AI: aplikacje webowe, mobilne i desktopowe, automatyzacje i agentów AI w biznesie. Zapisz się na listę oczekujących i odbierz darmową checklistę."
 >
   <section class="nauka-hero" aria-labelledby="nauka-title">
     <div class="container nauka-hero__grid">
       <div class="nauka-hero__copy">
         <LogoAnchor class="nauka-hero__logo" />
         <p class="status"><span class="status__dot" aria-hidden="true"></span>Zapisy na listę oczekujących</p>
-        <h1 id="nauka-title">Uczę budować aplikacje z AI. <span class="accent">Startujemy wkrótce.</span></h1>
-        <p class="lead">Pokazuję, jak z pomysłu zrobić działającą aplikację - z AI jako pomocnikiem, bez magii i bez ściemy.</p>
+        <h1 id="nauka-title">Uczę budować z&nbsp;AI. <span class="accent">Nie tylko strony.</span></h1>
+        <p class="lead">AI i programowanie od pomysłu do działającego projektu. Pokazuję, jak budować z AI jako pomocnikiem, bez magii i bez ściemy.</p>
+        <ul class="topics" role="list" aria-label="Tematy">
+          {topics.map((t) => <li>{t}</li>)}
+          <li class="topics__more">i kolejne tematy</li>
+        </ul>
       </div>
 
       <div class="form-card waitlist-card" id="zapisy">
-        <h2 class="waitlist-card__title">Zapisz się</h2>
-        <p class="muted">Zostaw maila - dam znać jako pierwszy, gdy ruszymy.</p>
+        <h2 class="waitlist-card__title">Zapisz się i odbierz checklistę</h2>
+        <p class="muted">Po zapisie dostajesz darmową checklistę: <strong class="waitlist-card__lm">{checklistTitle}: {checklistSubtitle.toLowerCase()}</strong>. Dam też znać jako pierwszy, gdy ruszymy.</p>
         <WaitlistForm />
-        <p class="dim small">Bez spamu. Wypisać się możesz w każdej chwili.</p>
+        <p class="dim small">Bez spamu. Wypiszesz się w każdej chwili jedną odpowiedzią na maila.</p>
       </div>
     </div>
   </section>
@@ -58,13 +66,32 @@ const plans = [
   <section class="section" aria-labelledby="co-zbudujesz">
     <div class="container">
       <SectionHead title="Co zbudujesz" id="co-zbudujesz">
-        Konkretne efekty, które zostają z Tobą. Bez obietnic zarobku.
+        Przykłady projektów, nie zamknięta lista. Konkretne efekty, które zostają z Tobą, bez obietnic zarobku.
       </SectionHead>
       <ul class="builds" role="list">
         {builds.map((b) => (
           <li class="build">
             <h3>{b.title}</h3>
             <p class="muted">{b.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="checklista" aria-labelledby="checklista-title">
+    <div class="container lm">
+      <div class="lm__intro">
+        <SectionHead title="Darmowa checklista na start" id="checklista-title">
+          {checklistTitle}: {checklistSubtitle.toLowerCase()}. Krótko i praktycznie, dla każdego rodzaju projektu. Dostajesz ją od razu po zapisie, na stronie i w PDF.
+        </SectionHead>
+        <a class="btn" href="#zapisy">Zapisz się i odbierz checklistę <span class="btn__arrow" aria-hidden="true">↑</span></a>
+      </div>
+      <ul class="lm__list" role="list">
+        {checklist.map((c) => (
+          <li>
+            <h3>{c.title}</h3>
+            <p class="muted">{c.lead}</p>
           </li>
         ))}
       </ul>
@@ -94,16 +121,17 @@ const plans = [
   <section class="section" aria-labelledby="co-bedzie">
     <div class="container">
       <SectionHead title="Co będzie" id="co-bedzie">
-        Trzy sposoby nauki - wybierzesz ten, który pasuje do Ciebie.
+        Trzy formy nauki, wybierzesz tę, która pasuje do Ciebie. Ceny i terminu jeszcze nie ma: najpierw poznają je osoby z listy oczekujących.
       </SectionHead>
-      <ol class="plans-list" role="list">
+      <ul class="plans-list" role="list">
         {plans.map((p) => (
           <li class="lplan">
             <h3>{p.title}</h3>
             <p class="muted">{p.text}</p>
           </li>
         ))}
-      </ol>
+      </ul>
+      <a class="link-arrow plans-cta" href="#zapisy">Zapisz się na listę oczekujących <span aria-hidden="true">↑</span></a>
     </div>
   </section>
 
@@ -174,6 +202,21 @@ const plans = [
   .lead { margin-top: 1.25rem; max-width: 34rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.6; }
   .waitlist-card { display: grid; gap: 1rem; }
   .waitlist-card__title { font-size: var(--step-2); }
+  .waitlist-card__lm { color: var(--text); font-weight: 600; }
+  /* tematy nauki: linijka mono na liniach, bez pigułek */
+  .topics { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0; max-width: 36rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text); }
+  .topics li:not(:last-child)::after { content: '/'; margin: 0 0.6rem; color: var(--accent); }
+  .topics__more { color: var(--text-dim); }
+  /* checklista: lista rozdziałów na liniach, bez numerów */
+  .lm { display: grid; gap: 2rem; }
+  .lm__intro { display: grid; gap: 1.5rem; justify-items: start; align-content: start; }
+  .lm__intro :global(.section-head) { margin-bottom: 0; }
+  .lm__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); }
+  .lm__list li { position: relative; display: grid; gap: 0.3rem; padding: 1.1rem 0 1.1rem 1.9rem; border-bottom: 1px solid var(--line); }
+  .lm__list li::before { content: ''; position: absolute; left: 0; top: 1.4rem; width: 1rem; height: 1rem; border: 1px solid var(--accent-line); border-radius: 3px; }
+  .lm__list h3 { font-size: var(--step-1); font-weight: 700; letter-spacing: -0.015em; }
+  .lm__list p { font-size: var(--step--1); max-width: 34rem; }
+  .plans-cta { margin-top: 2rem; }
   .small { font-size: var(--step--1); }
   .plans-list { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
   .lplan { display: grid; gap: 0.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
@@ -188,7 +231,7 @@ const plans = [
     }
   /* Co zbudujesz: lista na liniach, znacznik zamiast numeru */
   .builds { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); }
-  .build { position: relative; display: grid; gap: 0.45rem; padding: 1.5rem 0 1.5rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .build { position: relative; display: grid; gap: 0.45rem; align-content: start; padding: 1.5rem 0 1.5rem 1.5rem; border-bottom: 1px solid var(--line); }
   .build::before { content: ''; position: absolute; left: 0; top: 2.05rem; width: 6px; height: 6px; background: var(--accent); }
   .build h3 { font-size: var(--step-2); max-width: 26ch; }
   .build p { max-width: 36rem; }
@@ -239,10 +282,13 @@ const plans = [
   .nauka-end .for-business { margin-top: 0; }
 
   @media (min-width: 64rem) {
-    .builds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .build { padding: 2rem 2rem 2.5rem 1.5rem; border-bottom: 0; border-right: 1px solid var(--line); }
-    .build:last-child { border-right: 0; }
-    .builds { border-bottom: 1px solid var(--line); }
+    .lm { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4rem; align-items: start; }
+    .lm__intro { position: sticky; top: calc(var(--header-h) + 2rem); }
+    .builds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .build { padding: 2rem 2.5rem 2.25rem 1.5rem; }
+    .build:nth-child(odd) { border-right: 1px solid var(--line); }
+    .build:nth-child(even) { padding-left: 3rem; }
+    .build:nth-child(even)::before { left: 1.5rem; }
     .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .app + .app .app__link { padding-left: 2rem; }
     .app:first-child { border-right: 1px solid var(--line); }

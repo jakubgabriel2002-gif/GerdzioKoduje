@@ -428,7 +428,9 @@ export const liveApps: { name: string; text: string; href: string; icon: string;
 export const learnInterests = ['Materiały', 'Kurs', 'Mentoring 1:1'];
 
 export const learnFaq = [
+  { q: 'Czy to tylko o stronach internetowych?', a: 'Nie. Strony firmowe to jeden z tematów. Uczę budować z AI aplikacje webowe, mobilne i desktopowe, automatyzacje i agentów AI w biznesie, a tematów będzie więcej.' },
   { q: 'Czy muszę umieć programować?', a: 'Nie. Zaczynamy od pomysłu, a AI jest Twoim pomocnikiem. Pokazuję, jak z nim pracować, żeby rozumieć, co powstaje.' },
+  { q: 'Co dostanę po zapisie?', a: 'Od razu darmową checklistę budowania z AI: na stronie i w PDF, link przychodzi też mailem. Potem dam znać, gdy ruszą materiały, kurs i mentoring.' },
   { q: 'Kiedy start?', a: 'Termin i cenę podam najpierw osobom z listy oczekujących. Konkretnej daty jeszcze nie ma.' },
   { q: 'Czy lista jest płatna?', a: 'Nie. Zapis jest darmowy i bez zobowiązań. Wypisujesz się jedną odpowiedzią na maila.' },
 ];

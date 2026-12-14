@@ -8,7 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { site, terms } from '../config';
 ---
-<BaseLayout title="Regulamin usług | Gerdzio Koduje" description="Zasady świadczenia usług Gerdzio Koduje: zamówienie, wycena, płatności, realizacja, prawa autorskie, odstąpienie i reklamacje.">
+<BaseLayout title="Regulamin usług | Gerdzio Koduje" description="Zasady świadczenia usług Gerdzio Koduje: strony, aplikacje i agent AI dla firm - zamówienie, płatności, realizacja, prawa autorskie, odstąpienie i reklamacje.">
   <section class="section">
     <div class="container prose">
       <h1>Regulamin świadczenia usług</h1>
@@ -25,8 +25,8 @@ import { site, terms } from '../config';
 
       <h2>§ 2. Rodzaje usług</h2>
       <ol>
-        <li>Usługodawca projektuje i wykonuje strony internetowe oraz aplikacje (w tym pakiety „Wizytówka”, „Strona firmowa” i projekty wyceniane indywidualnie), a także świadczy usługę stałej opieki nad stroną („Opieka”).</li>
-        <li>Ceny podane w Serwisie są cenami „od” i nie stanowią oferty w rozumieniu Kodeksu cywilnego. Wiążąca jest wyłącznie Wycena.</li>
+        <li>Usługodawca projektuje i wykonuje strony internetowe oraz aplikacje (w tym pakiety „Wizytówka”, „Strona firmowa” i projekty wyceniane indywidualnie), a także świadczy usługę stałej opieki nad stroną („Opieka”) oraz usługi związane z agentem AI dla firm (§ 9).</li>
+        <li>Ceny stron i aplikacji podane w Serwisie są cenami „od” i nie stanowią oferty w rozumieniu Kodeksu cywilnego. Wiążąca jest wyłącznie Wycena.</li>
         <li>Usługodawca nie jest płatnikiem VAT. Ceny w Wycenie są kwotami ostatecznymi do zapłaty.</li>
       </ol>
 
@@ -77,7 +77,22 @@ import { site, terms } from '../config';
         <li>Opieka jest zawierana na czas nieokreślony. Każda ze stron może ją wypowiedzieć e-mailem ze skutkiem na koniec bieżącego okresu rozliczeniowego (miesiąca). Po zakończeniu Opieki strona, domena i przeniesione prawa zostają przy Kliencie.</li>
       </ol>
 
-      <h2>§ 9. Odstąpienie od umowy (Konsumenci)</h2>
+      <h2>§ 9. Agent AI dla firm</h2>
+      <ol>
+        <li><strong>Na czym polega usługa.</strong> Agent AI przygotowuje szkice odpowiedzi na zapytania klientów firmy Klienta (np. o cenę lub termin). Agent nie wysyła odpowiedzi samodzielnie. Każdy szkic Klient czyta, w razie potrzeby poprawia, zatwierdza i wysyła sam.</li>
+        <li><strong>Odpowiedzialność za treść.</strong> Za treść odpowiedzi wysłanych do klientów odpowiada Klient (właściciel firmy). Usługodawca nie odpowiada za szkic, który Klient zatwierdził i wysłał.</li>
+        <li><strong>Diagnoza</strong> to bezpłatna rozmowa (ok. 20 minut) online lub telefoniczna. Usługodawca sprawdza na niej, ile zapytań otrzymuje Klient i skąd przychodzą, ocenia, czy pilotaż ma sens, oraz podaje koszt konta Muse. Diagnoza nie zobowiązuje Klienta do zamówienia.</li>
+        <li><strong>Pilotaż</strong> trwa 7 dni. Klient przekazuje przykładowe zapytania swoich klientów w formie zanonimizowanej, czyli bez imion, nazwisk, numerów telefonów, adresów e-mail, adresów i innych danych osobowych. Usługodawca przygotowuje szkice odpowiedzi na swoim ustawieniu, bez zakładania konta Klienta, a Klient ocenia każdy szkic jako użyteczny albo nieużyteczny. Klient nie przekazuje w pilotażu danych osobowych swoich klientów. Jeśli w przekazanych materiałach znajdą się takie dane, Usługodawca je usuwa i nie wykorzystuje ich.</li>
+        <li><strong>Zwrot za pilotaż.</strong> Jeśli w pilotażu powstało co najmniej 20 szkiców, a użytecznych jest mniej niż 70% z nich, Usługodawca zwraca całą opłatę za pilotaż w ciągu 14 dni, tą samą metodą płatności, którą wpłacono pieniądze.</li>
+        <li><strong>Pilotaż a wdrożenie.</strong> Jeśli Klient zamówi wdrożenie, opłata za pilotaż jest zaliczana na poczet ceny wdrożenia.</li>
+        <li><strong>Wdrożenie</strong> obejmuje konfigurację agenta na koncie Muse Klienta, przygotowanie bazy wiedzy o firmie i szablonów szkiców odpowiedzi, wyłączenie trenowania na rozmowach Klienta (jeśli usługa Muse na to pozwala), szkolenie z pisemną instrukcją oraz 2 spotkania zdalne. Szczegółowy zakres Usługodawca potwierdza e-mailem przed rozpoczęciem prac.</li>
+        <li><strong>Konto Muse.</strong> Konto zakłada się dopiero przy wdrożeniu. Należy ono do Klienta, który płaci za nie bezpośrednio dostawcy, nie Usługodawcy: plan darmowy z limitem albo plan Power w cenie 20 USD miesięcznie. Kwota w złotych zależy od kursu. Usługodawca nie odpowiada za cenę, zmiany warunków ani przerwy w działaniu usługi Muse. Klient może w każdej chwili odebrać Usługodawcy dostęp do konta.</li>
+        <li><strong>Opieka</strong> obejmuje do 1 godziny pracy w miesiącu: zmiany w bazie wiedzy i szablonach (np. po zmianie cen, usług lub terminów) oraz pomoc, gdy agent nie działa prawidłowo. Opieka jest zawierana na czas nieokreślony. Każda ze stron może ją wypowiedzieć e-mailem ze skutkiem na koniec bieżącego miesiąca.</li>
+        <li><strong>Ceny i płatności.</strong> Ceny usług agenta AI podane w Serwisie są cenami końcowymi. Ceny oznaczone jako ceny dla pierwszych firm obowiązują do wyczerpania wskazanej liczby miejsc. Pilotaż jest płatny z góry. Wdrożenie jest płatne w dwóch częściach: 50% po akceptacji zakresu i 50% po skonfigurowaniu agenta. Opieka jest płatna z góry za każdy miesiąc. § 4 ust. 1 nie dotyczy usług agenta AI.</li>
+        <li><strong>VAT i potwierdzenie.</strong> Usługodawca prowadzi działalność nierejestrowaną i nie jest płatnikiem VAT, więc podane ceny są kwotami ostatecznymi. Umowa zostaje zawarta, gdy Usługodawca potwierdzi zamówienie e-mailem. Potwierdzenie zakupu z kwotą i zakresem usługi Klient otrzymuje e-mailem.</li>
+      </ol>
+
+      <h2>§ 10. Odstąpienie od umowy (Konsumenci)</h2>
       <ol>
         <li>Konsument może odstąpić od umowy zawartej na odległość w terminie <strong>14 dni</strong> od jej zawarcia, bez podawania przyczyny, wysyłając oświadczenie e-mailem na adres Usługodawcy albo przez formularz na stronie <a href="/odstapienie">Odstąpienie od umowy</a>.</li>
         <li>Jeśli Konsument zażądał rozpoczęcia prac przed upływem tego terminu (zaznaczając to przy akceptacji Wyceny), a następnie odstąpi od umowy, zapłaci za usługi wykonane do chwili odstąpienia - proporcjonalnie do zakresu wykonanych prac. Pozostałą część wpłaconej kwoty Usługodawca zwraca w ciągu 14 dni, tą samą metodą płatności.</li>
@@ -85,7 +100,7 @@ import { site, terms } from '../config';
         <li>Klienci niebędący Konsumentami mogą zrezygnować z zamówienia w każdym czasie; Usługodawca zachowuje wtedy wynagrodzenie za prace wykonane do dnia rezygnacji (rozliczane z zaliczki), a nadwyżkę zaliczki zwraca.</li>
       </ol>
 
-      <h2>§ 10. Reklamacje</h2>
+      <h2>§ 11. Reklamacje</h2>
       <ol>
         <li>Reklamacje można składać e-mailem, opisując problem.</li>
         <li>Usługodawca odpowiada na reklamację w ciągu <strong>14 dni</strong>. Brak odpowiedzi w tym terminie oznacza uznanie reklamacji.</li>
@@ -93,17 +108,17 @@ import { site, terms } from '../config';
         <li>Konsument może skorzystać z pozasądowych sposobów rozpatrywania sporów, m.in. pomocy miejskiego lub powiatowego rzecznika konsumentów oraz wojewódzkiego inspektoratu Inspekcji Handlowej.</li>
       </ol>
 
-      <h2>§ 11. Odpowiedzialność</h2>
+      <h2>§ 12. Odpowiedzialność</h2>
       <ol>
         <li>Usługodawca nie odpowiada za treści i materiały dostarczone przez Klienta ani za zmiany wprowadzone w stronie przez Klienta lub osoby trzecie.</li>
         <li>Usługodawca nie odpowiada za przerwy w działaniu usług zewnętrznych (np. hostingu, rejestratora domeny, Google, Cloudflare, Stripe), na które nie ma wpływu.</li>
         <li>Wobec Klientów niebędących Konsumentami odpowiedzialność Usługodawcy jest ograniczona do wysokości wynagrodzenia otrzymanego z danej umowy. Ograniczenie nie dotyczy szkód wyrządzonych umyślnie.</li>
       </ol>
 
-      <h2>§ 12. Dane osobowe</h2>
+      <h2>§ 13. Dane osobowe</h2>
       <p>Zasady przetwarzania danych osobowych opisuje <a href="/polityka-prywatnosci">Polityka prywatności</a>.</p>
 
-      <h2>§ 13. Postanowienia końcowe</h2>
+      <h2>§ 14. Postanowienia końcowe</h2>
       <ol>
         <li>Regulamin jest dostępny bezpłatnie w Serwisie pod adresem {site.domain}/regulamin w formie umożliwiającej jego pobranie i zapisanie.</li>
         <li>Zmiany Regulaminu nie dotyczą umów zawartych przed ich wprowadzeniem.</li>

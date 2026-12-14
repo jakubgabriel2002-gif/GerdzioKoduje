@@ -51,7 +51,7 @@ export const site = {
 };
 
 /** Regulamin usług - data wersji (zmień przy każdej zmianie treści /regulamin). */
-export const terms = { updated: '9 grudnia 2026 r.', version: '2026-12-09' };
+export const terms = { updated: '14 grudnia 2026 r.', version: '2026-12-14' };
 
 export const social = {
   // zmienić na @gerdziokoduje ok. 14.12.2026
@@ -103,8 +103,11 @@ export const agent = {
   minSzkicow: 20,
   pilotDni: 7,
   diagnozaMin: 20,
-  /** Miesięczny koszt konta Muse po stronie klienta. Pusty = „podam na diagnozie” (uzupełnij, gdy znasz kwotę). */
-  kontoMuse: '',
+  /**
+   * Konto Muse po stronie klienta (zakładane dopiero przy wdrożeniu; pilotaż robię na moim ustawieniu).
+   * Cena w USD - nie przeliczaj na zł, bo zależy od kursu.
+   */
+  kontoMuse: 'plan darmowy z limitem albo Power 20 USD miesięcznie',
 };
 
 export type AgentPlan = {
@@ -134,6 +137,7 @@ export const agentPlans: AgentPlan[] = [
     lead: `${agent.pilotDni} dni na zanonimizowanych zapytaniach. Widzisz szkice, zanim cokolwiek wdrożysz.`,
     features: [
       'tylko zanonimizowane zapytania, bez danych osobowych Twoich klientów',
+      'bez zakładania konta - pilotaż robię na moim ustawieniu',
       'szkice odpowiedzi do Twojej oceny',
       'kwota zaliczana na poczet wdrożenia',
       `zwrot pieniędzy, jeśli przydatnych szkiców jest mniej niż ${agent.progZwrotu}% (przy co najmniej ${agent.minSzkicow} szkicach)`,
@@ -146,7 +150,7 @@ export const agentPlans: AgentPlan[] = [
     standard: 3499,
     lead: 'Agent na Twoim koncie, nauczony Twojej firmy. Ty zatwierdzasz każdą odpowiedź.',
     features: [
-      'konfiguracja na Twoim koncie',
+      'konfiguracja na Twoim koncie Muse',
       'baza wiedzy o Twojej firmie',
       'szablony szkiców odpowiedzi',
       'wyłączone trenowanie na Twoich rozmowach',
@@ -175,7 +179,7 @@ export const agentFaq = [
   },
   {
     q: 'Czy muszę mieć konto?',
-    a: `Do pilotażu nie. We wdrożeniu agent działa na Twoim koncie Muse - jego koszt jest po Twojej stronie${agent.kontoMuse ? ` (${agent.kontoMuse})` : ' i podam go dokładnie na diagnozie'}. Zakładam je razem z Tobą.`,
+    a: `Do pilotażu nie. Pilotaż robię na zanonimizowanych zapytaniach Twojej firmy na moim ustawieniu, a Ty oceniasz szkice. Konto Muse zakładamy razem dopiero przy wdrożeniu. Jego koszt jest po Twojej stronie: ${agent.kontoMuse}. Dokładny koszt potwierdzam na diagnozie.`,
   },
   {
     q: 'Co z danymi klientów?',

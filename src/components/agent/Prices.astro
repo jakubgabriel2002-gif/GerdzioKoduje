@@ -9,9 +9,7 @@ interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
 const promo = agentPromo();
 const price = (p: (typeof agentPlans)[number]) => (promo && p.startowa !== undefined ? p.startowa : p.standard);
-const museNote = agent.kontoMuse
-  ? `Koszt konta Muse jest po Twojej stronie: ${agent.kontoMuse}. Płacisz go bezpośrednio, nie mnie.`
-  : 'Koszt konta Muse jest po Twojej stronie i płacisz go bezpośrednio, nie mnie. Dokładną kwotę podam na diagnozie, zanim cokolwiek zamówisz.';
+const museNote = `Konto Muse jest po Twojej stronie (dopiero przy wdrożeniu): ${agent.kontoMuse}. Płacisz za nie bezpośrednio, nie mnie. Dokładny koszt potwierdzam na diagnozie.`;
 ---
 <div class:list={['prices', { 'prices--compact': compact }]}>
   {promo && (

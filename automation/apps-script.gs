@@ -123,7 +123,7 @@ function handleLead_(d) {
   // Wizytówki robię bez darmowego podglądu - inny pierwszy akapit potwierdzenia.
   const noPreview = d.package === 'Wizytówka';
   if (isAgent) {
-    const agentLine = 'Odezwę się w ciągu 24 h, żeby umówić bezpłatną diagnozę (20 minut). Sprawdzimy, czy agent, który przygotowuje szkice odpowiedzi do Twojej akceptacji, ma sens w Twojej firmie.';
+    const agentLine = 'Odpiszę mailem w ciągu 24 h w dni robocze, żeby ustalić termin bezpłatnej diagnozy (20 minut rozmowy online). Sprawdzimy, czy agent, który przygotowuje szkice odpowiedzi do Twojej akceptacji, ma sens w Twojej firmie.';
     const agentNote = 'Nie wysyłaj mi teraz prawdziwych wiadomości od klientów. Do pilotażu wystarczą zapytania bez imion, nazwisk, telefonów i adresów.';
     sendSafe_({
       to: d.email,

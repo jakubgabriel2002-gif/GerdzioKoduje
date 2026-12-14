@@ -18,9 +18,11 @@ Na podstawie audytu „Eliminacja AI Slop i architektura autorskiego web designu
   numery „01 — Dla firm”, „A — Pakiet”, numerowane kolumny w listach. Nie dodawać ich w żadnej formie.
 
 ### Wymagane
-- **Tokeny przed widokami.** Strona marki: `src/styles/tokens.css` — baza `#09090b`, jedna powierzchnia,
-  ciepła biel `#f4f4ef`, linie 1 px `rgba(255,255,255,.08)` / `.16`, JEDEN akcent `#22e07a` tylko do akcji
-  i kluczowych detali.
+- **Tokeny przed widokami.** Strona marki: `src/styles/tokens.css` — czerń `#0b0b0c`, jasny `#f5f5f2`,
+  JEDEN akcent `#22e07a` tylko na głównym przycisku, cenach i ważnych liczbach (tekst na zielonym zawsze czarny).
+- **Rytm sekcji (home i /agent):** sekcje na zmianę `tone-dark` (#0b0b0c) i `tone-light` (#f5f5f2), hero ciemne.
+  Karty (`.card`): na czerni cienka zielona ramka, na jasnym białe z szarą ramką. Przejścia: prosta krawędź albo
+  cienka zielona linia — bez gradientów i fal. Formularz diagnozy jako jasna karta na czerni.
 - **Siatka i krawędzie:** struktura z linii 1 px (hairline), asymetryczne układy, moduły z linią u góry
   zamiast pudełek. Promienie małe (4–8 px).
 - **Typografia:** kontrast skali — hero `--display: clamp(2.8rem, …, 6.5rem)`, tracking `-0.035em`, zwarta

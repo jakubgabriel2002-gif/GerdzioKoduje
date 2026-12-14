@@ -3,7 +3,7 @@
 import Turnstile from './Turnstile.astro';
 import { agent, diagnozaSources, diagnozaVolumes } from '../../config';
 ---
-<form class="form" action="/api/diagnoza" method="post" data-enhance data-success={`Dzięki! Zgłoszenie dotarło. Odezwę się w ciągu 24 h, żeby umówić diagnozę (${agent.diagnozaMin} minut).`}>
+<form class="form" action="/api/diagnoza" method="post" data-enhance data-success={`Dzięki! Zgłoszenie dotarło. Odpiszę mailem w ciągu 24 h w dni robocze, żeby ustalić termin diagnozy (${agent.diagnozaMin} minut online).`}>
   <div class="form__row form__row--2">
     <div class="field">
       <label for="dg-company">Firma <span class="req" aria-hidden="true">*</span></label>

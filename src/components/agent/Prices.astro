@@ -9,20 +9,20 @@ interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
 const promo = agentPromo();
 const price = (p: (typeof agentPlans)[number]) => (promo && p.startowa !== undefined ? p.startowa : p.standard);
-const museNote = `Konto Muse jest po Twojej stronie (dopiero przy wdrożeniu): ${agent.kontoMuse}. Płacisz za nie bezpośrednio, nie mnie. Dokładny koszt potwierdzam na diagnozie.`;
+const museNote = `Koszt konta Muse jest po Twojej stronie (konto zakładamy dopiero przy wdrożeniu): ${agent.kontoMuse}. Płacisz za nie bezpośrednio, nie mnie. Dokładny koszt podaję na diagnozie.`;
 ---
 <div class:list={['prices', { 'prices--compact': compact }]}>
   {promo && (
-    <p class="label prices__note"><span class="prices__mark" aria-hidden="true"></span>Ceny dla pierwszych {agent.miejscaStartowe} firm: zostało {agent.wolneMiejsca} z {agent.miejscaStartowe}</p>
+    <p class="label prices__note">Ceny dla pierwszych {agent.miejscaStartowe} firm: zostało {agent.wolneMiejsca} z {agent.miejscaStartowe}</p>
   )}
   <ul class="prices__list" role="list" data-reveal-auto>
     {agentPlans.map((p) => (
-      <li class:list={['plan', `plan--${p.id}`]}>
+      <li class:list={['plan', 'card', `plan--${p.id}`]}>
         <div class="plan__head">
           <h3 class="plan__name">{p.name}{p.id === 'pilotaz' && <span class="plan__dim"> {agent.pilotDni} dni</span>}</h3>
           <p class="plan__price">
-            <strong>{formatPrice(price(p))}</strong>{p.period && <span class="plan__period">{p.period}</span>}
-            {p.id === 'diagnoza' && <span class="plan__after">{agent.diagnozaMin} minut</span>}
+            <strong class="price-hl">{formatPrice(price(p))}</strong>{p.period && <span class="plan__period">{p.period}</span>}
+            {p.id === 'diagnoza' && <span class="plan__after">{agent.diagnozaMin} minut online</span>}
             {promo && p.startowa !== undefined && (
               <span class="plan__after">potem {formatPrice(p.standard)}{p.period ?? ''}</span>
             )}
@@ -44,26 +44,27 @@ const museNote = `Konto Muse jest po Twojej stronie (dopiero przy wdrożeniu): $
 </div>
 
 <style>
-  .prices__note { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; color: var(--text-muted); }
-  .prices__mark { width: 6px; height: 6px; background: var(--accent); flex: none; }
-  .prices__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
-  .plan { display: grid; gap: 1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
-  .plan__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.35rem 1.5rem; }
+  .prices__note { margin-bottom: 1rem; color: var(--text-muted); }
+  .prices__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .plan { display: grid; gap: 1rem; padding: 1.25rem; }
+  .plan__head { display: grid; gap: 0.4rem; }
   .plan__name { font-size: var(--step-1); font-weight: 700; letter-spacing: -0.015em; }
   .plan__dim { color: var(--text-muted); font-weight: 500; }
   .plan__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.75rem; font-family: var(--font-mono); }
-  .plan__price strong { font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.7rem); font-weight: 800; letter-spacing: -0.02em; }
+  .plan__price strong { font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.85rem); font-weight: 800; letter-spacing: -0.02em; color: var(--accent); }
+  :global(.tone-light) .plan__price strong { color: var(--accent-ink); background: var(--accent); padding: 0 0.3em; }
   .plan__period { color: var(--text-muted); font-size: 0.85rem; margin-left: -0.6rem; }
   .plan__after { color: var(--text-muted); font-size: 0.78rem; }
-  .plan--pilotaz .plan__price strong, .plan--wdrozenie .plan__price strong { color: var(--accent); }
   .plan__lead { color: var(--text); max-width: 40rem; }
   .plan__features { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.4rem; color: var(--text-muted); font-size: var(--step--1); }
   .plan__features li { display: flex; gap: 0.6rem; }
-  .plan__features li::before { content: '-'; color: var(--accent); font-family: var(--font-mono); }
-  .prices__muse { margin-top: 1.25rem; padding-left: 1rem; border-left: 2px solid var(--accent); max-width: 44rem; }
+  .plan__features li::before { content: '-'; color: var(--text-dim); font-family: var(--font-mono); flex: none; }
+  .prices__muse { margin-top: 1.25rem; padding-left: 1rem; border-left: 1px solid var(--line-strong); max-width: 44rem; color: var(--text-muted); }
   .prices__more { margin-top: 1rem; }
+  @media (min-width: 40rem) {
+    .prices--compact .prices__list { grid-template-columns: 1fr 1fr; }
+  }
   @media (min-width: 60rem) {
-    .prices:not(.prices--compact) .plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 3rem; padding-block: 1.75rem; }
-    .prices:not(.prices--compact) .plan__head { flex-direction: column; justify-content: flex-start; }
+    .prices:not(.prices--compact) .plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3rem; padding: 2rem; }
   }
 </style>

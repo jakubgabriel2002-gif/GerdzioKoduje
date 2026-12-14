@@ -1,7 +1,7 @@
 ---
 import SectionHead from '../SectionHead.astro';
-interface Props { items: { q: string; a: string }[]; contactHref: string }
-const { items: faq, contactHref } = Astro.props;
+interface Props { items: { q: string; a: string }[]; contactHref: string; tone?: 'dark' | 'light' }
+const { items: faq, contactHref, tone = 'dark' } = Astro.props;
 // Dane strukturalne FAQPage (Google) - te same pytania, co na stronie.
 const faqLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -10,7 +10,7 @@ const faqLd = JSON.stringify({
 });
 ---
 <script type="application/ld+json" set:html={faqLd} />
-<section id="faq" class="section" aria-labelledby="faq-title">
+<section id="faq" class={`section tone-${tone}`} aria-labelledby="faq-title">
   <div class="container faq-wrap">
     <div class="faq-head">
       <SectionHead title="Częste pytania" id="faq-title">
@@ -45,9 +45,9 @@ const faqLd = JSON.stringify({
   }
   .faq__item summary::-webkit-details-marker { display: none; }
   .faq__item h3 { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.015em; }
-  .faq__item summary:hover h3 { color: var(--accent); }
+  .faq__item summary:hover h3 { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
   .faq__icon { position: relative; flex: none; width: 1.5rem; height: 1.5rem; }
-  .faq__icon::before, .faq__icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: var(--accent); transform: translate(-50%, -50%); transition: transform 0.2s; }
+  .faq__icon::before, .faq__icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: var(--text); transform: translate(-50%, -50%); transition: transform 0.2s; }
   .faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
     .faq__item[open] .faq__icon::after { transform: translate(-50%, -50%) rotate(0deg); }
   .faq__item p { color: var(--text-muted); padding: 0 3.5rem 1.5rem 0; max-width: 44rem; }

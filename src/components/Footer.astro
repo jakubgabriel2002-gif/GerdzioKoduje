@@ -38,14 +38,14 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--line); padding-top: var(--space-l); margin-top: auto; overflow: hidden; }
+  .site-footer { border-top: 1px solid var(--accent); padding-top: var(--space-l); margin-top: auto; overflow: hidden; }
   .site-footer__inner { display: grid; gap: 2.5rem; }
   .site-footer__col { display: grid; align-content: start; }
   .site-footer__col :global(.label) { margin-bottom: 0.9rem; }
   .site-footer__claim { font-size: var(--step-1); max-width: 26rem; line-height: 1.35; }
   .site-footer__nav { list-style: none; padding: 0; margin: 0; display: grid; }
   .site-footer__nav a { display: inline-block; padding-block: 0.45rem; color: var(--text); text-decoration: none; border-bottom: 1px solid transparent; }
-  .site-footer__nav a:hover { color: var(--accent); }
+  .site-footer__nav a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .site-footer__mail { margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.88rem; }
   /* duży znak słowny - „podpis” na dole strony */
   .site-footer__word {
@@ -61,10 +61,10 @@ const year = new Date().getFullYear();
   }
   .site-footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
   .site-footer__bottom a { color: var(--text-muted); padding-block: 0.6rem; text-decoration: none; }
-  .site-footer__bottom a:hover { color: var(--accent); }
+  .site-footer__bottom a:hover { color: var(--text); }
   /* przycisk odstąpienia (wymóg UE dla umów zawieranych online) - widoczny, ale spokojny */
   .site-footer__bottom .site-footer__withdraw { padding: 0.45rem 0.7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-btn); color: var(--text); }
-  .site-footer__bottom .site-footer__withdraw:hover { border-color: var(--accent); }
+  .site-footer__bottom .site-footer__withdraw:hover { border-color: var(--text); }
   @media (min-width: 48rem) {
     .site-footer__inner { grid-template-columns: 1.4fr 1fr 1fr; }
   }

@@ -94,8 +94,8 @@ export const agentPlans: AgentPlan[] = [
     id: 'diagnoza',
     name: 'Diagnoza',
     standard: 0,
-    lead: `${agent.diagnozaMin} minut rozmowy. Sprawdzam, ile zapytań dostajesz, skąd przychodzą i czy agent ma u Ciebie sens.`,
-    features: ['rozmowa online lub telefon', 'ocena, czy pilotaż ma sens', 'bez zobowiązań'],
+    lead: `${agent.diagnozaMin} minut rozmowy online. Sprawdzam, ile zapytań dostajesz, skąd przychodzą i czy agent ma u Ciebie sens.`,
+    features: ['rozmowa online, termin ustalamy mailowo', 'ocena, czy pilotaż ma sens', 'bez zobowiązań'],
   },
   {
     id: 'pilotaz',

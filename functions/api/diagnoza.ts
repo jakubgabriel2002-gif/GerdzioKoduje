@@ -13,7 +13,7 @@ import { respond } from '../_lib/respond';
 const SOURCES = ['Telefon i SMS', 'E-mail', 'Formularz na stronie', 'Facebook / Instagram', 'WhatsApp', 'Booksy lub inny system', 'Kilka miejsc naraz'] as const;
 const VOLUMES = ['mniej niż 15', '15-30', '31-60', 'ponad 60', 'nie wiem'] as const;
 
-const SUCCESS = 'Dzięki! Zgłoszenie dotarło. Odezwę się w ciągu 24 h, żeby umówić diagnozę. Potwierdzenie jest na Twoim mailu.';
+const SUCCESS = 'Dzięki! Zgłoszenie dotarło. Odpiszę mailem w ciągu 24 h w dni robocze, żeby ustalić termin diagnozy. Potwierdzenie jest na Twoim mailu.';
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let fields;

@@ -67,7 +67,7 @@ const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (pat
     white-space: nowrap;
     transition: color 0.15s;
   }
-  .site-nav__list a:hover, .site-nav__list a[aria-current='page'] { color: var(--accent); }
+  .site-nav__list a:hover, .site-nav__list a[aria-current='page'] { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
   /* Nauka zachowuje swój żółty znak */
   .site-nav__learn a::before { content: ''; width: 5px; height: 5px; background: var(--learn); flex: none; }
 

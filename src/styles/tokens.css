@@ -5,11 +5,11 @@
  */
 :root {
   /* kolory */
-  --bg: #09090b;
+  --bg: #0b0b0c;              /* czerń marki */
   --bg-raised: #0f0f12;      /* jedyna „powierzchnia” (formularz, tabela) */
   --bg-raised-2: #17171b;    /* hover / pole wyboru */
   --bg-input: #0c0c0f;
-  --text: #f4f4ef;           /* ciepła biel */
+  --text: #f5f5f2;           /* biel marki (też tło jasnych sekcji) */
   --text-muted: #a3a39c;     /* 8:1 na --bg */
   --text-dim: #85857f;       /* 5.4:1 - tylko drobne dopiski */
   --line: rgba(255, 255, 255, 0.08);        /* linie konstrukcyjne 1 px */

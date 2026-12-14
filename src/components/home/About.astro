@@ -1,10 +1,10 @@
 ---
 import SectionHead from '../SectionHead.astro';
 import SocialLinks from '../SocialLinks.astro';
-interface Props { lead: string; text: string; facts: { k: string; v: string }[] }
-const { lead, text, facts } = Astro.props;
+interface Props { lead: string; text: string; facts: { k: string; v: string }[]; tone?: 'dark' | 'light' }
+const { lead, text, facts, tone = 'light' } = Astro.props;
 ---
-<section id="o-mnie" class="section" aria-labelledby="o-mnie-title">
+<section id="o-mnie" class={`section tone-${tone}`} aria-labelledby="o-mnie-title">
   <div class="container">
     <SectionHead title="Cześć, jestem Jakub" id="o-mnie-title" />
     <div class="about">

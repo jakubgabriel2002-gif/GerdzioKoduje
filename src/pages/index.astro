@@ -19,7 +19,7 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
   title="Agent AI dla małych firm - szkice odpowiedzi do Twojej akceptacji | Gerdzio Koduje"
   description={`Agent AI przygotowuje szkice odpowiedzi na zapytania o cenę i termin, a Ty je zatwierdzasz. Nic nie wychodzi samo. Bezpłatna diagnoza (${agent.diagnozaMin} minut), pilotaż ${agent.pilotDni} dni.`}
 >
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero tone-dark" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__copy">
         <LogoAnchor class="hero__logo" />
@@ -34,21 +34,21 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
     </div>
   </section>
 
-  <section class="tiles-wrap" aria-label="Czym się zajmuję">
+  <section class="tiles-wrap tone-light" aria-label="Czym się zajmuję">
     <div class="container tiles">
-      <a class="tile tile--agent" href="/agent">
+      <a class="tile tile--agent card" href="/agent">
         <span class="tile__kicker">Dla firm</span>
         <span class="tile__name">Agent AI</span>
         <span class="tile__text">Szkice odpowiedzi na zapytania klientów. Ty zatwierdzasz każdą wiadomość. Pilotaż {agent.pilotDni} dni na zanonimizowanych zapytaniach.</span>
         <span class="tile__go">Zobacz ofertę <span aria-hidden="true">→</span></span>
       </a>
-      <a class="tile tile--learn" href={learnUrl}>
+      <a class="tile tile--learn card" href={learnUrl}>
         <span class="tile__kicker">Dla Ciebie</span>
         <span class="tile__name">Nauka</span>
         <span class="tile__text">Ucz się budować z AI. Darmowa checklista i lista oczekujących.</span>
         <span class="tile__go">edu.gerdziokoduje.pl <span aria-hidden="true">→</span></span>
       </a>
-      <a class="tile tile--apps" href={appsUrl}>
+      <a class="tile tile--apps card" href={appsUrl}>
         <span class="tile__kicker">Do użycia</span>
         <span class="tile__name">Aplikacje</span>
         <span class="tile__text">Moje aplikacje, które możesz otworzyć na telefonie.</span>
@@ -57,7 +57,7 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
     </div>
   </section>
 
-  <section id="dla-kogo" class="section" aria-labelledby="dla-kogo-title">
+  <section id="dla-kogo" class="section tone-dark" aria-labelledby="dla-kogo-title">
     <div class="container">
       <SectionHead title="Dla kogo jest agent" id="dla-kogo-title">
         Agent ma sens tam, gdzie zapytań jest sporo, a odpisywanie zjada wieczory.
@@ -66,7 +66,7 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
     </div>
   </section>
 
-  <section id="pilotaz" class="section" aria-labelledby="pilotaz-title">
+  <section id="pilotaz" class="section tone-light" aria-labelledby="pilotaz-title">
     <div class="container">
       <SectionHead title={`Pilotaż: ${agent.pilotDni} dni, zanim cokolwiek wdrożysz`} id="pilotaz-title">
         Sprawdzamy agenta na Twoich pytaniach, ale bez danych Twoich klientów.
@@ -75,7 +75,7 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
     </div>
   </section>
 
-  <section id="ceny" class="section" aria-labelledby="ceny-title">
+  <section id="ceny" class="section tone-dark" aria-labelledby="ceny-title">
     <div class="container prices-grid">
       <SectionHead title="Ile to kosztuje" id="ceny-title">
         Zaczynasz od bezpłatnej diagnozy. Pilotaż zaliczam na poczet wdrożenia.
@@ -102,8 +102,6 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
   }
   .hero > .container { position: relative; z-index: 1; }
   .hero__grid { display: grid; gap: 2.5rem; align-items: center; }
@@ -118,37 +116,31 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
   @keyframes title-in { from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); } to { clip-path: inset(0 0 -10% 0); } }
   @keyframes soft-in { from { opacity: 0; } }
 
-  /* trzy nierówne moduły: Agent duży, Nauka i Aplikacje mniejsze */
-  .tiles-wrap { border-top: 1px solid var(--line); }
-  .tiles { display: grid; }
+  /* trzy nierówne karty na jasnej sekcji: Agent duży, Nauka i Aplikacje mniejsze */
+  .tiles-wrap { padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+  .tiles { display: grid; gap: 1rem; }
   .tile {
-    display: grid; align-content: start; gap: 0.6rem; padding: 1.5rem 0 1.75rem;
-    color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line);
-    transition: background-color 0.2s;
+    display: grid; align-content: start; gap: 0.6rem; padding: 1.5rem 1.25rem 1.75rem;
+    color: var(--text); text-decoration: none; transition: border-color 0.2s;
   }
+  .tile:hover { border-color: var(--text); }
   .tile__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim); }
   .tile__name { font-weight: 800; letter-spacing: var(--track-tight); line-height: 1; font-size: var(--step-2); }
   .tile__text { color: var(--text-muted); max-width: 30rem; }
   .tile__go { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; margin-top: 0.4rem; }
-  .tile__go span { color: var(--accent); display: inline-block; transition: transform 0.18s; }
+  .tile__go span { display: inline-block; transition: transform 0.18s; }
   .tile:hover .tile__go span { transform: translateX(4px); }
-  .tile:hover .tile__name { color: var(--accent); }
   .tile--agent .tile__name { font-size: var(--step-3); }
-  .tile--agent .tile__kicker { color: var(--accent); }
-  .tile--learn .tile__kicker { color: var(--learn); }
-  .tile--learn:hover .tile__name { color: var(--learn); }
-  .tile--learn .tile__go span { color: var(--learn); }
 
   .prices-grid { display: grid; }
 
   @media (min-width: 60rem) {
     .hero__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4rem; }
     :global(.hero__logo) { width: 8rem; height: 5.5rem; }
-    .tiles { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto; }
+    .tiles { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto; gap: 1.5rem; }
     .tile { padding: 2rem 2rem 2.25rem; }
-    .tile--agent { grid-row: 1 / span 2; padding-left: 0; border-right: 1px solid var(--line); border-bottom: 0; align-content: space-between; }
+    .tile--agent { grid-row: 1 / span 2; align-content: space-between; }
     .tile--agent .tile__text { font-size: var(--step-1); }
-    .tile--apps { border-bottom: 0; }
     .prices-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4rem; align-items: start; }
   }
 </style>

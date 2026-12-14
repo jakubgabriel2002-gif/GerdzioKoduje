@@ -18,7 +18,7 @@ import { agent, agentFaq } from '../config';
   title="Agent AI dla firm - oferta, pilotaż i ceny | Gerdzio Koduje"
   description={`Agent AI pisze szkice odpowiedzi na zapytania klientów, Ty je zatwierdzasz. Diagnoza 0 zł, pilotaż ${agent.pilotDni} dni na zanonimizowanych zapytaniach, wdrożenie i opieka. Ceny i zakres.`}
 >
-  <section class="a-hero" aria-labelledby="a-hero-title">
+  <section class="a-hero tone-dark" aria-labelledby="a-hero-title">
     <div class="container a-hero__grid">
       <div>
         <p class="label a-hero__kicker">Agent AI dla firm</p>
@@ -33,7 +33,7 @@ import { agent, agentFaq } from '../config';
     </div>
   </section>
 
-  <section class="section" aria-labelledby="fit-title">
+  <section class="section tone-light" aria-labelledby="fit-title">
     <div class="container">
       <SectionHead title="Czy to dla Ciebie" id="fit-title">
         Pilotaż ma sens od około {agent.minZapytan} zapytań tygodniowo. Przy mniejszej liczbie szybciej odpiszesz sam.
@@ -42,7 +42,7 @@ import { agent, agentFaq } from '../config';
     </div>
   </section>
 
-  <section class="section" aria-labelledby="pilot-title">
+  <section class="section tone-dark" aria-labelledby="pilot-title">
     <div class="container">
       <SectionHead title={`Pilotaż: ${agent.pilotDni} dni na zanonimizowanych zapytaniach`} id="pilot-title">
         Zanim zapłacisz za wdrożenie, widzisz szkice dla swojej firmy i sam oceniasz, ile są warte.
@@ -51,7 +51,7 @@ import { agent, agentFaq } from '../config';
     </div>
   </section>
 
-  <section id="cennik" class="section" aria-labelledby="cennik-title">
+  <section id="cennik" class="section tone-light" aria-labelledby="cennik-title">
     <div class="container">
       <SectionHead title="Cennik i zakres" id="cennik-title">
         Diagnoza jest bezpłatna. Kwotę za pilotaż zaliczam na poczet wdrożenia.
@@ -60,7 +60,7 @@ import { agent, agentFaq } from '../config';
     </div>
   </section>
 
-  <section class="section" aria-labelledby="dane-title">
+  <section class="section tone-dark" aria-labelledby="dane-title">
     <div class="container data">
       <SectionHead title="Dane Twoich klientów" id="dane-title" />
       <ul class="data__list" role="list">
@@ -72,22 +72,22 @@ import { agent, agentFaq } from '../config';
     </div>
   </section>
 
-  <Faq items={agentFaq} contactHref="#diagnoza" />
+  <Faq items={agentFaq} contactHref="#diagnoza" tone="light" />
 
-  <section id="diagnoza" class="section" aria-labelledby="diagnoza-title">
+  <section id="diagnoza" class="section tone-dark" aria-labelledby="diagnoza-title">
     <div class="container contact">
       <div class="contact__intro">
         <SectionHead title="Umów bezpłatną diagnozę" id="diagnoza-title">
-          {agent.diagnozaMin} minut rozmowy. Sprawdzę, ile zapytań dostajesz i czy pilotaż ma u Ciebie sens. Jeśli nie ma - powiem to wprost.
+          {agent.diagnozaMin} minut rozmowy online, termin ustalamy mailowo. Sprawdzę, ile zapytań dostajesz i czy pilotaż ma u Ciebie sens. Jeśli nie ma - powiem to wprost.
         </SectionHead>
         <ul class="contact__list" role="list">
-          <li><span>Diagnoza</span>0 zł, {agent.diagnozaMin} minut</li>
-          <li><span>Odpowiedź</span>w ciągu 24 h</li>
-          <li><span>Telefon</span>nieobowiązkowy</li>
+          <li><span>Diagnoza</span>0 zł, {agent.diagnozaMin} minut online</li>
+          <li><span>Termin</span>ustalamy mailowo</li>
+          <li><span>Odpowiedź</span>mailem w 24 h w dni robocze</li>
         </ul>
         <p class="contact__mail">Wolisz maila? <EmailLink subject="Agent AI - diagnoza" /></p>
       </div>
-      <div class="form-card">
+      <div class="form-card tone-light">
         <DiagnozaForm />
       </div>
     </div>
@@ -97,7 +97,7 @@ import { agent, agentFaq } from '../config';
 <style>
   .a-hero { padding-block: clamp(1.5rem, 0.5rem + 4vw, 5rem) clamp(2.5rem, 1.5rem + 4vw, 5rem); }
   .a-hero__grid { display: grid; gap: 2.5rem; align-items: center; }
-  .a-hero__kicker { color: var(--accent); }
+  .a-hero__kicker { color: var(--text-muted); }
   .a-hero__title { margin-top: 1rem; max-width: 17ch; font-size: clamp(2.1rem, 1.1rem + 4vw, 4.6rem); text-wrap: balance; }
   .a-hero__lead { margin-top: 1.25rem; max-width: 36rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; }
   .a-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }

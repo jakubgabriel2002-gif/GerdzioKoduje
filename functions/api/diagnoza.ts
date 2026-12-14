@@ -1,7 +1,7 @@
 /**
  * POST /api/diagnoza - zgłoszenie na bezpłatną diagnozę (agent AI, strona /agent).
  * Trafia do Apps Script jako zwykły lead z pakietem „Agent AI - diagnoza” (zakładka „Zapytania”),
- * a Apps Script wysyła po nim potwierdzenie o diagnozie zamiast o podglądzie strony.
+ * a Apps Script wysyła po nim potwierdzenie o diagnozie.
  */
 import type { Env } from '../_lib/types';
 import { readFields, text, email, phone, oneOf, consent, isBot, ValidationError } from '../_lib/validate';

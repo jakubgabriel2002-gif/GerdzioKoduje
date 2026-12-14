@@ -18,7 +18,7 @@ import { terms } from '../config';
       <div id="q-error" class="q-state" hidden>
         <h1>Nie mogę otworzyć tej wyceny</h1>
         <p id="q-error-msg" class="muted"></p>
-        <a class="btn btn--secondary" href="/strony#kontakt">Napisz do mnie</a>
+        <a class="btn btn--secondary" href="/agent#diagnoza">Napisz do mnie</a>
       </div>
 
       <div id="q-main" hidden>
@@ -32,12 +32,11 @@ import { terms } from '../config';
           </div>
           <dl class="q-meta">
             <div><dt>Czas realizacji</dt><dd id="q-time"></dd></div>
-            <div><dt>Płatność</dt><dd id="q-terms">zaliczka 50% przed startem (link do płatności po akceptacji), reszta po publikacji</dd></div>
+            <div><dt>Płatność</dt><dd id="q-terms">zaliczka 50% przed startem (link do płatności po akceptacji), reszta po oddaniu pracy</dd></div>
             <div><dt>Ważna do</dt><dd id="q-valid"></dd></div>
           </dl>
           <h2 class="q-h2">Zakres</h2>
           <p id="q-scope" class="q-scope"></p>
-          <p class="q-note">Domenę zawsze rejestruję na klienta - strona i adres są Twoje.</p>
         </div>
 
         <div id="q-closed" class="q-closed" hidden>
@@ -99,7 +98,7 @@ import { terms } from '../config';
 
         <div id="q-pay" class="q-pay" hidden>
           <h2 class="q-h2">Zaliczka</h2>
-          <p>Do zapłaty teraz: <strong id="q-deposit" class="q-pay__amount"></strong> <span class="muted">(50% wyceny)</span>. Resztę zapłacisz po publikacji strony.</p>
+          <p>Do zapłaty teraz: <strong id="q-deposit" class="q-pay__amount"></strong> <span class="muted">(50% wyceny)</span>. Resztę zapłacisz po oddaniu pracy.</p>
           <button type="button" class="btn" id="q-pay-btn">Zapłać zaliczkę <span class="btn__arrow" aria-hidden="true">→</span></button>
           <p class="q-methods">karta · BLIK · Przelewy24 - bezpieczna płatność przez Stripe</p>
           <div class="form__status" id="q-pay-status" role="status" aria-live="polite"></div>
@@ -198,7 +197,7 @@ import { terms } from '../config';
     hide('q-loading'); show('q-main');
     const payments = Boolean(data.payments);
     if (payments) {
-      $('q-terms').textContent = 'zaliczka 50% online po akceptacji (karta, BLIK, Przelewy24), reszta po publikacji';
+      $('q-terms').textContent = 'zaliczka 50% online po akceptacji (karta, BLIK, Przelewy24), reszta po oddaniu pracy';
       $('q-accept-hint').textContent = 'Od razu po akceptacji zapłacisz zaliczkę online: kartą, BLIK-iem albo Przelewy24.';
     }
 

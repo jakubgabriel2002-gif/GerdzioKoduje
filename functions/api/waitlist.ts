@@ -4,7 +4,7 @@
 import type { Env } from '../_lib/types';
 import { readFields, text, email, manyOf, consent, isBot, ValidationError } from '../_lib/validate';
 
-/** Opcje pola „Co Cię interesuje?” - ta sama lista jest w src/config.ts (learnInterests). */
+/** Dozwolone opcje pola „Co Cię interesuje?”. */
 const INTERESTS = ['Materiały', 'Kurs', 'Mentoring 1:1'] as const;
 import { verifyTurnstile } from '../_lib/turnstile';
 import { forwardToAppsScript } from '../_lib/forward';

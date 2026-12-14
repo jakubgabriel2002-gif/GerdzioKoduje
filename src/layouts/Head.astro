@@ -6,7 +6,7 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
-  /** Adres kanoniczny, gdy strona jest kopią innej (np. /dla-firm → /). */
+  /** Adres kanoniczny, gdy strona jest kopią innej. */
   canonicalPath?: string;
   themeColor?: string;
   /** viewport-fit=cover - treść pod notchem/paskiem gestów (dema z paskiem „Zadzwoń” na dole). */
@@ -38,7 +38,7 @@ const ogImage = new URL(image, Astro.site);
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Gerdzio Koduje - strony dla firm, które same obsługują klientów" />
+<meta property="og:image:alt" content="Gerdzio Koduje - agent AI pisze szkice odpowiedzi, Ty zatwierdzasz" />
 <meta name="twitter:card" content="summary_large_image" />
 
 <script is:inline>document.documentElement.classList.add('js');</script>

@@ -1,17 +1,8 @@
 ---
 import SectionHead from '../SectionHead.astro';
 import SocialLinks from '../SocialLinks.astro';
-import { oferta } from '../../config';
-interface Props { lead?: string; text?: string; facts?: { k: string; v: string }[] }
-const {
-  lead = 'Programuję od dzieciaka. Dziś buduję dla firm systemy, które odpowiadają klientom od razu, i pokazuję, jak to naprawdę wygląda.',
-  text = 'W sieci jako <strong>Gerdzio Koduje</strong> pokazuję cały proces bez ściemy: co działa, co nie, ile to trwa i ile kosztuje. Tak samo pracuję z klientami.',
-  facts = [
-    { k: 'Podgląd', v: `${oferta.podgladDni} dni` },
-    { k: 'Gotowa strona', v: `maks. ${oferta.terminRealizacjiMaxDni} dni` },
-    { k: 'Wycena', v: 'do 24 h' },
-  ],
-} = Astro.props;
+interface Props { lead: string; text: string; facts: { k: string; v: string }[] }
+const { lead, text, facts } = Astro.props;
 ---
 <section id="o-mnie" class="section" aria-labelledby="o-mnie-title">
   <div class="container">

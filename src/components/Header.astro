@@ -1,14 +1,12 @@
 ---
 /**
- * Nagłówek całej strony: logo, przycisk akcji i cztery linki widoczne od razu (także na telefonie, bez menu):
- * AGENT AI, NAUKA (edu.gerdziokoduje.pl), APLIKACJE (apps.gerdziokoduje.pl), STRONY.
- * Przycisk akcji: na /strony i w ofercie stron „Darmowy podgląd”, w pozostałych miejscach „Bezpłatna diagnoza” (agent AI).
+ * Nagłówek całej strony: logo, przycisk „Bezpłatna diagnoza” i trzy linki widoczne od razu (także na telefonie, bez menu):
+ * AGENT AI, NAUKA (edu.gerdziokoduje.pl), APLIKACJE (apps.gerdziokoduje.pl).
  */
 import Lockup from './Lockup.astro';
 import { nav, learnUrl } from '../config';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const onSites = path.startsWith('/strony');
-const cta = onSites ? { href: '/strony#kontakt', label: 'Darmowy podgląd' } : { href: '/agent#diagnoza', label: 'Bezpłatna diagnoza' };
+const cta = { href: '/agent#diagnoza', label: 'Bezpłatna diagnoza' };
 const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (path === href || path.startsWith(href + '/'));
 ---
 <header class="site-header">
@@ -53,7 +51,7 @@ const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (pat
 
   /* linki: na telefonie osobny rząd pod logo, zawsze widoczny */
   .site-nav { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-inline: calc(var(--gutter, 1.25rem) * -1); padding-inline: var(--gutter, 1.25rem); }
-  .site-nav__list { list-style: none; padding: 0; margin: 0; display: flex; justify-content: space-between; gap: 0.75rem; }
+  .site-nav__list { list-style: none; padding: 0; margin: 0; display: flex; gap: 1.75rem; }
   .site-nav__list a {
     display: inline-flex;
     align-items: center;

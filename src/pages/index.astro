@@ -1,8 +1,7 @@
 ---
 /**
- * Strona główna - pivot testowy: agent AI dla małych firm (szkice odpowiedzi, właściciel zatwierdza).
- * Oferta stron (System Pierwszej Odpowiedzi) jest na /strony. Stare adresy z kotwicą (np. /#kontakt) przekierowuje
- * skrypt na dole strony. Pełna oferta agenta i formularz diagnozy: /agent.
+ * Strona główna - agent AI dla małych firm (szkice odpowiedzi, właściciel zatwierdza).
+ * Pełna oferta agenta i formularz diagnozy: /agent.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LogoAnchor from '../components/LogoAnchor.astro';
@@ -85,13 +84,6 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
     </div>
   </section>
 
-  <aside class="strip" aria-label="Strony firmowe">
-    <div class="container strip__inner">
-      <p>Potrzebujesz też strony firmowej?</p>
-      <a class="link-arrow" href="/strony">Zobacz ofertę stron <span aria-hidden="true">→</span></a>
-    </div>
-  </aside>
-
   <About
     lead="Programuję od dzieciaka. Teraz pomagam małym firmom wprowadzić agenta AI, który pisze szkice odpowiedzi, a decyzja zostaje u właściciela."
     text="W sieci jako <strong>Gerdzio Koduje</strong> pokazuję, jak buduję z AI: co działa, co nie, ile to trwa i ile kosztuje. Tak samo pracuję z firmami - konkretnie i bez obiecywania cudów."
@@ -103,15 +95,6 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
   />
   <Faq items={agentFaq} contactHref="/agent#diagnoza" />
 </BaseLayout>
-
-<script is:inline>
-  // Stare linki do sekcji strony głównej (oferta stron) prowadzą teraz na /strony.
-  (function () {
-    var old = ['oferta', 'portfolio', 'kontakt', 'wycena', 'system', 'proces', 'faq', 'szybkosc', 'o-mnie'];
-    var h = location.hash.slice(1);
-    if (old.indexOf(h) !== -1 || /[?&]pakiet=/.test(location.search)) location.replace('/strony/' + location.search + location.hash);
-  })();
-</script>
 
 <style>
   .hero { position: relative; padding-block: clamp(1.5rem, 0.5rem + 4vw, 5rem) clamp(2.5rem, 1.5rem + 4vw, 5rem); }
@@ -157,9 +140,6 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
   .tile--learn .tile__go span { color: var(--learn); }
 
   .prices-grid { display: grid; }
-  .strip { border-top: 1px solid var(--line); background: var(--bg-raised); }
-  .strip__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 1.25rem; }
-  .strip__inner p { font-size: var(--step-1); font-weight: 600; }
 
   @media (min-width: 60rem) {
     .hero__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4rem; }

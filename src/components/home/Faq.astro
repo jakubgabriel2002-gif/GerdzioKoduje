@@ -1,8 +1,7 @@
 ---
 import SectionHead from '../SectionHead.astro';
-import { faq as sitesFaq } from '../../config';
-interface Props { items?: { q: string; a: string }[]; contactHref?: string }
-const { items: faq = sitesFaq, contactHref = '#kontakt' } = Astro.props;
+interface Props { items: { q: string; a: string }[]; contactHref: string }
+const { items: faq, contactHref } = Astro.props;
 // Dane strukturalne FAQPage (Google) - te same pytania, co na stronie.
 const faqLd = JSON.stringify({
   '@context': 'https://schema.org',

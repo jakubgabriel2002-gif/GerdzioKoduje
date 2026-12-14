@@ -1,6 +1,6 @@
 # Gerdzio Koduje — zasady projektu
 
-Strona gerdziokoduje.pl (Astro, statycznie, Cloudflare Pages) i dema dla firm (`src/demos/<firma>/`).
+Strona gerdziokoduje.pl (Astro, statycznie, Cloudflare Pages): agent AI dla firm. Tworzenia stron dla firm już nie oferujemy.
 Teksty po polsku. Mobile first — wszystko najpierw pod telefon (iPhone), potem komputer.
 
 ## Anti-AI-Slop: obowiązkowe zasady wyglądu
@@ -20,7 +20,7 @@ Na podstawie audytu „Eliminacja AI Slop i architektura autorskiego web designu
 ### Wymagane
 - **Tokeny przed widokami.** Strona marki: `src/styles/tokens.css` — baza `#09090b`, jedna powierzchnia,
   ciepła biel `#f4f4ef`, linie 1 px `rgba(255,255,255,.08)` / `.16`, JEDEN akcent `#22e07a` tylko do akcji
-  i kluczowych detali. Dema: zmienne `--d-*` w `src/demos/<firma>/theme.css` (w tym `--d-line-strong`).
+  i kluczowych detali.
 - **Siatka i krawędzie:** struktura z linii 1 px (hairline), asymetryczne układy, moduły z linią u góry
   zamiast pudełek. Promienie małe (4–8 px).
 - **Typografia:** kontrast skali — hero `--display: clamp(2.8rem, …, 6.5rem)`, tracking `-0.035em`, zwarta
@@ -28,11 +28,11 @@ Na podstawie audytu „Eliminacja AI Slop i architektura autorskiego web designu
   Nagłówek sekcji: komponent `SectionHead` (sam tytuł + lead, bez etykiet z indeksami). Drobne etykiety mono
   (wersaliki, 11 px, `letter-spacing: .12em`) tylko jako opisy danych, np. „Makieta”, „Odpowiedź”.
 - **Głębia:** delikatne ziarno (SVG noise ~4%) zamiast płaskiego koloru; światło tylko w jednym punkcie.
-- **Logo 3D w hero (Dla firm, Nauka):** przy przewijaniu rozpada się na boki i znika, zanim hero zniknie;
+- **Logo 3D w hero (strona główna):** przy przewijaniu rozpada się na boki i znika, zanim hero zniknie;
   po powrocie na górę składa się z powrotem (`src/scripts/logo3d.ts`). Nie jest tłem dalszej części strony.
 - **Mikrointerakcje z umiarem:** reflektor pod kursorem, maskowane odsłanianie nagłówków, przypięte sekcje
   (np. „Proces”) — animujemy tylko transform / opacity / clip-path, zawsze z `prefers-reduced-motion`.
-- **Ruch przy przewijaniu:** jeden spokojny ruch na blok (`src/scripts/reveal.ts`, dema: `DemoLayout`).
+- **Ruch przy przewijaniu:** jeden spokojny ruch na blok (`src/scripts/reveal.ts`).
 - **Copy:** konkretne parametry (ceny, czasy, zakres), bez pustych przymiotników.
 
 ### Proces

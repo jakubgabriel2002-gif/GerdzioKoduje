@@ -22,19 +22,17 @@ const updated = '14 grudnia 2026 r.';
       </p>
 
       <h2>2. Jakie dane zbieram</h2>
-      <h3>Formularz zapytania o stronę</h3>
-      <ul>
-        <li>imię, nazwa firmy, adres e-mail, branża i miasto, treść wiadomości (wymagane),</li>
-        <li>wybrany pakiet i link do obecnej strony (opcjonalne),</li>
-        <li>przy indywidualnej wycenie - rodzaj projektu, orientacyjny budżet i planowany termin startu (opcjonalne), a także Twoja odpowiedź na wycenę (decyzja, komentarz, proponowana kwota),</li>
-        <li>przy płatności zaliczki - kwota, data i identyfikator płatności (bez danych karty).</li>
-      </ul>
       <h3>Formularz zgłoszenia na diagnozę (agent AI)</h3>
       <ul>
         <li>nazwa firmy, branża, miasto, adres e-mail, skąd przychodzą zapytania i ile ich jest tygodniowo (wymagane),</li>
         <li>numer telefonu i dodatkowe uwagi (opcjonalne).</li>
       </ul>
       <p>W pilotażu agenta AI pracuję wyłącznie na zanonimizowanych zapytaniach (bez imion, nazwisk, telefonów, adresów e-mail i adresów) - nie przetwarzam danych osobowych klientów Twojej firmy.</p>
+      <h3>Wycena i płatność</h3>
+      <ul>
+        <li>jeśli przygotuję dla Ciebie wycenę - Twoja odpowiedź na nią (decyzja, komentarz, proponowana kwota),</li>
+        <li>przy płatności online - kwota, data i identyfikator płatności (bez danych karty).</li>
+      </ul>
       <h3>Formularz odstąpienia od umowy</h3>
       <ul>
         <li>imię i nazwisko, adres e-mail (wymagane),</li>
@@ -60,8 +58,7 @@ const updated = '14 grudnia 2026 r.';
       </p>
       <h3>Pamięć przeglądarki</h3>
       <p>
-        Strona zapisuje w pamięci Twojej przeglądarki (localStorage) dwie drobne informacje: że zamknąłeś podpowiedź o Nauce
-        (żeby nie pokazywała się ponownie) oraz które przykłady stron już widziałeś w sekcji z przykładami (żeby się nie powtarzały).
+        Checklista budowania z AI zapisuje w pamięci Twojej przeglądarki (localStorage), które punkty już odhaczyłeś.
         Te informacje zostają na Twoim urządzeniu, nie trafiają do mnie i nie służą do śledzenia. Możesz je usunąć, czyszcząc dane strony w przeglądarce.
       </p>
       <p>Strona nie używa plików cookie do śledzenia ani reklam.</p>
@@ -72,7 +69,7 @@ const updated = '14 grudnia 2026 r.';
         <li><strong>Obsługa odstąpienia od umowy (przyjęcie oświadczenia, potwierdzenie, zwrot płatności)</strong> - art. 6 ust. 1 lit. c RODO (obowiązek prawny wynikający z ustawy o prawach konsumenta).</li>
         <li><strong>Wysłanie darmowej checklisty i powiadomienie o starcie kursu i materiałów (lista oczekujących)</strong> - art. 6 ust. 1 lit. a RODO (zgoda).</li>
         <li><strong>Wysłanie automatycznego potwierdzenia e-mail oraz przygotowanej wyceny</strong> - jak wyżej, jako część obsługi zgłoszenia.</li>
-        <li><strong>Obsługa płatności zaliczki i rozliczenia</strong> - art. 6 ust. 1 lit. b RODO (wykonanie umowy) oraz art. 6 ust. 1 lit. c RODO (obowiązki prawne, np. ewidencja sprzedaży).</li>
+        <li><strong>Obsługa płatności i rozliczenia</strong> - art. 6 ust. 1 lit. b RODO (wykonanie umowy) oraz art. 6 ust. 1 lit. c RODO (obowiązki prawne, np. ewidencja sprzedaży).</li>
         <li><strong>Ochrona przed spamem i nadużyciami, ewentualne dochodzenie roszczeń</strong> - art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes administratora).</li>
         <li><strong>Anonimowe statystyki odwiedzin</strong> - art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes: rozwój i ulepszanie strony).</li>
       </ul>
@@ -80,7 +77,7 @@ const updated = '14 grudnia 2026 r.';
 
       <h2>4. Jak długo przechowuję dane</h2>
       <ul>
-        <li>Zapytania o stronę i zgłoszenia na diagnozę - do czasu zakończenia rozmów, a jeśli dojdzie do współpracy - przez czas jej trwania i okres przedawnienia roszczeń. Gdy do współpracy nie dojdzie, usuwam je najpóźniej po 12 miesiącach.</li>
+        <li>Zgłoszenia na diagnozę i wyceny - do czasu zakończenia rozmów, a jeśli dojdzie do współpracy - przez czas jej trwania i okres przedawnienia roszczeń. Gdy do współpracy nie dojdzie, usuwam je najpóźniej po 12 miesiącach.</li>
         <li>Oświadczenia o odstąpieniu od umowy - przez okres przedawnienia roszczeń związanych z umową.</li>
         <li>Lista oczekujących - do startu kursu i wysłania powiadomienia, nie dłużej niż 12 miesięcy, albo do cofnięcia zgody.</li>
         <li>Dane techniczne po stronie Cloudflare - zgodnie z zasadami Cloudflare, zwykle przez krótki czas.</li>
@@ -90,7 +87,7 @@ const updated = '14 grudnia 2026 r.';
       <p>Korzystam z usług zewnętrznych dostawców, którzy przetwarzają dane w moim imieniu:</p>
       <ul>
         <li><strong>Cloudflare, Inc.</strong> - hosting strony, obsługa formularzy (Cloudflare Pages Functions), ochrona przed botami (Turnstile) i anonimowe statystyki odwiedzin (Web Analytics).</li>
-        <li><strong>Stripe Payments Europe, Ltd.</strong> - obsługa płatności online za zaliczki (karta, BLIK, Przelewy24). Dane karty podajesz bezpośrednio Stripe - nie trafiają do mnie.</li>
+        <li><strong>Stripe Payments Europe, Ltd.</strong> - obsługa płatności online (karta, BLIK, Przelewy24). Dane karty podajesz bezpośrednio Stripe - nie trafiają do mnie.</li>
         <li><strong>Google (Google Ireland Ltd. / Google LLC)</strong> - przechowywanie zgłoszeń w Arkuszach Google, ich obsługa przez Google Apps Script oraz wysyłka wiadomości e-mail przez Gmail.</li>
       </ul>
       <p>

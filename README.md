@@ -1,6 +1,6 @@
 # gerdziokoduje.pl
 
-Strona marki **Gerdzio Koduje**: oferta stron dla firm, portfolio (3 dema fikcyjnych firm), sekcja Nauka z listą oczekujących i formularze, które same zapisują zgłoszenia w Arkuszu Google i odpisują klientom.
+Strona marki **Gerdzio Koduje**: agent AI dla małych firm (szkice odpowiedzi, które zatwierdza właściciel), formularz bezpłatnej diagnozy, linki do Nauki (edu.gerdziokoduje.pl) i Aplikacji (apps.gerdziokoduje.pl). Formularze same zapisują zgłoszenia w Arkuszu Google i odpisują klientom.
 
 - **Astro** (strona statyczna, bez frameworka UI), zwykły CSS z custom properties
 - **JetBrains Mono** self-hosted (`@fontsource`), zero Google Fonts / CDN
@@ -21,7 +21,7 @@ npm run build        # buduje stronę do dist/
 npm run preview      # podgląd zbudowanej strony
 ```
 
-Formularze (`/api/lead`, `/api/waitlist`) działają tylko w środowisku Cloudflare. Żeby przetestować je lokalnie:
+Formularze (`/api/diagnoza`, `/api/waitlist`, `/api/withdraw`) działają tylko w środowisku Cloudflare. Żeby przetestować je lokalnie:
 
 ```bash
 cp .env.example .dev.vars   # uzupełnij APPS_SCRIPT_URL i APPS_SCRIPT_SECRET
@@ -43,18 +43,17 @@ Bez `TURNSTILE_SECRET` weryfikacja antyspamowa jest pomijana (tryb dev).
 ├─ src/
 │  ├─ config.ts            ← WSZYSTKIE teksty i dane do zmiany (ceny, FAQ, social, e-mail)
 │  ├─ styles/              tokens.css (kolory, rozmiary), global.css
-│  ├─ layouts/             BaseLayout (strona marki), DemoLayout (dema), Head (meta/OG)
+│  ├─ layouts/             BaseLayout (strona marki), Head (meta/OG)
 │  ├─ components/          Logo, Lockup, Header, Footer…
 │  │  ├─ home/             sekcje strony głównej
-│  │  ├─ forms/            LeadForm, WaitlistForm, Turnstile
-│  │  └─ demo/             pasek demo, nagłówek z menu mobilnym, formularz demo, kontakt, mapa, godziny
-│  ├─ demos/<firma>/       każde demo: Layout (nagłówek, stopka), Sections (sekcje), theme.css (wygląd)
+│  │  ├─ agent/            przykład szkicu, dla kogo, kroki pilotażu, cennik agenta
+│  │  └─ forms/            DiagnozaForm, Turnstile
 │  ├─ scripts/form.ts      wysyłka formularzy przez fetch (progressive enhancement)
-│  └─ pages/               podstrony: / (ekran wyboru), /dla-firm, /nauka, /regulamin, /polityka-prywatnosci, /wycena, /dziekuje, 404,
-│                          /demo/<firma>/wizytowka/ i /demo/<firma>/firmowa/<podstrona>/
+│  └─ pages/               podstrony: / (agent AI), /agent (oferta + diagnoza), /nauka/checklista, /regulamin,
+│                          /polityka-prywatnosci, /odstapienie, /wycena, /dziekuje, 404
 ├─ functions/
 │  ├─ _lib/                walidacja, Turnstile, wysyłka do Apps Script, odpowiedzi
-│  └─ api/                 lead.ts, waitlist.ts → endpointy POST /api/lead i /api/waitlist
+│  └─ api/                 diagnoza.ts, waitlist.ts, withdraw.ts, quote.ts, pay.ts, stripe-webhook.ts
 └─ automation/
    ├─ apps-script.gs       skrypt Google (arkusz + maile)
    └─ README.md            instrukcja wdrożenia krok po kroku
@@ -68,40 +67,12 @@ Prawie wszystko jest w **`src/config.ts`**:
 
 | Co | Gdzie w `config.ts` |
 |---|---|
-| ceny i zawartość pakietów, etykieta „Najczęściej wybierana” | `packages` (`price` to liczba w zł; na stronie pokazuje się jako „od …”) |
-| pytania FAQ | `faq` |
-| kroki procesu, dopisek o zaliczce | `processSteps`, `processNote` |
+| ceny agenta AI (diagnoza, pilotaż, wdrożenie, opieka), miejsca startowe, konto Muse | `agentPlans`, `agent` |
+| pytania FAQ o agencie | `agentFaq` |
+| opcje formularza diagnozy | `diagnozaSources`, `diagnozaVolumes` (te same listy w `functions/api/diagnoza.ts`) |
 | linki do social mediów | `social` |
 | e-mail kontaktowy | `site.email` (zapisany w dwóch częściach, składany w przeglądarce — ochrona przed botami) |
-| opisy dem w portfolio | `demos` |
 | nawigacja | `nav` |
-
-### Dema w portfolio
-
-Każda z 5 fikcyjnych firm ma dwie wersje: **Wizytówka** (`/demo/<firma>/wizytowka/`, jedna strona bez formularza)
-i **Strona firmowa** (`/demo/<firma>/firmowa/` + 3 podstrony, z formularzem demo). Lista firm i ich podstron jest w `src/config.ts` (`demos`),
-tabela porównawcza nad portfolio — w `packageComparison`. Treści i wygląd danej firmy: `src/demos/<firma>/`.
-Po zmianie wyglądu dem odśwież miniatury: `npm run build && npm run images`. Stare adresy `/demo/<firma>/` przekierowuje `public/_redirects`.
-
-**Rotacja w portfolio.** Są dwa kafelki — najpierw „Strona firmowa”, potem „Wizytówka” (na telefonie jeden pod drugim,
-na komputerze obok siebie). Gdy sekcja jest na ekranie, każdy kafelek co ok. 5 s pokazuje następny przykład (palcem
-można przesunąć, jest też „Następny” i pauza). Branża nie wraca, dopóki nie przewiną się inne, oba kafelki nigdy nie
-pokazują tej samej branży naraz, a pierwszy przykład różni się od pierwszego z poprzedniej wizyty
-(logika: `src/scripts/portfolio-pick.ts`).
-
-**Realizacje dla klientów** dopisujesz w `src/config.ts` → `realizacje` (nazwa, branża, wersja, adres, miniatura 800×500).
-Realizacja zastępuje w rotacji swojego kafelka makietę z tej samej branży.
-
-### Filmy do relacji (Instagram Stories)
-
-```bash
-npm run build && npm run stories                  # wszystkie dema → stories/<firma>-<wersja>.mp4
-npm run stories -- barber-firmowa                 # tylko wybrane
-```
-
-1080×1920, 30 kl./s: demo w ramce telefonu, płynne przejazdy przez sekcje (w Stronie firmowej także menu i podstrona),
-pod spodem napis „To przykładowa makieta…” i wolne miejsce na naklejkę z linkiem (dodajesz w Instagramie).
-Wymaga Playwright (Chromium) i ffmpeg. Folder `stories/` nie trafia do repozytorium.
 
 ### Aplikacje
 
@@ -205,7 +176,7 @@ git push www HEAD:main
 npm run dev                 # sprawdź lokalnie
 # 2. commit
 git add -A
-git commit -m "zmiana: cena wizytówki"
+git commit -m "zmiana: cena pilotażu"
 # 3. push
 git push
 ```

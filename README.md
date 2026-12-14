@@ -53,7 +53,7 @@ Bez `TURNSTILE_SECRET` weryfikacja antyspamowa jest pomijana (tryb dev).
 │                          /polityka-prywatnosci, /odstapienie, /dziekuje, 404
 ├─ functions/
 │  ├─ _lib/                walidacja, Turnstile, wysyłka do Apps Script, odpowiedzi
-│  └─ api/                 diagnoza.ts, withdraw.ts, stripe-webhook.ts, turnstile-key.ts
+│  └─ api/                 diagnoza.ts, withdraw.ts, checkout.ts, stripe-webhook.ts, turnstile-key.ts
 └─ automation/
    ├─ apps-script.gs       skrypt Google (arkusz + maile)
    └─ README.md            instrukcja wdrożenia krok po kroku
@@ -94,8 +94,9 @@ npm run build && npm run images
 
 ## Płatności za agenta (Stripe)
 
-Pilotaż, wdrożenie i opiekę klient opłaca z góry w całości przez Stripe Payment Links (opieka jako subskrypcja).
-Webhook `/api/stripe-webhook` zapisuje wpłatę w arkuszu („Płatności”), a klient dostaje mailem potwierdzenie zakupu.
+Pilotaż, wdrożenie i opiekę klient zamawia na stronie (`/zamow/<usługa>/` → `/api/checkout` → Stripe Checkout) i płaci
+z góry w całości (opieka jako subskrypcja). Ceny: `src/data/cennik.ts`. Webhook `/api/stripe-webhook` zapisuje wpłatę
+w arkuszu („Płatności”), a klient dostaje mailem potwierdzenie zakupu.
 Konfiguracja krok po kroku: **[automation/README.md → Płatności za agenta przez Stripe](automation/README.md#płatności-za-agenta-przez-stripe)**.
 
 ## Statystyki odwiedzin (Cloudflare Web Analytics)

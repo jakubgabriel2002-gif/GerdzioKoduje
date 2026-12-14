@@ -7,8 +7,12 @@ export interface Env {
   APPS_SCRIPT_SECRET?: string;
   /** Publiczny klucz Turnstile (Site Key) - podawany przeglądarce przez /api/turnstile-key. */
   TURNSTILE_SITE_KEY?: string;
+  /** Stripe: klucz API (najlepiej ograniczony rk_live_… z uprawnieniem Checkout Sessions: zapis). Brak = płatności na stronie wyłączone. */
+  STRIPE_SECRET_KEY?: string;
   /** Stripe: sekret podpisu webhooka (whsec_…). Brak = webhook wyłączony. */
   STRIPE_WEBHOOK_SECRET?: string;
+  /** Tylko do testów lokalnych: inny adres API Stripe. */
+  STRIPE_API_BASE?: string;
   /** Sekretny klucz Turnstile. Brak = weryfikacja pominięta (tryb dev). */
   TURNSTILE_SECRET?: string;
 }

@@ -1,0 +1,120 @@
+---
+/**
+ * /zamow/pilotaz/, /zamow/wdrozenie/, /zamow/opieka/ - podsumowanie zamówienia i przejście do płatności Stripe.
+ * Formularz wysyła do /api/checkout (cena z src/data/cennik.ts), które przekierowuje do Stripe Checkout.
+ * Po płatności: /zamow/dziekuje/ + mail z potwierdzeniem zakupu (webhook → Apps Script).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmailLink from '../../components/EmailLink.astro';
+import { agent, agentPlans, agentPromo, formatPrice } from '../../config';
+import { uslugi, cenaTeraz, type UslugaPlatna } from '../../data/cennik';
+
+export function getStaticPaths() {
+  return (['pilotaz', 'wdrozenie', 'opieka'] as const).map((usluga) => ({ params: { usluga } }));
+}
+
+const usluga = Astro.params.usluga as UslugaPlatna;
+const u = uslugi[usluga];
+const plan = agentPlans.find((p) => p.id === usluga)!;
+const promo = agentPromo();
+const cena = formatPrice(cenaTeraz(usluga));
+const okres = u.miesiecznie ? ' miesięcznie' : '';
+
+const poPlatnosci: Record<UslugaPlatna, string[]> = {
+  pilotaz: [
+    'Dostajesz mailem potwierdzenie zakupu.',
+    `W ciągu 24 h w dni robocze piszę, jak przesłać co najmniej ${agent.minSzkicow} zanonimizowanych zapytań.`,
+    `Przez ${agent.pilotDni} dni przygotowuję szkice, a raport wysyłam mailem. Mniej niż ${agent.progZwrotu}% przydatnych = zwrot w ciągu 14 dni.`,
+  ],
+  wdrozenie: [
+    'Dostajesz mailem potwierdzenie zakupu.',
+    'W ciągu 24 h w dni robocze potwierdzam mailem zakres wdrożenia.',
+    'Zakładamy Twoje konto Muse, ustawiam agenta, a Ty dostajesz szkolenie i pisemną instrukcję.',
+  ],
+  opieka: [
+    'Dostajesz mailem potwierdzenie zakupu. Płatność odnawia się co miesiąc.',
+    'Zmiany w bazie wiedzy i szablonach zgłaszasz mailem - 1 godzina pracy w miesiącu.',
+    'Wypowiedzenie: mail, ze skutkiem na koniec bieżącego miesiąca.',
+  ],
+};
+---
+<BaseLayout title={`Zamówienie: ${u.nazwa} | Gerdzio Koduje`} description={`${u.nazwa} - ${cena}${okres}. Płatność online przez Stripe.`} noindex>
+  <section class="section tone-dark order-page">
+    <div class="container order">
+      <div class="order__summary">
+        <p class="label order__kicker">Zamówienie</p>
+        <h1 class="order__title">{u.nazwa}</h1>
+        <p class="order__price">
+          <strong class="price-hl">{cena}</strong>{u.miesiecznie && <span class="order__period">/mies.</span>}
+          {promo && <span class="order__after">cena dla pierwszych {agent.miejscaStartowe} firm, potem {formatPrice(u.standard)}{okres}</span>}
+        </p>
+        <p class="order__lead">{plan.lead}</p>
+        <ul class="order__features" role="list">
+          {plan.features.map((f) => <li>{f}</li>)}
+        </ul>
+        <h2 class="order__h2">Po płatności</h2>
+        <ul class="order__steps" role="list">
+          {poPlatnosci[usluga].map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="order__note">Agent przygotowuje szkice, a Ty je zatwierdzasz. Nic nie wychodzi samo. Nie wiesz, czy to dla Ciebie? Zacznij od <a href="/agent#diagnoza">bezpłatnej diagnozy</a>.</p>
+      </div>
+
+      <div class="form-card tone-light">
+        <form class="form" action="/api/checkout" method="post" data-enhance data-redirecting="Przechodzę do płatności Stripe…">
+          <input type="hidden" name="usluga" value={usluga} />
+          <div class="field">
+            <label for="o-firma">Nazwa firmy <span class="req" aria-hidden="true">*</span></label>
+            <input id="o-firma" name="firma" type="text" autocomplete="organization" required maxlength="120" />
+          </div>
+          <dl class="order__total">
+            <dt>Do zapłaty teraz</dt>
+            <dd>{cena}{okres}</dd>
+          </dl>
+          <p class="field__hint">{u.miesiecznie ? 'Subskrypcja miesięczna, płatna z góry.' : 'Płatność jednorazowa, 100% z góry.'} Nie jestem płatnikiem VAT - kwota jest końcowa. {usluga === 'wdrozenie' && 'Jeśli masz opłacony pilotaż, dostaniesz ode mnie kod, który odejmie jego kwotę - wpiszesz go na stronie płatności.'}</p>
+          <label class="consent">
+            <input type="checkbox" name="regulamin" value="tak" required />
+            <span>Akceptuję <a href="/regulamin" target="_blank" rel="noopener">regulamin</a> i <a href="/polityka-prywatnosci" target="_blank" rel="noopener">politykę prywatności</a>. <span class="req" aria-hidden="true">*</span></span>
+          </label>
+          <label class="consent">
+            <input type="checkbox" name="start" value="tak" required />
+            <span>Proszę o rozpoczęcie usługi przed upływem 14 dni od zawarcia umowy. Jeśli zamawiam jako konsument, wiem, że po pełnym wykonaniu usługi tracę prawo odstąpienia od umowy. <span class="req" aria-hidden="true">*</span></span>
+          </label>
+          <div class="form__actions">
+            <button class="btn" type="submit">Przejdź do płatności <span class="btn__arrow" aria-hidden="true">→</span></button>
+          </div>
+          <p class="field__hint">Płatność obsługuje Stripe (karta, BLIK, Przelewy24). Dane karty podajesz Stripe - nie trafiają do mnie.</p>
+          <div class="form__status" role="status" aria-live="polite"></div>
+        </form>
+        <p class="order__mail">Wolisz przelew? Napisz: <EmailLink subject={`Zamówienie: ${u.nazwa}`} /></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/form';
+</script>
+
+<style>
+  .order-page { padding-block: clamp(2rem, 1rem + 4vw, 5rem); }
+  .order { display: grid; gap: 2.5rem; }
+  .order__kicker { color: var(--text-muted); }
+  .order__title { margin-top: 0.75rem; font-size: clamp(2rem, 1.2rem + 3vw, 3.4rem); text-wrap: balance; }
+  .order__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.75rem; margin-top: 1.25rem; font-family: var(--font-mono); }
+  .order__price strong { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); font-weight: 800; color: var(--accent); }
+  .order__period { color: var(--text-muted); margin-left: -0.6rem; }
+  .order__after { color: var(--text-muted); font-size: 0.8rem; }
+  .order__lead { margin-top: 1.25rem; max-width: 38rem; font-size: var(--step-1); line-height: 1.5; }
+  .order__features, .order__steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.5rem; color: var(--text-muted); max-width: 38rem; }
+  .order__features li, .order__steps li { display: flex; gap: 0.6rem; }
+  .order__features li::before, .order__steps li::before { content: '-'; color: var(--text-dim); font-family: var(--font-mono); flex: none; }
+  .order__h2 { margin-top: 2rem; font-size: var(--step-1); font-weight: 700; padding-top: 1rem; border-top: 1px solid var(--line-strong); }
+  .order__note { margin-top: 1.5rem; color: var(--text-muted); max-width: 38rem; font-size: var(--step--1); }
+  .order__total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0; padding-block: 0.9rem; border-block: 1px solid var(--line-strong); font-family: var(--font-mono); }
+  .order__total dt { color: var(--text-dim); text-transform: uppercase; letter-spacing: var(--track-label); font-size: var(--label); }
+  .order__total dd { margin: 0; font-weight: 800; font-size: 1.15rem; }
+  .order__mail { margin-top: 1.25rem; color: var(--text-muted); font-size: var(--step--1); }
+  @media (min-width: 60rem) {
+    .order { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
+  }
+</style>

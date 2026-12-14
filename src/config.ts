@@ -4,6 +4,8 @@
  * Po zmianie: zapisz → commit → push → Cloudflare sam wdroży nową wersję.
  */
 
+import { miejscaStartowe, wolneMiejsca, uslugi } from './data/cennik';
+
 export const site = {
   brand: 'Gerdzio Koduje',
   /** Nazwa domeny do tekstów (np. regulamin). Adres strony dla SEO/canonical: `site` w astro.config.mjs. */
@@ -59,12 +61,12 @@ export const nav = [
  * Agent AI dla firm (strona główna i /agent).
  * Sprzedaję wprowadzenie agenta: przedstawienie, ustawienie na koncie Muse klienta i szkolenie.
  * Zasada: agent przygotowuje szkice, właściciel je zatwierdza. Nic nie wychodzi samo.
- * `startowe` = cena dla pierwszych firm (`agent.miejscaStartowe`), `standard` = cena potem.
- * Gdy zajmiesz miejsca, zmniejsz `wolneMiejsca`; przy 0 pokazuje się tylko cena standardowa.
+ * Ceny i wolne miejsca zmieniasz w src/data/cennik.ts (strona i płatność Stripe biorą je stamtąd).
  */
 export const agent = {
-  miejscaStartowe: 3,
-  wolneMiejsca: 3,
+  /** Liczba miejsc i wolne miejsca: src/data/cennik.ts (wspólne z płatnością Stripe). */
+  miejscaStartowe,
+  wolneMiejsca,
   /** Minimalna liczba zapytań tygodniowo, przy której pilotaż ma sens. */
   minZapytan: 15,
   /** Darmowa próbka przed pilotażem: tyle szkiców na typowych zapytaniach firmy. */
@@ -135,8 +137,8 @@ export const agentPlans: AgentPlan[] = [
   {
     id: 'pilotaz',
     name: 'Pilotaż',
-    startowa: 499,
-    standard: 799,
+    startowa: uslugi.pilotaz.startowa,
+    standard: uslugi.pilotaz.standard,
     note: `${agent.pilotDni} dni`,
     lead: `${agent.pilotDni} dni na co najmniej ${agent.minSzkicow} zanonimizowanych zapytaniach. Raport dostajesz mailem.`,
     features: [
@@ -151,8 +153,8 @@ export const agentPlans: AgentPlan[] = [
   {
     id: 'wdrozenie',
     name: 'Wdrożenie',
-    startowa: 1999,
-    standard: 3499,
+    startowa: uslugi.wdrozenie.startowa,
+    standard: uslugi.wdrozenie.standard,
     lead: 'Agent na Twoim koncie Muse, nauczony Twojej firmy. Pokazuję, ustawiam i uczę Cię z niego korzystać.',
     features: [
       'konfiguracja na Twoim koncie Muse',
@@ -165,8 +167,8 @@ export const agentPlans: AgentPlan[] = [
   {
     id: 'opieka',
     name: 'Opieka',
-    startowa: 399,
-    standard: 499,
+    startowa: uslugi.opieka.startowa,
+    standard: uslugi.opieka.standard,
     period: '/mies.',
     lead: 'Poprawki bazy wiedzy i szablonów, gdy zmieniają się ceny, usługi albo terminy.',
     features: ['1 godzina pracy w miesiącu', 'zmiany w bazie wiedzy i szablonach', 'pomoc, gdy coś nie działa'],

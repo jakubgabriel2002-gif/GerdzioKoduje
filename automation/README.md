@@ -102,32 +102,37 @@ Jeśli coś nie działa — w Cloudflare: **Workers & Pages → projekt → Func
 
 ## Płatności za agenta przez Stripe
 
-Jak to działa: w panelu Stripe tworzysz **Payment Links** (pilotaż, wdrożenie, opieka) i wysyłasz klientowi link mailem
-albo na czacie → klient płaci na stronie Stripe → Stripe powiadamia stronę (webhook `/api/stripe-webhook`, podpis sprawdzany)
-→ Apps Script dopisuje wiersz w zakładce **Płatności** → klient dostaje mail **„Potwierdzenie zakupu”** (usługa, kwota, co dalej),
-Ty - powiadomienie o wpłacie. Ta sama płatność nie zapisze się dwa razy.
+Jak to działa: w cenniku na `/agent` klient klika **„Zamów i zapłać”** → strona zamówienia `/zamow/<usługa>/`
+(nazwa firmy, akceptacja regulaminu) → **„Przejdź do płatności”** → `/api/checkout` tworzy płatność Stripe z ceną z
+`src/data/cennik.ts` → klient płaci w Stripe → wraca na `/zamow/dziekuje/` → Stripe powiadamia stronę
+(webhook `/api/stripe-webhook`, podpis sprawdzany) → Apps Script dopisuje wiersz w **Płatnościach** → klient dostaje mail
+**„Potwierdzenie zakupu”** (usługa, kwota, co dalej), Ty - powiadomienie o wpłacie. Ta sama płatność nie zapisze się dwa razy.
 
-Wszystkie usługi płatne są z góry w całości (opieka: co miesiąc, jako subskrypcja).
+Pilotaż i wdrożenie: płatność jednorazowa, 100% z góry. Opieka: subskrypcja miesięczna (Stripe sam pobiera co miesiąc).
+Na stronie płatności działają kody rabatowe - tak zaliczasz pilotaż na poczet wdrożenia (kod tworzysz w Stripe, punkt 6).
 
 ### Konfiguracja
 
 1. **Konto Stripe** aktywne w trybie Live (dane, dokument, konto bankowe do wypłat).
-2. **Metody płatności:** Ustawienia → Metody płatności → włącz Karty, BLIK i Przelewy24.
-3. **Payment Links** (Katalog produktów → Payment Links → Nowy):
-   - Pilotaż agenta AI - 499 zł (pierwsze 3 firmy) / 799 zł, płatność jednorazowa,
-   - Wdrożenie agenta AI - 1999 zł / 3499 zł, płatność jednorazowa,
-   - Opieka nad agentem AI - 399 zł / 499 zł miesięcznie, **subskrypcja**,
-   - w każdym linku: *Opcje zaawansowane → Metadane* → klucz `usluga`, wartość `pilotaz`, `wdrozenie` albo `opieka`
-     (bez tego skrypt rozpozna usługę po kwocie),
-   - opcjonalnie: *Dodaj pole niestandardowe* → tekst, klucz `firma` („Nazwa firmy”) - trafi do arkusza.
+2. **Metody płatności:** Ustawienia → Metody płatności → włącz Karty, BLIK i Przelewy24 (subskrypcja opieki działa z kartą).
+3. **Klucz API:** Programiści → Klucze API → *Utwórz klucz ograniczony* → nazwa `gerdziokoduje` →
+   uprawnienie **Checkout Sessions: Zapis** (reszta „Brak”) → skopiuj `rk_live_…`.
 4. **Webhook:** Programiści → Webhooki → *Dodaj endpoint*:
    - URL: `https://gerdziokoduje.pl/api/stripe-webhook`,
    - zdarzenia: `checkout.session.completed` i `checkout.session.async_payment_succeeded`,
    - skopiuj **Sekret podpisu** `whsec_…`.
-5. **Cloudflare:** projekt → Settings → Variables and Secrets → dodaj jako **Secret** `STRIPE_WEBHOOK_SECRET` → **Retry deployment**.
-   Sprawdzenie: otwórz `https://gerdziokoduje.pl/api/stripe-webhook` w przeglądarce - powinno być „ustawiony ✓”.
-6. **Test:** zrób Payment Link na 2 zł z metadanymi `usluga` = `pilotaz`, zapłać, sprawdź wiersz w **Płatnościach** i 2 maile,
-   potem zwróć płatność w Stripe (Płatności → Zwrot) i usuń wiersz testowy.
+5. **Cloudflare:** projekt → Settings → Variables and Secrets → dodaj jako **Secret** `STRIPE_SECRET_KEY` (punkt 3)
+   i `STRIPE_WEBHOOK_SECRET` (punkt 4) → **Retry deployment**.
+   Sprawdzenie: `https://gerdziokoduje.pl/api/stripe-webhook` w przeglądarce - powinno być „ustawiony ✓”.
+   Bez klucza strona zamówienia pokazuje: „Płatności online nie są jeszcze włączone - napisz do mnie”.
+6. **Pilotaż zaliczany na wdrożenie:** Katalog produktów → Kupony → nowy kupon „Pilotaż” na kwotę 499 zł (albo 799 zł),
+   jednorazowy → dodaj **kod promocyjny** dla klienta i wyślij mu go. Wpisze go na stronie płatności za wdrożenie.
+7. **Ceny i wolne miejsca** zmieniasz w `src/data/cennik.ts` - strona i płatność biorą je z jednego miejsca.
+8. **Test:** na chwilę ustaw w `cennik.ts` cenę pilotażu 2 zł (albo zrób kod rabatowy), zapłać przez stronę,
+   sprawdź wiersz w **Płatnościach** i 2 maile, potem zwróć płatność w Stripe (Płatności → Zwrot) i usuń wiersz testowy.
+
+Kolejne miesiące opieki pobiera Stripe sam; potwierdzenia tych płatności wysyła Stripe (Ustawienia → E-maile do klientów →
+włącz „Udane płatności”). Arkusz zapisuje pierwszą płatność opieki.
 
 Prowizje sprawdzisz na <https://stripe.com/pl/pricing>. Wpływy ze Stripe liczą się do limitu przychodu działalności
 nierejestrowanej i trzeba je wpisać do ewidencji sprzedaży.

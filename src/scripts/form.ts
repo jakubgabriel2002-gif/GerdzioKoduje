@@ -22,14 +22,22 @@ function enhance(form: HTMLFormElement) {
     if (button) buttonLoading(button);
     show('loading', 'Wysyłam…');
     let sent = false;
+    let leaving = false;
     try {
       const res = await atLeast(fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
         headers: { Accept: 'application/json' },
       }));
-      let data: { ok?: boolean; message?: string } = {};
+      let data: { ok?: boolean; message?: string; redirect?: string } = {};
       try { data = await res.json(); } catch { /* brak JSON */ }
+      if (res.ok && data.ok && data.redirect) {
+        // zamówienie: przejście do płatności Stripe
+        show('loading', form.dataset.redirecting || 'Przekierowuję…');
+        leaving = true;
+        window.location.assign(data.redirect);
+        return;
+      }
       if (res.ok && data.ok) {
         show('success', data.message || form.dataset.success || 'Wysłano.');
         form.reset();
@@ -47,6 +55,7 @@ function enhance(form: HTMLFormElement) {
     } catch {
       show('error', NETWORK_ERROR);
     } finally {
+      if (leaving) return; // przycisk zostaje w stanie ładowania do przejścia na stronę płatności
       delete form.dataset.sending;
       if (button) (sent ? buttonSuccess(button) : buttonRestore(button));
       // Token Turnstile jest jednorazowy - po wysyłce pobieramy nowy.

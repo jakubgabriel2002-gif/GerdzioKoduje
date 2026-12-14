@@ -3,8 +3,8 @@
  * Sprawdzamy podpis (STRIPE_WEBHOOK_SECRET), potem Apps Script zapisuje wpłatę w arkuszu „Płatności”
  * i wysyła klientowi potwierdzenie zakupu mailem.
  *
- * Płatności tworzysz w panelu Stripe (Payment Links). W każdym linku dodaj metadane `usluga` = pilotaz / wdrozenie / opieka.
- * Bez metadanych Apps Script rozpozna usługę po kwocie (opieka = subskrypcja).
+ * Płatność tworzy strona (/api/checkout z metadanymi `usluga` i `firma`). Działają też Payment Links z panelu Stripe:
+ * dodaj w nich metadane `usluga` = pilotaz / wdrozenie / opieka (bez nich Apps Script rozpozna usługę po kwocie).
  * Zdarzenia: checkout.session.completed, checkout.session.async_payment_succeeded.
  */
 import type { Env } from '../_lib/types';
@@ -38,8 +38,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const s = event.data.object;
   if (s.payment_status !== 'paid') return new Response('not paid yet', { status: 200 }); // np. przelew w toku
 
-  // Pole „Nazwa firmy” możesz dodać w Payment Link jako własne pole (Custom field) - zostanie przekazane, jeśli jest.
-  const company = s.custom_fields?.find((f) => /firma|company/i.test(f.key ?? ''))?.text?.value ?? '';
+  // Nazwa firmy: z formularza zamówienia (metadata) albo z pola „firma” w Payment Link.
+  const company = s.metadata?.firma ?? s.custom_fields?.find((f) => /firma|company/i.test(f.key ?? ''))?.text?.value ?? '';
   const res = await callAppsScript(env, 'payment', {
     service: s.metadata?.usluga ?? '',
     amount: String((s.amount_total ?? 0) / 100),

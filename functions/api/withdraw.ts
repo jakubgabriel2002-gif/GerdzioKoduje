@@ -25,7 +25,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     data = {
       name: text(fields, 'name', 'Imię i nazwisko', { required: true, max: 120 }),
       email: email(fields),
-      ref: text(fields, 'ref', 'Numer wyceny lub zamówienia', { max: 60 }),
+      ref: text(fields, 'ref', 'Numer zamówienia', { max: 60 }),
       contractDate: text(fields, 'contractDate', 'Data zawarcia umowy', { max: 40 }),
       message: text(fields, 'message', 'Dodatkowe informacje', { max: 2000 }),
     };

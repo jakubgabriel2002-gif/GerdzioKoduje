@@ -21,7 +21,7 @@ npm run build        # buduje stronę do dist/
 npm run preview      # podgląd zbudowanej strony
 ```
 
-Formularze (`/api/diagnoza`, `/api/waitlist`, `/api/withdraw`) działają tylko w środowisku Cloudflare. Żeby przetestować je lokalnie:
+Formularze (`/api/diagnoza`, `/api/withdraw`) i webhook Stripe (`/api/stripe-webhook`) działają tylko w środowisku Cloudflare. Żeby przetestować je lokalnie:
 
 ```bash
 cp .env.example .dev.vars   # uzupełnij APPS_SCRIPT_URL i APPS_SCRIPT_SECRET
@@ -50,10 +50,10 @@ Bez `TURNSTILE_SECRET` weryfikacja antyspamowa jest pomijana (tryb dev).
 │  │  └─ forms/            DiagnozaForm, Turnstile
 │  ├─ scripts/form.ts      wysyłka formularzy przez fetch (progressive enhancement)
 │  └─ pages/               podstrony: / (agent AI), /agent (oferta + diagnoza), /nauka/checklista, /regulamin,
-│                          /polityka-prywatnosci, /odstapienie, /wycena, /dziekuje, 404
+│                          /polityka-prywatnosci, /odstapienie, /dziekuje, 404
 ├─ functions/
 │  ├─ _lib/                walidacja, Turnstile, wysyłka do Apps Script, odpowiedzi
-│  └─ api/                 diagnoza.ts, waitlist.ts, withdraw.ts, quote.ts, pay.ts, stripe-webhook.ts
+│  └─ api/                 diagnoza.ts, withdraw.ts, stripe-webhook.ts, turnstile-key.ts
 └─ automation/
    ├─ apps-script.gs       skrypt Google (arkusz + maile)
    └─ README.md            instrukcja wdrożenia krok po kroku
@@ -92,11 +92,11 @@ npm run build && npm run images
 
 ---
 
-## Płatności zaliczek (Stripe)
+## Płatności za agenta (Stripe)
 
-Po akceptacji indywidualnej wyceny klient od razu płaci zaliczkę 50% przez Stripe (karta, BLIK, Przelewy24).
-Wpłata sama zapisuje się w arkuszu („zaliczka opłacona”), a obie strony dostają maile.
-Szczegóły i konfiguracja krok po kroku: **[automation/README.md → Płatności zaliczek przez Stripe](automation/README.md#płatności-zaliczek-przez-stripe)**.
+Pilotaż, wdrożenie i opiekę klient opłaca z góry w całości przez Stripe Payment Links (opieka jako subskrypcja).
+Webhook `/api/stripe-webhook` zapisuje wpłatę w arkuszu („Płatności”), a klient dostaje mailem potwierdzenie zakupu.
+Konfiguracja krok po kroku: **[automation/README.md → Płatności za agenta przez Stripe](automation/README.md#płatności-za-agenta-przez-stripe)**.
 
 ## Statystyki odwiedzin (Cloudflare Web Analytics)
 
@@ -187,6 +187,6 @@ Push na `main` = automatyczny build i wdrożenie na Cloudflare (ok. 1–2 min). 
 
 ## Do weryfikacji przed startem
 
-- **Regulamin usług** (`src/pages/regulamin.astro`) to szablon przygotowany na podstawie ustaleń (diagnoza pisemna, próbka, pilotaż ze zwrotem, wdrożenie, opieka, wyceny z zaliczką 50%) — **zweryfikuj go przed użyciem**, najlepiej z prawnikiem. Datę wersji zmieniasz w `src/config.ts` (`terms`). Akceptacja regulaminu przy wycenie zapisuje się w arkuszu w kolumnie „komentarz klienta”.
+- **Regulamin usług** (`src/pages/regulamin.astro`) to szablon przygotowany na podstawie ustaleń (diagnoza pisemna, próbka, pilotaż ze zwrotem, wdrożenie, opieka, płatność z góry przez Stripe) — **zweryfikuj go przed użyciem**, najlepiej z prawnikiem. Datę wersji zmieniasz w `src/config.ts` (`terms`).
 - **Polityka prywatności** (`src/pages/polityka-prywatnosci.astro`) ma uzupełnione dane, ale warto **zweryfikować treść** — najlepiej z prawnikiem lub na podstawie aktualnych wytycznych UODO. Nie jest to porada prawna. Przy zmianach aktualizuj datę na górze dokumentu.
 - Linki social z komentarzami w `config.ts` (TikTok — zmiana nazwy ok. 14.12.2026, Facebook — docelowy adres strony).

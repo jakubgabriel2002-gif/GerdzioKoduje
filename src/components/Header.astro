@@ -1,10 +1,10 @@
 ---
 /**
- * Nagłówek całej strony: logo, przycisk „Bezpłatna diagnoza” i trzy linki widoczne od razu (także na telefonie, bez menu):
- * AGENT AI, NAUKA (edu.gerdziokoduje.pl), APLIKACJE (apps.gerdziokoduje.pl).
+ * Nagłówek całej strony: logo, przycisk „Bezpłatna diagnoza” i trzy linki na środku, widoczne od razu (także na telefonie, bez menu):
+ * AGENT AI, NAUKA (edu.gerdziokoduje.pl), APLIKACJE (apps.gerdziokoduje.pl). Link otwartej strony świeci się na zielono.
  */
 import Lockup from './Lockup.astro';
-import { nav, learnUrl } from '../config';
+import { nav } from '../config';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const cta = { href: '/agent#diagnoza', label: 'Bezpłatna diagnoza' };
 const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (path === href || path.startsWith(href + '/'));
@@ -20,7 +20,7 @@ const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (pat
     <nav class="site-nav" aria-label="Główna nawigacja">
       <ul class="site-nav__list" role="list">
         {nav.map((item) => (
-          <li class={item.href === learnUrl ? 'site-nav__learn' : undefined}>
+          <li>
             <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}
@@ -51,7 +51,7 @@ const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (pat
 
   /* linki: na telefonie osobny rząd pod logo, zawsze widoczny */
   .site-nav { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-inline: calc(var(--gutter, 1.25rem) * -1); padding-inline: var(--gutter, 1.25rem); }
-  .site-nav__list { list-style: none; padding: 0; margin: 0; display: flex; gap: 1.75rem; }
+  .site-nav__list { list-style: none; padding: 0; margin: 0; display: flex; justify-content: center; gap: 1.75rem; }
   .site-nav__list a {
     display: inline-flex;
     align-items: center;
@@ -67,9 +67,9 @@ const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (pat
     white-space: nowrap;
     transition: color 0.15s;
   }
-  .site-nav__list a:hover, .site-nav__list a[aria-current='page'] { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
-  /* Nauka zachowuje swój żółty znak */
-  .site-nav__learn a::before { content: ''; width: 5px; height: 5px; background: var(--learn); flex: none; }
+  .site-nav__list a:hover { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
+  /* otwarta strona: zielony tekst i zielona kreska pod spodem (bez poświaty) */
+  .site-nav__list a[aria-current='page'] { color: var(--accent); font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); text-decoration: none; }
 
   @media (max-width: 22.5rem) {
     .site-header__brand :global(.lockup) { --lk: 1rem; }
@@ -77,9 +77,11 @@ const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (pat
   }
 
   @media (min-width: 60rem) {
-    .site-header__inner { display: flex; align-items: center; gap: 2rem; min-height: var(--header-h); padding-block: 0.6rem; }
-    .site-nav { order: 1; margin: 0 0 0 auto; padding: 0; border: 0; }
-    .site-header__cta { order: 2; }
+    /* logo po lewej, linki na środku, przycisk po prawej */
+    .site-header__inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 2rem; min-height: var(--header-h); padding-block: 0; }
+    .site-nav { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border: 0; }
+    .site-header__cta { grid-column: 3; grid-row: 1; justify-self: end; }
+    .site-nav__list a { min-height: var(--header-h); }
     .site-nav__list { gap: 1.75rem; }
     .site-nav__list a { font-size: 0.74rem; }
   }

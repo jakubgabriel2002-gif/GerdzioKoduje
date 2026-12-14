@@ -1,9 +1,11 @@
 # Aplikacje przeniesione na subdomenę
 /aplikacje                https://apps.gerdziokoduje.pl/  301
 /aplikacje/               https://apps.gerdziokoduje.pl/  301
-# Nauka z AI przeniesiona na subdomenę (checklista, podziękowanie i PDF zostają pod /nauka/...)
+# Nauka z AI przeniesiona na subdomenę (checklista i PDF zostają pod /nauka/..., bo prowadzą do nich stare maile)
 /nauka                    https://edu.gerdziokoduje.pl/   301
 /nauka/                   https://edu.gerdziokoduje.pl/   301
+/nauka/dziekuje           https://edu.gerdziokoduje.pl/   301
+/nauka/dziekuje/          https://edu.gerdziokoduje.pl/   301
 # Oferta stron wycofana (dema, podglądy, /strony, /dla-firm) - stare adresy prowadzą na stronę główną
 /strony                   /                   301
 /strony/                  /                   301
@@ -13,3 +15,6 @@
 /demo/*                   /                   301
 /podglad                  /                   301
 /podglad/*                /                   301
+# Wyceny wycofane - stare linki z maili prowadzą do oferty agenta
+/wycena                   /agent              301
+/wycena/                  /agent              301

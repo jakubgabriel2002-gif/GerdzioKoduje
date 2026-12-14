@@ -40,7 +40,7 @@ export const socialList = [
 
 /**
  * Nauka z AI jest na osobnej subdomenie. Linki „Nauka” w nagłówku, menu, podpowiedzi i stopce prowadzą tutaj,
- * a adres /nauka przekierowuje public/_redirects. /nauka/checklista, /nauka/dziekuje i PDF zostają na tej domenie
+ * a adres /nauka przekierowuje public/_redirects. /nauka/checklista i PDF zostają na tej domenie
  * (linki do nich są w mailach z potwierdzeniem zapisu).
  */
 export const learnUrl = 'https://edu.gerdziokoduje.pl/';

@@ -15,8 +15,8 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     sitemap({
-      // /dziekuje, cała /nauka (przekierowana na edu.gerdziokoduje.pl; checklista noindex), /wycena, /odstapienie to strony techniczne (noindex) - nie trafiają do mapy strony
-      filter: (page) => !page.includes('/dziekuje') && !page.includes('/nauka') && !page.includes('/wycena') && !page.includes('/odstapienie'),
+      // /dziekuje, cała /nauka (przekierowana na edu.gerdziokoduje.pl; checklista noindex), /odstapienie to strony techniczne (noindex) - nie trafiają do mapy strony
+      filter: (page) => !page.includes('/dziekuje') && !page.includes('/nauka') && !page.includes('/odstapienie'),
     }),
   ],
   vite: {

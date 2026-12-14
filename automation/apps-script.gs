@@ -1,31 +1,26 @@
 /**
- * Gerdzio Koduje - obsługa formularzy (Google Apps Script)
+ * Gerdzio Koduje - obsługa formularzy i płatności (Google Apps Script)
  *
- * Odbiera dane z funkcji Cloudflare (/api/lead i /api/waitlist),
- * zapisuje je w arkuszu Google i wysyła maile:
- *  - zwykłe zapytania o pakiety  → zakładka „Leady”,
- *  - indywidualne wyceny         → zakładka „Wyceny” (numer W-RRRR-NNN, wysyłka wyceny z arkusza),
- *  - lista oczekujących (Nauka)  → zakładka „Lista oczekujących”.
+ * Odbiera dane z funkcji Cloudflare na gerdziokoduje.pl, zapisuje je w arkuszu Google i wysyła maile:
+ *  - diagnoza agenta AI (formularz na /agent)   → zakładka „Diagnozy”,
+ *  - płatność Stripe za agenta (webhook)        → zakładka „Płatności” + potwierdzenie zakupu dla klienta,
+ *  - odstąpienie od umowy (przycisk w stopce)   → zakładka „Odstąpienia”.
  *
  * Arkusz „Gerdzio Koduje - zgłoszenia” tworzy się SAM przy pierwszym uruchomieniu.
- * Po wklejeniu tej wersji uruchom RAZ funkcję `setup` (patrz automation/README.md).
+ * Po wklejeniu tej wersji uruchom RAZ funkcję `setup`.
  */
 
 // ===== USTAWIENIA =====
-/** Tu przychodzą powiadomienia o nowych zgłoszeniach i kopie wysłanych wycen. */
+/** Tu przychodzą powiadomienia o nowych zgłoszeniach i płatnościach. */
 const OWNER_EMAIL = 'jakub.gabriel2002@gmail.com';
 /** Podpis w mailach do klientów. */
 const SIGNATURE = 'Gerdzio Koduje';
 /**
- * Adres strony (linki w mailach, w tym przyciski wyceny).
- * Domyślnie https://gerdziokoduje.pl. Inny adres możesz ustawić we Właściwościach skryptu (SITE_URL).
+ * Adres strony (linki w mailach). Domyślnie https://gerdziokoduje.pl.
+ * Inny adres możesz ustawić we Właściwościach skryptu (SITE_URL).
  */
 const SITE_URL = 'https://gerdziokoduje.pl';
 const TZ = 'Europe/Warsaw';
-/** Ile dni ważna jest wysłana wycena. */
-const QUOTE_VALID_DAYS = 14;
-/** Nazwa pakietu z formularza, która oznacza indywidualną wycenę. */
-const QUOTE_PACKAGE = 'Indywidualna wycena';
 /**
  * Wspólny sekret. Najlepiej NIE wpisuj go tutaj, tylko w:
  * Ustawienia projektu (ikona zębatki) → Właściwości skryptu → SECRET.
@@ -34,26 +29,45 @@ const QUOTE_PACKAGE = 'Indywidualna wycena';
 const SECRET_FALLBACK = '';
 
 const SPREADSHEET_NAME = 'Gerdzio Koduje - zgłoszenia';
-const SHEET_LEADS = 'Leady';
-const SHEET_WAITLIST = 'Lista oczekujących';
-const SHEET_QUOTES = 'Wyceny';
+const SHEET_DIAGNOZY = 'Diagnozy';
+const SHEET_PLATNOSCI = 'Płatności';
 const SHEET_WITHDRAWALS = 'Odstąpienia';
 const HEADERS = {
-  [SHEET_LEADS]: ['data', 'imię', 'firma', 'e-mail', 'telefon', 'branża', 'pakiet', 'strona', 'wiadomość', 'status'],
-  [SHEET_WAITLIST]: ['data', 'e-mail', 'cel', 'zainteresowanie'],
-  [SHEET_WITHDRAWALS]: ['data', 'imię i nazwisko', 'e-mail', 'numer wyceny / zamówienia', 'data zawarcia umowy', 'dodatkowe informacje', 'status'],
-  [SHEET_QUOTES]: [
-    'numer', 'data', 'imię', 'firma', 'e-mail', 'telefon', 'branża',
-    'rodzaj projektu', 'budżet', 'termin startu', 'obecna strona', 'opis',
-    'status', 'kwota (zł)', 'zakres wyceny', 'czas realizacji', 'wyślij wycenę', 'wysłano', 'ważna do',
-    'odpowiedź klienta', 'komentarz klienta', 'data odpowiedzi',
-    'zaliczka (zł)', 'data wpłaty', 'ID płatności',
-  ],
+  [SHEET_DIAGNOZY]: ['data', 'firma', 'branża i miasto', 'e-mail', 'odpowiedzi', 'status'],
+  [SHEET_PLATNOSCI]: ['data', 'usługa', 'kwota (zł)', 'e-mail', 'imię / firma', 'ID sesji Stripe', 'ID płatności', 'status'],
+  [SHEET_WITHDRAWALS]: ['data', 'imię i nazwisko', 'e-mail', 'numer zamówienia', 'data zawarcia umowy', 'dodatkowe informacje', 'status'],
 };
-/** Numer kolumny (od 1) w zakładce „Wyceny” po nazwie nagłówka. */
-const Q = {};
-HEADERS[SHEET_QUOTES].forEach(function (h, i) { Q[h] = i + 1; });
-const QUOTE_STATUSES = ['nowe', 'w kontakcie', 'wycena wysłana', 'negocjacja', 'zaakceptowana', 'zaliczka opłacona', 'odrzucona'];
+
+/**
+ * Usługi agenta AI. Klucz = metadata „usluga” ustawiona w Stripe (np. w Payment Link: pilotaz, wdrozenie, opieka).
+ * `next` = co dalej, w mailu z potwierdzeniem zakupu.
+ */
+const SERVICES = {
+  pilotaz: {
+    name: 'Pilotaż agenta AI (3-5 dni)',
+    next: [
+      'W ciągu 24 h w dni robocze napiszę, jak przesłać co najmniej 20 zanonimizowanych zapytań (bez imion, nazwisk, telefonów i adresów).',
+      'Przez 3-5 dni przygotowuję szkice na moim ustawieniu. Nie musisz zakładać konta.',
+      'Raport wyślę mailem. Jeśli przydatnych szkiców będzie mniej niż 70%, zwracam całą kwotę w ciągu 14 dni.',
+    ],
+  },
+  wdrozenie: {
+    name: 'Wdrożenie agenta AI',
+    next: [
+      'W ciągu 24 h w dni robocze potwierdzę mailem zakres wdrożenia.',
+      'Zakładamy Twoje konto Muse i ustawiam agenta: baza wiedzy o firmie, szablony szkiców, wyłączone trenowanie na rozmowach.',
+      'Dostajesz szkolenie i pisemną instrukcję.',
+    ],
+  },
+  opieka: {
+    name: 'Opieka nad agentem AI (miesięcznie)',
+    next: [
+      'Opieka obejmuje 1 godzinę pracy w miesiącu: zmiany w bazie wiedzy i szablonach oraz pomoc, gdy coś nie działa.',
+      'Zmiany zgłaszasz, odpisując na tego maila.',
+      'Wypowiedzenie: mail, ze skutkiem na koniec bieżącego miesiąca.',
+    ],
+  },
+};
 
 // ===== WEJŚCIE =====
 function doPost(e) {
@@ -71,20 +85,11 @@ function doPost(e) {
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  let ref = '';
   try {
-    if (body.type === 'quote-get') {
-      return json_(getQuote_(body));
-    } else if (body.type === 'quote-paid') {
-      return json_(paidQuote_(body));
-    } else if (body.type === 'quote-response') {
-      return json_(respondQuote_(body));
-    } else if (body.type === 'lead' && body.package === QUOTE_PACKAGE) {
-      ref = handleQuote_(body);
-    } else if (body.type === 'lead') {
-      handleLead_(body);
-    } else if (body.type === 'waitlist') {
-      handleWaitlist_(body);
+    if (body.type === 'diagnoza' || body.type === 'lead') {
+      handleDiagnoza_(body);
+    } else if (body.type === 'payment') {
+      handlePayment_(body);
     } else if (body.type === 'withdrawal') {
       handleWithdrawal_(body);
     } else {
@@ -96,7 +101,7 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-  return json_({ ok: true, ref: ref });
+  return json_({ ok: true });
 }
 
 /** Wejście z przeglądarki - pozwala sprawdzić, że wdrożenie żyje. */
@@ -104,498 +109,100 @@ function doGet() {
   return json_({ ok: true, info: 'Gerdzio Koduje - Apps Script działa. Formularze wysyłają POST.' });
 }
 
-// ===== LEADY (pakiety) =====
-function handleLead_(d) {
-  const site = siteText_(d);
-  sheet_(SHEET_LEADS).appendRow([
-    new Date(),
-    safe_(d.name), safe_(d.company), safe_(d.email), safe_(d.phone),
-    safe_(d.industry), safe_(d.package), safe_(site), safe_(d.message),
-    'nowe',
+// ===== DIAGNOZA AGENTA AI (formularz na /agent) =====
+function handleDiagnoza_(d) {
+  sheet_(SHEET_DIAGNOZY).appendRow([
+    new Date(), safe_(d.company), safe_(d.industry), safe_(d.email), safe_(d.message), 'nowe',
   ]);
 
-  // Agent AI (formularz diagnozy na /agent): potwierdzenie o diagnozie pisemnej. Inne zgłoszenia: krótkie potwierdzenie.
-  const isAgent = String(d.package || '').indexOf('Agent AI') === 0;
-  const firstLine = isAgent
-    ? 'Diagnoza jest pisemna: w ciągu 24 h w dni robocze odeślę Ci krótką analizę i napiszę wprost, czy pilotaż ma u Ciebie sens. Jeśli czegoś mi zabraknie, dopytam mailem albo na czacie.'
-    : 'Odpiszę mailem w ciągu 24 h w dni robocze.';
-  const note = isAgent
-    ? 'Nie wysyłaj mi teraz prawdziwych wiadomości od klientów. Do próbki i pilotażu wystarczą zapytania bez imion, nazwisk, telefonów i adresów.'
-    : '';
+  const firstLine = 'Diagnoza jest pisemna: w ciągu 24 h w dni robocze odeślę Ci krótką analizę i napiszę wprost, czy pilotaż ma u Ciebie sens. Jeśli czegoś mi zabraknie, dopytam mailem albo na czacie.';
+  const note = 'Nie wysyłaj mi teraz prawdziwych wiadomości od klientów. Do próbki i pilotażu wystarczą zapytania bez imion, nazwisk, telefonów i adresów.';
   sendSafe_({
     to: d.email,
     replyTo: OWNER_EMAIL,
     name: SIGNATURE,
-    subject: (isAgent ? 'Dzięki za zgłoszenie na diagnozę - ' : 'Dzięki za wiadomość - ') + SIGNATURE,
-    body: 'Dziękuję za zgłoszenie! ' + firstLine + (note ? '\n\n' + note : '') + '\n\nPozdrawiam,\nJakub - ' + SIGNATURE,
+    subject: 'Dzięki za zgłoszenie na diagnozę - ' + SIGNATURE,
+    body: 'Dziękuję za zgłoszenie! ' + firstLine + '\n\n' + note + '\n\n' + signatureText_(),
     htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
-      p_(esc_(firstLine)) + (note ? p_(esc_(note)) : '') +
-      rows_([['Firma', d.company], ['Branża', d.industry]]) +
+      p_(esc_(firstLine)) + p_(esc_(note)) +
+      rows_([['Firma', d.company], ['Branża i miasto', d.industry]]) +
       p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
   });
 
+  const rows = [['Firma', d.company], ['Branża i miasto', d.industry], ['E-mail', d.email], ['Odpowiedzi', d.message]];
   sendSafe_({
     to: OWNER_EMAIL,
     replyTo: d.email,
     name: 'Formularz ' + SIGNATURE,
-    subject: 'Nowy lead: ' + (d.company || '?') + ' (' + (d.package || '-') + ')',
-    body: plainRows_([
-      ['Imię', d.name], ['Firma', d.company], ['E-mail', d.email], ['Telefon', d.phone || '-'],
-      ['Branża', d.industry], ['Pakiet', d.package], ['Strona', site], ['Wiadomość', d.message],
-    ]) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
-    htmlBody: emailHtml_('Nowy lead: ' + esc_(d.company || '?'),
-      rows_([
-        ['Imię', d.name], ['Firma', d.company], ['E-mail', d.email], ['Telefon', d.phone || '-'],
-        ['Branża', d.industry], ['Pakiet', d.package], ['Strona', site], ['Wiadomość', d.message],
-      ]) + button_('Otwórz arkusz', spreadsheet_().getUrl())),
+    subject: 'Diagnoza: ' + (d.company || '?'),
+    body: plainRows_(rows) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
+    htmlBody: emailHtml_('Diagnoza: ' + esc_(d.company || '?'), rows_(rows) + button_('Otwórz arkusz', spreadsheet_().getUrl())),
   });
 }
 
-// ===== INDYWIDUALNE WYCENY =====
-function handleQuote_(d) {
-  const sh = sheet_(SHEET_QUOTES);
-  const n = Math.max(1, sh.getLastRow()); // wiersz 1 to nagłówki → pierwsze zgłoszenie ma numer 1
-  const ref = 'W-' + Utilities.formatDate(new Date(), TZ, 'yyyy') + '-' + ('00' + n).slice(-3);
-  const site = siteText_(d);
-  const row = [];
-  row[Q['numer'] - 1] = ref;
-  row[Q['data'] - 1] = new Date();
-  row[Q['imię'] - 1] = safe_(d.name);
-  row[Q['firma'] - 1] = safe_(d.company);
-  row[Q['e-mail'] - 1] = safe_(d.email);
-  row[Q['telefon'] - 1] = safe_(d.phone);
-  row[Q['branża'] - 1] = safe_(d.industry);
-  row[Q['rodzaj projektu'] - 1] = safe_(d.projectTypes);
-  row[Q['budżet'] - 1] = safe_(d.budget);
-  row[Q['termin startu'] - 1] = safe_(d.deadline);
-  row[Q['obecna strona'] - 1] = safe_(site);
-  row[Q['opis'] - 1] = safe_(d.message);
-  row[Q['status'] - 1] = 'nowe';
-  for (let i = 0; i < HEADERS[SHEET_QUOTES].length; i++) if (row[i] === undefined) row[i] = '';
-  sh.appendRow(row);
-  const r = sh.getLastRow();
-  sh.getRange(r, Q['wyślij wycenę']).insertCheckboxes();
-  sh.getRange(r, Q['status']).setDataValidation(statusRule_());
-
-  const summary = [
-    ['Numer zgłoszenia', ref], ['Firma', d.company], ['Rodzaj projektu', d.projectTypes || '-'],
-    ['Budżet', d.budget || '-'], ['Termin startu', d.deadline || '-'], ['Opis', d.message],
-  ];
-
-  // Mail do klienta
-  sendSafe_({
-    to: d.email,
-    replyTo: OWNER_EMAIL,
-    name: SIGNATURE,
-    subject: 'Zapytanie o wycenę ' + ref + ' - ' + SIGNATURE,
-    body:
-      'Cześć ' + (d.name || '') + ',\n\n' +
-      'dziękuję za zapytanie o indywidualną wycenę. Numer zgłoszenia: ' + ref + '.\n\n' +
-      'Co dalej:\n1. W ciągu 24 h przeanalizuję Twój pomysł.\n2. Jeśli będę miał pytania - napiszę albo zadzwonię.\n' +
-      '3. Dostaniesz wycenę mailem: zakres, cenę i czas realizacji.\n\n' +
-      plainRows_(summary) + '\n\n' + signatureText_(),
-    htmlBody: emailHtml_('Mam Twoje zapytanie!',
-      p_('Cześć ' + esc_(d.name) + ',') +
-      p_('dziękuję za zapytanie o indywidualną wycenę. Twój numer zgłoszenia to <b>' + ref + '</b>.') +
-      h2_('Co dalej?') +
-      steps_([
-        'W ciągu <b>24 h</b> przeanalizuję Twój pomysł.',
-        'Jeśli będę miał pytania - napiszę albo zadzwonię.',
-        'Dostaniesz wycenę mailem: <b>zakres, cenę i czas realizacji</b>.',
-      ]) +
-      h2_('Podsumowanie zgłoszenia') + rows_(summary) +
-      p_('Chcesz coś dopisać? Po prostu odpowiedz na tego maila.')),
-  });
-
-  // Powiadomienie dla mnie
-  const all = [
-    ['Numer', ref], ['Imię', d.name], ['Firma', d.company], ['E-mail', d.email], ['Telefon', d.phone || '-'],
-    ['Branża', d.industry], ['Rodzaj projektu', d.projectTypes || '-'], ['Budżet', d.budget || '-'],
-    ['Termin startu', d.deadline || '-'], ['Strona', site], ['Opis', d.message],
-  ];
-  sendSafe_({
-    to: OWNER_EMAIL,
-    replyTo: d.email,
-    name: 'Formularz ' + SIGNATURE,
-    subject: 'Nowa wycena ' + ref + ': ' + (d.company || '?') + (d.budget ? ' (' + d.budget + ')' : ''),
-    body: plainRows_(all) + '\n\nWycenę wyślesz z arkusza (zakładka „Wyceny”): ' + spreadsheet_().getUrl(),
-    htmlBody: emailHtml_('Nowa indywidualna wycena ' + ref,
-      rows_(all) +
-      p_('Żeby wysłać wycenę: w zakładce <b>„Wyceny”</b> uzupełnij <b>kwotę</b>, <b>zakres</b> i <b>czas realizacji</b>, a potem zaznacz pole <b>„wyślij wycenę”</b>.') +
-      button_('Otwórz arkusz', spreadsheet_().getUrl())),
-  });
-
-  return ref;
-}
-
+// ===== PŁATNOŚĆ STRIPE (webhook /api/stripe-webhook) =====
 /**
- * Wyzwalacz „przy edycji” (instaluje go funkcja setup).
- * Zaznaczenie pola „wyślij wycenę” w zakładce „Wyceny” wysyła wycenę do klienta.
+ * Stripe → Cloudflare (sprawdzony podpis) → tutaj. Zapis w „Płatnościach” i potwierdzenie zakupu dla klienta.
+ * Ta sama sesja Stripe zapisuje się tylko raz (Stripe może wysłać powiadomienie ponownie).
  */
-function onQuoteEdit(e) {
-  if (!e || !e.range) return;
-  const sh = e.range.getSheet();
-  if (sh.getName() !== SHEET_QUOTES) return;
-  if (e.range.getColumn() !== Q['wyślij wycenę'] || e.range.getNumRows() !== 1 || e.range.getNumColumns() !== 1) return;
-  if (e.range.getRow() < 2 || e.range.getValue() !== true) return;
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    sendQuote_(sh, e.range.getRow());
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function sendQuote_(sh, row) {
-  const values = sh.getRange(row, 1, 1, HEADERS[SHEET_QUOTES].length).getValues()[0];
-  const get = function (h) { return values[Q[h] - 1]; };
-  const box = sh.getRange(row, Q['wyślij wycenę']);
-
-  if (get('wysłano')) {
-    box.setNote('Ta wycena została już wysłana ' + fmtDate_(get('wysłano')) + '. Żeby wysłać ponownie, wyczyść kolumnę „wysłano”.');
-    return;
-  }
-  const amount = parseAmount_(get('kwota (zł)'));
-  const scope = String(get('zakres wyceny') || '').trim();
-  const email = String(get('e-mail') || '').trim();
-  if (!amount || !scope || !email) {
-    box.setValue(false);
-    box.setNote('Najpierw uzupełnij „kwota (zł)” i „zakres wyceny”, potem zaznacz ponownie.');
-    return;
+function handlePayment_(d) {
+  const sh = sheet_(SHEET_PLATNOSCI);
+  const sessionId = String(d.sessionId || '');
+  if (sessionId && sh.getLastRow() > 1) {
+    const ids = sh.getRange(2, 6, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); });
+    if (ids.indexOf(sessionId) !== -1) return;
   }
 
-  const ref = get('numer');
-  const now = new Date();
-  const validUntil = new Date(now.getTime() + QUOTE_VALID_DAYS * 24 * 60 * 60 * 1000);
-  const time = String(get('czas realizacji') || '').trim() || 'do ustalenia';
-  const price = fmtMoney_(amount);
-  const name = String(get('imię') || '');
-  const company = String(get('firma') || '');
-  const link = function (a) {
-    return siteUrl_() + '/wycena/?ref=' + encodeURIComponent(ref) + '&t=' + quoteToken_(ref) + '&a=' + a;
-  };
+  const key = serviceKey_(d);
+  const service = SERVICES[key];
+  const serviceName = service ? service.name : (d.product || 'Usługa agenta AI');
+  const amount = parseAmount_(d.amount);
+  const who = [d.name, d.company].filter(function (x) { return x && String(x).trim(); }).join(' / ');
+  const when = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm');
+  sh.appendRow([new Date(), safe_(serviceName), amount, safe_(d.email), safe_(who), safe_(sessionId), safe_(d.paymentId), 'opłacone']);
 
-  const plain =
-    'Cześć ' + name + ',\n\n' +
-    'dziękuję za cierpliwość - poniżej wycena ' + ref + ' dla ' + company + '.\n\n' +
-    'ZAKRES:\n' + scope + '\n\n' +
-    'Czas realizacji: ' + time + '\n' +
-    'Kwota: ' + price + '\n' +
-    'Płatność: zaliczka 50% przed startem (link do płatności wyślę po akceptacji), reszta po oddaniu pracy.\n' +
-    'Wycena ważna do: ' + fmtDate_(validUntil) + '\n\n' +
-    'Odpowiedz na wycenę (akceptacja, negocjacja lub odrzucenie):\n' + link('accept') + '\n\n' +
-    'Masz pytania? Po prostu odpowiedz na tego maila.\n\n' + signatureText_();
-
-  const html = emailHtml_('Wycena ' + esc_(ref),
-    p_('Cześć ' + esc_(name) + ',') +
-    p_('dziękuję za cierpliwość - poniżej wycena dla <b>' + esc_(company) + '</b>.') +
-    h2_('Zakres') +
-    '<div style="margin:0 0 16px;padding:14px 16px;background:#f6f7f4;border-radius:8px;font-size:15px;line-height:1.6;color:#1b1b1b">' +
-    esc_(scope).replace(/\n/g, '<br>') + '</div>' +
-    rows_([['Czas realizacji', time], ['Płatność', paymentsEnabled_() ? 'zaliczka 50% online po akceptacji (karta, BLIK, Przelewy24), reszta po oddaniu pracy' : 'zaliczka 50% przed startem (link do płatności wyślę po akceptacji), reszta po oddaniu pracy'], ['Ważna do', fmtDate_(validUntil)]]) +
-    '<div style="margin:18px 0;padding:18px 16px;border:2px solid #15803d;border-radius:10px;text-align:center">' +
-    '<div style="font-size:13px;color:#555;text-transform:uppercase;letter-spacing:1px">Kwota</div>' +
-    '<div style="font-size:30px;font-weight:bold;color:#15803d;margin-top:4px">' + price + '</div></div>' +
-    h2_('Twoja decyzja') +
-    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 10px"><tr>' +
-    '<td style="padding:0 8px 8px 0"><a href="' + esc_(link('accept')) + '" style="display:inline-block;padding:13px 20px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px">Akceptuję wycenę</a></td>' +
-    '<td style="padding:0 8px 8px 0"><a href="' + esc_(link('negotiate')) + '" style="display:inline-block;padding:11px 18px;border:2px solid #15803d;color:#15803d;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px">Chcę negocjować</a></td>' +
-    '</tr></table>' +
-    p_('<a href="' + esc_(link('reject')) + '" style="color:#666;font-size:14px">Odrzucam wycenę</a>') +
-    p_('<span style="font-size:13px;color:#666">Przycisk otworzy stronę z podsumowaniem wyceny, gdzie potwierdzisz wybór. Masz pytania? Po prostu odpowiedz na tego maila.</span>'));
-
-  try {
-    MailApp.sendEmail({
-      to: email,
-      bcc: OWNER_EMAIL,
+  const rows = [['Usługa', serviceName], ['Kwota', fmtMoney_(amount)], ['Data', when], ['Numer płatności', d.paymentId || sessionId]];
+  const next = service ? service.next : ['W ciągu 24 h w dni robocze odezwę się mailem w sprawie dalszych kroków.'];
+  const terms = siteUrl_() + '/regulamin';
+  if (d.email) {
+    sendSafe_({
+      to: d.email,
       replyTo: OWNER_EMAIL,
       name: SIGNATURE,
-      subject: 'Wycena ' + ref + ' - ' + SIGNATURE,
-      body: plain,
-      htmlBody: html,
+      subject: 'Potwierdzenie zakupu: ' + serviceName + ' - ' + SIGNATURE,
+      body:
+        'Dzień dobry,\n\ndziękuję - płatność dotarła. To jest potwierdzenie zakupu.\n\n' + plainRows_(rows) +
+        '\n\nCo dalej:\n' + next.map(function (t, i) { return (i + 1) + '. ' + t; }).join('\n') +
+        '\n\nAgent przygotowuje szkice, a Ty je zatwierdzasz. Nic nie wychodzi samo.\n' +
+        'Nie jestem płatnikiem VAT (działalność nierejestrowana), kwota jest końcowa. Regulamin: ' + terms + '\n\n' + signatureText_(),
+      htmlBody: emailHtml_('Potwierdzenie zakupu',
+        p_('Dzień dobry,') +
+        p_('dziękuję - płatność dotarła. To jest potwierdzenie zakupu.') +
+        rows_(rows) +
+        h2_('Co dalej?') + steps_(next.map(esc_)) +
+        p_('Agent przygotowuje szkice, a Ty je zatwierdzasz. Nic nie wychodzi samo.') +
+        p_('Nie jestem płatnikiem VAT (działalność nierejestrowana), kwota jest końcowa. <a href="' + esc_(terms) + '" style="color:#15803d">Regulamin</a>.')),
     });
-  } catch (err) {
-    box.setValue(false);
-    box.setNote('Nie udało się wysłać: ' + err);
-    return;
   }
-  sh.getRange(row, Q['status']).setValue('wycena wysłana');
-  sh.getRange(row, Q['wysłano']).setValue(now);
-  sh.getRange(row, Q['ważna do']).setValue(validUntil);
-  box.setNote('Wysłano ' + fmtDate_(now));
-}
-
-// ===== ODPOWIEDŹ KLIENTA NA WYCENĘ (strona /wycena) =====
-/** Podpis linku: HMAC-SHA256(numer wyceny, SECRET) - bez niego nie da się zmienić statusu. */
-function quoteToken_(ref) {
-  const secret = PropertiesService.getScriptProperties().getProperty('SECRET') || SECRET_FALLBACK;
-  const bytes = Utilities.computeHmacSha256Signature(String(ref), secret);
-  return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('').slice(0, 32);
-}
-
-/** Znajduje wiersz wyceny po numerze i sprawdza podpis. */
-function findQuote_(ref, token) {
-  if (!ref || !token || token !== quoteToken_(ref)) return { error: 'bad_link' };
-  const sh = sheet_(SHEET_QUOTES);
-  const last = sh.getLastRow();
-  if (last < 2) return { error: 'not_found' };
-  const refs = sh.getRange(2, Q['numer'], last - 1, 1).getValues();
-  for (let i = 0; i < refs.length; i++) {
-    if (String(refs[i][0]) === String(ref)) {
-      const row = i + 2;
-      const values = sh.getRange(row, 1, 1, HEADERS[SHEET_QUOTES].length).getValues()[0];
-      return { sh: sh, row: row, get: function (h) { return values[Q[h] - 1]; } };
-    }
-  }
-  return { error: 'not_found' };
-}
-
-function quoteState_(q) {
-  const sent = q.get('wysłano');
-  const valid = q.get('ważna do');
-  const status = String(q.get('status') || '');
-  return {
-    sent: !!sent,
-    expired: !!valid && new Date(valid).getTime() < Date.now() - 24 * 60 * 60 * 1000,
-    closed: status === 'zaakceptowana' || status === 'odrzucona' || status === 'zaliczka opłacona',
-    accepted: status === 'zaakceptowana',
-    paid: status === 'zaliczka opłacona' || !!q.get('data wpłaty'),
-    status: status,
-  };
-}
-
-/** Dane do wyświetlenia na stronie /wycena. */
-function getQuote_(d) {
-  const q = findQuote_(d.ref, d.token);
-  if (q.error) return { ok: false, error: q.error };
-  const st = quoteState_(q);
-  if (!st.sent) return { ok: false, error: 'not_sent' };
-  return {
-    ok: true,
-    quote: {
-      ref: String(q.get('numer')),
-      name: String(q.get('imię') || ''),
-      company: String(q.get('firma') || ''),
-      amount: fmtMoney_(parseAmount_(q.get('kwota (zł)'))),
-      scope: String(q.get('zakres wyceny') || ''),
-      time: String(q.get('czas realizacji') || '') || 'do ustalenia',
-      validUntil: q.get('ważna do') ? fmtDate_(q.get('ważna do')) : '',
-      status: st.status,
-      expired: st.expired,
-      closed: st.closed,
-      accepted: st.accepted,
-      paid: st.paid,
-      deposit: fmtMoney_(depositOf_(q)),
-      depositGrosze: Math.round(depositOf_(q) * 100),
-      email: String(q.get('e-mail') || ''),
-    },
-  };
-}
-
-/** Zaliczka = 50% kwoty wyceny (zaokrąglona do grosza). */
-function depositOf_(q) {
-  return Math.round(parseAmount_(q.get('kwota (zł)')) * 50) / 100;
-}
-
-/** Czy płatności online (Stripe) są włączone - właściwość skryptu STRIPE_ENABLED = tak. */
-function paymentsEnabled_() {
-  return String(PropertiesService.getScriptProperties().getProperty('STRIPE_ENABLED') || '').toLowerCase() === 'tak';
-}
-
-function payLink_(ref) {
-  return siteUrl_() + '/wycena/?ref=' + encodeURIComponent(ref) + '&t=' + quoteToken_(ref) + '&a=pay';
-}
-
-/**
- * Wpłata zaliczki potwierdzona przez Stripe (wywołuje to funkcja /api/stripe-webhook,
- * po sprawdzeniu podpisu Stripe). Zapis jest idempotentny - powtórka nic nie zmienia.
- */
-function paidQuote_(d) {
-  const sh = sheet_(SHEET_QUOTES);
-  const last = sh.getLastRow();
-  if (last < 2) return { ok: false, error: 'not_found' };
-  const refs = sh.getRange(2, Q['numer'], last - 1, 1).getValues();
-  let row = 0;
-  for (let i = 0; i < refs.length; i++) if (String(refs[i][0]) === String(d.ref)) { row = i + 2; break; }
-  if (!row) return { ok: false, error: 'not_found' };
-  const values = sh.getRange(row, 1, 1, HEADERS[SHEET_QUOTES].length).getValues()[0];
-  const get = function (h) { return values[Q[h] - 1]; };
-  if (get('data wpłaty')) return { ok: true, already: true };
-
-  const paid = Number(d.amount) || 0;
-  sh.getRange(row, Q['status']).setValue('zaliczka opłacona');
-  sh.getRange(row, Q['zaliczka (zł)']).setValue(paid).setNumberFormat('#,##0.00 "zł"');
-  sh.getRange(row, Q['data wpłaty']).setValue(new Date()).setNumberFormat('dd.MM.yyyy HH:mm');
-  sh.getRange(row, Q['ID płatności']).setValue(safe_(d.paymentId || d.sessionId || ''));
-
-  const ref = String(get('numer'));
-  const name = String(get('imię') || '');
-  const company = String(get('firma') || '');
-  const email = String(get('e-mail') || '');
-  const total = parseAmount_(get('kwota (zł)'));
-
-  sendSafe_({
-    to: email, replyTo: OWNER_EMAIL, name: SIGNATURE,
-    subject: 'Zaliczka otrzymana - ' + ref + ' - ' + SIGNATURE,
-    body: 'Cześć ' + name + ',\n\ndziękuję - zaliczka ' + fmtMoney_(paid) + ' za wycenę ' + ref + ' dotarła.\n\n' +
-      'Co dalej:\n1. W ciągu 24 h odezwę się, żeby ustalić termin startu.\n' +
-      '2. Pozostałą kwotę (' + fmtMoney_(Math.max(0, total - paid)) + ') zapłacisz po oddaniu pracy.\n\n' + signatureText_(),
-    htmlBody: emailHtml_('Zaliczka otrzymana - startujemy!',
-      p_('Cześć ' + esc_(name) + ',') +
-      p_('dziękuję - zaliczka <b>' + esc_(fmtMoney_(paid)) + '</b> za wycenę <b>' + esc_(ref) + '</b> dotarła. Potwierdzenie płatności wysłał Ci też Stripe.') +
-      h2_('Co dalej?') +
-      steps_([
-        'W ciągu <b>24 h</b> odezwę się, żeby ustalić termin startu.',
-        'Pozostałą kwotę (<b>' + esc_(fmtMoney_(Math.max(0, total - paid))) + '</b>) zapłacisz po oddaniu pracy.',
-      ])),
-  });
-  sendSafe_({
-    to: OWNER_EMAIL, replyTo: email, name: 'Formularz ' + SIGNATURE,
-    subject: 'Wpłata zaliczki ' + fmtMoney_(paid) + ' - ' + ref + ' (' + company + ')',
-    body: plainRows_([['Wycena', ref], ['Firma', company], ['Wpłata', fmtMoney_(paid)], ['ID płatności', d.paymentId || d.sessionId || '']]) +
-      '\n\nArkusz: ' + spreadsheet_().getUrl(),
-    htmlBody: emailHtml_('Wpłata zaliczki: ' + esc_(fmtMoney_(paid)),
-      rows_([['Wycena', ref], ['Firma', company], ['Wpłata', fmtMoney_(paid)], ['ID płatności', d.paymentId || d.sessionId || '']]) +
-      p_('<b>Do zrobienia:</b> w ciągu 24 h odezwij się do klienta i ustalcie termin startu.') +
-      button_('Otwórz arkusz', spreadsheet_().getUrl())),
-  });
-  return { ok: true };
-}
-
-/** Zapis decyzji klienta: accept | negotiate | reject. */
-function respondQuote_(d) {
-  const q = findQuote_(d.ref, d.token);
-  if (q.error) return { ok: false, error: q.error };
-  const st = quoteState_(q);
-  if (!st.sent) return { ok: false, error: 'not_sent' };
-  if (st.closed) return { ok: false, error: 'closed', status: st.status };
-  const action = String(d.action || '');
-  if (['accept', 'negotiate', 'reject'].indexOf(action) < 0) return { ok: false, error: 'bad_action' };
-  if (action === 'accept' && st.expired) return { ok: false, error: 'expired' };
-
-  const comment = String(d.message || '').trim().slice(0, 2000);
-  const proposal = String(d.price || '').trim().slice(0, 40);
-  const labels = { accept: 'akceptacja', negotiate: 'negocjacja', reject: 'odrzucenie' };
-  const statuses = { accept: 'zaakceptowana', negotiate: 'negocjacja', reject: 'odrzucona' };
-  const fullComment = (proposal ? 'Propozycja kwoty: ' + proposal + (comment ? '\n' : '') : '') + comment;
-
-  const prev = String(q.get('komentarz klienta') || '');
-  const stamp = Utilities.formatDate(new Date(), TZ, 'dd.MM HH:mm');
-  q.sh.getRange(q.row, Q['status']).setValue(statuses[action]);
-  q.sh.getRange(q.row, Q['odpowiedź klienta']).setValue(labels[action]);
-  q.sh.getRange(q.row, Q['komentarz klienta']).setValue(
-    safe_((prev ? prev + '\n- ' : '') + (fullComment ? '[' + stamp + '] ' + fullComment : '[' + stamp + '] ' + labels[action])));
-  q.sh.getRange(q.row, Q['data odpowiedzi']).setValue(new Date());
-
-  const ref = String(q.get('numer'));
-  const name = String(q.get('imię') || '');
-  const company = String(q.get('firma') || '');
-  const email = String(q.get('e-mail') || '');
-  const amount = fmtMoney_(parseAmount_(q.get('kwota (zł)')));
-  const pay = paymentsEnabled_();
-  const deposit = fmtMoney_(depositOf_(q));
-
-  // Mail do klienta
-  const client = {
-    accept: {
-      subject: 'Wycena ' + ref + ' zaakceptowana - ' + SIGNATURE,
-      title: 'Dziękuję za akceptację!',
-      html: p_('Cześć ' + esc_(name) + ',') +
-        p_('dziękuję za zaufanie - wycena <b>' + esc_(ref) + '</b> (' + esc_(amount) + ') została zaakceptowana.') +
-        h2_('Co dalej?') +
-        (pay
-          ? steps_([
-              'Zapłać zaliczkę <b>' + esc_(deposit) + '</b> (50%) online - kartą, BLIK-iem albo Przelewy24.',
-              'Po wpłacie odezwę się w ciągu <b>24 h</b>, żeby ustalić termin startu.',
-            ]) + button_('Zapłać zaliczkę ' + deposit, payLink_(ref))
-          : steps_([
-              'W ciągu <b>24 h</b> wyślę Ci <b>osobnego maila z linkiem do płatności zaliczki (50%)</b>.',
-              'Po wpłacie ustalimy termin startu.',
-            ])),
-      text: 'Dziękuję za akceptację wyceny ' + ref + ' (' + amount + ').\n\nCo dalej:\n' +
-        (pay
-          ? '1. Zapłać zaliczkę ' + deposit + ' (50%) online: ' + payLink_(ref) + '\n2. Po wpłacie odezwę się w ciągu 24 h, żeby ustalić termin startu.'
-          : '1. W ciągu 24 h wyślę Ci osobnego maila z linkiem do płatności zaliczki (50%).\n2. Po wpłacie ustalimy termin startu.'),
-    },
-    negotiate: {
-      subject: 'Wycena ' + ref + ' - otrzymałem Twoją propozycję',
-      title: 'Dzięki za propozycję!',
-      html: p_('Cześć ' + esc_(name) + ',') +
-        p_('otrzymałem Twoją odpowiedź na wycenę <b>' + esc_(ref) + '</b>. Przeanalizuję ją i odezwę się w ciągu <b>24 h</b> - z poprawioną wyceną albo propozycją innego zakresu.') +
-        (fullComment ? rows_([['Twoja wiadomość', fullComment]]) : ''),
-      text: 'Otrzymałem Twoją propozycję do wyceny ' + ref + '. Odezwę się w ciągu 24 h.' + (fullComment ? '\n\nTwoja wiadomość:\n' + fullComment : ''),
-    },
-    reject: {
-      subject: 'Wycena ' + ref + ' - dziękuję za odpowiedź',
-      title: 'Dziękuję za informację',
-      html: p_('Cześć ' + esc_(name) + ',') +
-        p_('szkoda, ale rozumiem - dziękuję za informację w sprawie wyceny <b>' + esc_(ref) + '</b>.') +
-        p_('Gdyby pomysł wrócił, po prostu odpowiedz na tego maila - chętnie przygotuję nową wycenę.'),
-      text: 'Dziękuję za informację w sprawie wyceny ' + ref + '. Gdyby pomysł wrócił, po prostu odpowiedz na tego maila.',
-    },
-  }[action];
-  sendSafe_({
-    to: email, replyTo: OWNER_EMAIL, name: SIGNATURE, subject: client.subject,
-    body: 'Cześć ' + name + ',\n\n' + client.text + '\n\n' + signatureText_(),
-    htmlBody: emailHtml_(client.title, client.html),
-  });
-
-  // Powiadomienie dla mnie
-  const headline = { accept: 'zaakceptowana!', negotiate: '- klient chce negocjować', reject: 'odrzucona' }[action];
-  sendSafe_({
-    to: OWNER_EMAIL, replyTo: email, name: 'Formularz ' + SIGNATURE,
-    subject: 'Wycena ' + ref + ' ' + headline + ' (' + company + ')',
-    body: plainRows_([['Wycena', ref], ['Firma', company], ['Kwota', amount], ['Decyzja', labels[action]], ['Komentarz', fullComment || '-']]) +
-      '\n\nArkusz: ' + spreadsheet_().getUrl(),
-    htmlBody: emailHtml_('Wycena ' + esc_(ref) + ' ' + headline,
-      rows_([['Firma', company], ['Kwota', amount], ['Decyzja', labels[action]], ['Komentarz', fullComment || '-']]) +
-      (action === 'negotiate'
-        ? p_('Żeby wysłać poprawioną wycenę: zmień kwotę/zakres, wyczyść kolumnę <b>„wysłano”</b> i ponownie zaznacz <b>„wyślij wycenę”</b>.')
-        : '') +
-      (action === 'accept'
-        ? (pay
-          ? p_('Klient dostał przycisk do zapłaty zaliczki (' + esc_(deposit) + '). O wpłacie dostaniesz osobne powiadomienie.')
-          : p_('<b>Do zrobienia:</b> w ciągu 24 h wyślij klientowi maila z linkiem do płatności zaliczki 50% (' + esc_(deposit) + ').'))
-        : '') +
-      button_('Otwórz arkusz', spreadsheet_().getUrl())),
-  });
-
-  return { ok: true, status: statuses[action] };
-}
-
-// ===== LISTA OCZEKUJĄCYCH =====
-function handleWaitlist_(d) {
-  sheet_(SHEET_WAITLIST).appendRow([new Date(), safe_(d.email), safe_(d.goal), safe_(d.interests)]);
-
-  // Darmowa checklista dla osób z listy (strona /nauka/checklista i PDF).
-  const checklist = siteUrl_() + '/nauka/checklista/';
-  const checklistPdf = siteUrl_() + '/nauka/checklista-budowania-z-ai.pdf';
-  sendSafe_({
-    to: d.email,
-    replyTo: OWNER_EMAIL,
-    name: SIGNATURE,
-    subject: 'Jesteś na liście + Twoja checklista - ' + SIGNATURE,
-    body:
-      'Cześć,\n\njesteś na liście, dam znać, gdy ruszymy z materiałami, kursem i mentoringiem.\n\n' +
-      'Obiecana darmowa checklista „Checklista budowania z AI: od pomysłu do działającego projektu”:\n' +
-      checklist + '\nPDF: ' + checklistPdf + '\n\n' +
-      'Jeśli zmienisz zdanie, odpowiedz na tego maila - usunę Twój adres.\n\n' + signatureText_(),
-    htmlBody: emailHtml_('Jesteś na liście!',
-      p_('Cześć,') +
-      p_('jesteś na liście, dam znać, gdy ruszymy z <b>materiałami, kursem i mentoringiem</b>.') +
-      p_('Obiecana darmowa checklista: <b>Checklista budowania z AI: od pomysłu do działającego projektu</b>.') +
-      button_('Otwórz checklistę', checklist) +
-      p_('<a href="' + esc_(checklistPdf) + '" style="color:#15803d">Pobierz PDF</a>') +
-      p_('Jeśli zmienisz zdanie, odpowiedz na tego maila - usunę Twój adres.')),
-  });
 
   sendSafe_({
     to: OWNER_EMAIL,
-    name: 'Formularz ' + SIGNATURE,
-    subject: 'Nowy zapis na listę: ' + d.email,
-    body: 'E-mail: ' + d.email + '\nZainteresowanie: ' + (d.interests || '-') + '\nCel: ' + (d.goal || '-'),
+    replyTo: d.email || OWNER_EMAIL,
+    name: 'Płatności ' + SIGNATURE,
+    subject: 'Wpłata ' + fmtMoney_(amount) + ': ' + serviceName + (who ? ' - ' + who : ''),
+    body: plainRows_(rows.concat([['E-mail', d.email || '-'], ['Kto', who || '-']])) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
   });
+}
+
+/** Którą usługę opłacono: metadata „usluga” ze Stripe, a bez niej - po trybie i kwocie. */
+function serviceKey_(d) {
+  const k = String(d.service || '').toLowerCase().replace('ż', 'z');
+  if (SERVICES[k]) return k;
+  if (d.mode === 'subscription') return 'opieka';
+  const zl = parseAmount_(d.amount);
+  if (zl === 799 || zl === 499) return 'pilotaz';
+  if (zl === 1999 || zl === 3499) return 'wdrozenie';
+  return '';
 }
 
 // ===== ODSTĄPIENIE OD UMOWY (przycisk „Odstąp od umowy”) =====
@@ -605,7 +212,7 @@ function handleWithdrawal_(d) {
     new Date(), safe_(d.name), safe_(d.email), safe_(d.ref), safe_(d.contractDate), safe_(d.message), 'nowe',
   ]);
   const rows = [
-    ['Imię i nazwisko', d.name], ['E-mail', d.email], ['Numer wyceny / zamówienia', d.ref || '-'],
+    ['Imię i nazwisko', d.name], ['E-mail', d.email], ['Numer zamówienia', d.ref || '-'],
     ['Data zawarcia umowy', d.contractDate || '-'], ['Dodatkowe informacje', d.message || '-'], ['Data i godzina złożenia', when],
   ];
 
@@ -636,28 +243,18 @@ function handleWithdrawal_(d) {
 
 // ===== JEDNORAZOWA KONFIGURACJA =====
 /**
- * Uruchom RAZ po wklejeniu skryptu (i po każdej zmianie arkusza na nowy):
- * tworzy zakładki, ustawia formatowanie i instaluje wyzwalacz wysyłki wycen.
+ * Uruchom RAZ po wklejeniu skryptu: tworzy zakładki i usuwa stary wyzwalacz wysyłki wycen.
+ * Stare zakładki („Leady”, „Wyceny”, „Lista oczekujących”) zostają jako archiwum - możesz je usunąć ręcznie.
  */
 function setup() {
   const ss = spreadsheet_();
-  [SHEET_LEADS, SHEET_WAITLIST, SHEET_QUOTES].forEach(sheet_);
-  const sh = sheet_(SHEET_QUOTES);
-  const rows = Math.max(1, sh.getMaxRows() - 1);
-  sh.getRange(2, Q['kwota (zł)'], rows).setNumberFormat('#,##0.00 "zł"');
-  sh.getRange(2, Q['data'], rows).setNumberFormat('dd.MM.yyyy HH:mm');
-  sh.getRange(2, Q['wysłano'], rows).setNumberFormat('dd.MM.yyyy HH:mm');
-  sh.getRange(2, Q['ważna do'], rows).setNumberFormat('dd.MM.yyyy');
-  sh.getRange(2, Q['status'], rows).setDataValidation(statusRule_());
-  sh.getRange(1, Q['kwota (zł)'], 1, 3).setBackground('#e6f4ea');
-  sh.getRange(1, Q['wyślij wycenę']).setBackground('#ceead6');
-  sh.setColumnWidth(Q['opis'], 320);
-  sh.setColumnWidth(Q['zakres wyceny'], 320);
-
+  [SHEET_DIAGNOZY, SHEET_PLATNOSCI, SHEET_WITHDRAWALS].forEach(sheet_);
+  const pay = sheet_(SHEET_PLATNOSCI);
+  pay.getRange(2, 3, Math.max(1, pay.getMaxRows() - 1)).setNumberFormat('#,##0.00 "zł"');
+  sheet_(SHEET_DIAGNOZY).setColumnWidth(5, 420);
   ScriptApp.getProjectTriggers()
     .filter(function (t) { return t.getHandlerFunction() === 'onQuoteEdit'; })
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('onQuoteEdit').forSpreadsheet(ss).onEdit().create();
   console.log('Gotowe. Arkusz: ' + ss.getUrl());
 }
 
@@ -702,18 +299,10 @@ function siteUrl_() {
   return String(fromProps || SITE_URL).replace(/\/+$/, '');
 }
 
-function statusRule_() {
-  return SpreadsheetApp.newDataValidation().requireValueInList(QUOTE_STATUSES, true).setAllowInvalid(true).build();
-}
-
 /** Chroni przed wstrzyknięciem formuł do arkusza (=, +, -, @ na początku). */
 function safe_(v) {
   const s = String(v == null ? '' : v);
   return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
-}
-
-function siteText_(d) {
-  return d.hasSite === 'tak' ? (d.siteUrl || 'tak (bez linku)') : 'nie';
 }
 
 // ===== POMOCNICZE: FORMATY =====
@@ -804,24 +393,18 @@ function json_(obj) {
 
 // ===== TESTY Z EDYTORA =====
 /** Wybierz funkcję z listy na górze i kliknij „Uruchom”. Maile przyjdą na OWNER_EMAIL. */
-function testLead() {
+function testDiagnoza() {
   runTest_({
-    type: 'lead', name: 'Test', company: 'Firma Testowa', email: OWNER_EMAIL, phone: '000 000 000',
-    industry: 'test', package: 'Agent AI - diagnoza', hasSite: 'nie', siteUrl: '', message: 'Zapytania tygodniowo: 15-30 (Instagram).',
+    type: 'diagnoza', company: 'Firma Testowa', industry: 'warsztat, Lubawa', email: OWNER_EMAIL,
+    message: 'Zapytania tygodniowo: 15-30, głównie: Instagram.\nPowtarzające się pytania: cena, wolny termin',
   });
 }
 
-function testQuote() {
+function testPlatnosc() {
   runTest_({
-    type: 'lead', name: 'Test', company: 'Firma Testowa', email: OWNER_EMAIL, phone: '000 000 000',
-    industry: 'test', package: QUOTE_PACKAGE, hasSite: 'nie', siteUrl: '',
-    projectTypes: 'Agent AI - wdrożenie', budget: '2000-5000 zł', deadline: 'W ciągu miesiąca',
-    message: 'Testowe zapytanie o indywidualną wycenę.',
+    type: 'payment', service: 'pilotaz', amount: '499', email: OWNER_EMAIL, name: 'Test', company: 'Firma Testowa',
+    sessionId: 'test_' + Date.now(), paymentId: 'pi_test', mode: 'payment',
   });
-}
-
-function testWaitlist() {
-  runTest_({ type: 'waitlist', email: OWNER_EMAIL, goal: 'Test listy oczekujących' });
 }
 
 function runTest_(data) {

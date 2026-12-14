@@ -287,9 +287,7 @@ fieldset.field > legend { padding: 0; margin-bottom: 0.4rem; }
 .btn__check { width: 0.5rem; height: 0.9rem; flex: none; margin: -0.2rem 0.15rem 0 0; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); animation: f-check-in 0.35s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards; }
 
 form[data-sending] .field,
-form[data-sending] .quote-box,
-form[data-sending] .consent,
-form[data-sending] .q-options { opacity: 0.5; pointer-events: none; transition: opacity 0.3s; }
+form[data-sending] .consent { opacity: 0.5; pointer-events: none; transition: opacity 0.3s; }
 
 .form__status[data-state='loading'] { position: relative; overflow: hidden; color: var(--text-muted); }
 .form__status[data-state='loading']::after {
@@ -318,22 +316,6 @@ form[data-sending] .q-options { opacity: 0.5; pointer-events: none; transition: 
   .btn[data-state]::after, .btn[data-state], .btn__check, .form__status.is-anim, .form__status.is-anim::before { animation: none !important; }
   .btn__spinner { animation-duration: 1.6s; }
 }
-.quote-box {
-  display: block;
-  margin: 0;
-  padding: 1.1rem 1.1rem 1.25rem;
-  border: 1px solid var(--line-strong);
-  border-left: 2px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  min-width: 0;
-}
-.quote-box__legend { padding: 0 0.4rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
-.quote-box__inner { display: grid; gap: 1.1rem; }
-.choices--grid { display: grid; gap: 0.1rem 1rem; }
-@media (min-width: 30rem) { .choices--grid { grid-template-columns: 1fr 1fr; } }
-.choices--grid .choice { min-height: 2.5rem; font-size: var(--step--1); align-items: flex-start; padding-top: 0.45rem; }
-.choices--grid .choice input { margin-top: 0.15rem; }
 .form-card { background: var(--bg-raised); border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius-lg); padding: clamp(1.25rem, 1rem + 1.5vw, 2.5rem); }
 
 /* ===== Przejścia między stronami (View Transitions, bez JS) ===== */

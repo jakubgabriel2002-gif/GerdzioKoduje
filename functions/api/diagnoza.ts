@@ -1,7 +1,6 @@
 /**
  * POST /api/diagnoza - zgłoszenie na bezpłatną diagnozę pisemną (agent AI, strona /agent).
- * Trafia do Apps Script jako zwykły lead z pakietem „Agent AI - diagnoza” (zakładka „Zapytania”),
- * a Apps Script wysyła po nim potwierdzenie o diagnozie.
+ * Trafia do Apps Script (zakładka „Diagnozy”), a Apps Script wysyła potwierdzenie o diagnozie pisemnej.
  */
 import type { Env } from '../_lib/types';
 import { readFields, text, email, oneOf, consent, isBot, ValidationError } from '../_lib/validate';
@@ -50,14 +49,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const channel = pick(fields, 'channel', CHANNELS, 'Wybierz, gdzie mam odesłać analizę.');
     const instagram = text(fields, 'instagram', 'Profil na Instagramie', { max: 60 });
     data = {
-      name: '',
       company,
       email: email(fields),
-      phone: '',
       industry,
       package: 'Agent AI - diagnoza',
-      hasSite: 'nie',
-      siteUrl: '',
       message: [
         `Zapytania tygodniowo: ${volume}, głównie: ${source}.`,
         `Powtarzające się pytania: ${questions}`,

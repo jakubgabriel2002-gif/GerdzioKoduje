@@ -57,7 +57,8 @@ export const nav = [
 
 /**
  * Agent AI dla firm (strona główna i /agent).
- * Zasada: agent przygotowuje szkice odpowiedzi, właściciel je zatwierdza. Nic nie wychodzi do klienta samo.
+ * Sprzedaję wprowadzenie agenta: przedstawienie, ustawienie na koncie Muse klienta i szkolenie.
+ * Zasada: agent przygotowuje szkice, właściciel je zatwierdza. Nic nie wychodzi samo.
  * `startowe` = cena dla pierwszych firm (`agent.miejscaStartowe`), `standard` = cena potem.
  * Gdy zajmiesz miejsca, zmniejsz `wolneMiejsca`; przy 0 pokazuje się tylko cena standardowa.
  */
@@ -66,17 +67,40 @@ export const agent = {
   wolneMiejsca: 3,
   /** Minimalna liczba zapytań tygodniowo, przy której pilotaż ma sens. */
   minZapytan: 15,
-  /** Zwrot za pilotaż, gdy przydatnych szkiców jest mniej niż `progZwrotu` % (przy co najmniej `minSzkicow`). */
+  /** Darmowa próbka przed pilotażem: tyle szkiców na typowych zapytaniach firmy. */
+  probkaSzkicow: 3,
+  /** Zwrot za pilotaż, gdy przydatnych szkiców jest mniej niż `progZwrotu` % (pilotaż na co najmniej `minSzkicow` zapytaniach). */
   progZwrotu: 70,
   minSzkicow: 20,
-  pilotDni: 7,
-  diagnozaMin: 20,
+  pilotDni: '3-5',
   /**
-   * Konto Muse po stronie klienta (zakładane dopiero przy wdrożeniu; pilotaż robię na moim ustawieniu).
+   * Konto Muse po stronie klienta (zakładane dopiero przy wdrożeniu; próbkę i pilotaż robię na moim ustawieniu).
    * Cena w USD - nie przeliczaj na zł, bo zależy od kursu.
    */
   kontoMuse: 'plan darmowy z limitem albo Power 20 USD miesięcznie',
+  /**
+   * Nagrany poradnik dla firm (wysyłam go zamiast tłumaczyć każdemu od zera).
+   * Wpisz link (np. YouTube bez listy), a na /agent pojawi się przycisk „Obejrzyj poradnik”. Pusty = tylko opis.
+   */
+  poradnikUrl: '',
 };
+
+/** Zakres agenta na Instagramie i w firmie. Wszystko jako szkice do zatwierdzenia przez właściciela. */
+export const agentScope = [
+  { t: 'Zapytania o cenę i termin', d: 'Szkice odpowiedzi na wiadomości na Instagramie i w innych miejscach, gdzie piszą klienci.' },
+  { t: 'Komentarze', d: 'Szkice odpowiedzi na komentarze pod postami.' },
+  { t: 'Firmy do współpracy', d: 'Agent wyszukuje firmy i przygotowuje szkice pierwszych wiadomości. Wysyłasz je sam - bez masowych wiadomości.' },
+  { t: 'Posty, relacje i opisy', d: 'Szkice treści, relacji i opisów do Twojej poprawki.' },
+  { t: 'Follow-upy', d: 'Pilnuje rozmów bez odpowiedzi i przygotowuje szkic przypomnienia.' },
+];
+
+/** Pytania diagnozy (pisemnej). Te same pola są w formularzu i w functions/api/diagnoza.ts. */
+export const diagnozaSources = ['Instagram', 'Facebook', 'WhatsApp', 'E-mail', 'Telefon i SMS', 'Formularz na stronie', 'Booksy lub inny system', 'Kilka miejsc naraz'];
+export const diagnozaVolumes = ['mniej niż 15', '15-30', '31-60', 'ponad 60', 'nie wiem'];
+export const diagnozaReplyTimes = ['do 1 godziny', 'w ciągu kilku godzin', 'następnego dnia', 'dłużej', 'różnie'];
+export const diagnozaRules = ['tak', 'częściowo', 'nie'];
+export const diagnozaApprovers = ['ja (właściciel)', 'pracownik', 'jeszcze nie wiem'];
+export const diagnozaChannels = ['mailem', 'na czacie na Instagramie'];
 
 export type AgentPlan = {
   id: string;
@@ -85,6 +109,8 @@ export type AgentPlan = {
   startowa?: number;
   standard: number;
   period?: string;
+  /** Krótki dopisek obok ceny (np. „na piśmie”). */
+  note?: string;
   lead: string;
   features: string[];
 };
@@ -94,21 +120,32 @@ export const agentPlans: AgentPlan[] = [
     id: 'diagnoza',
     name: 'Diagnoza',
     standard: 0,
-    lead: `${agent.diagnozaMin} minut rozmowy online. Sprawdzam, ile zapytań dostajesz, skąd przychodzą i czy agent ma u Ciebie sens.`,
-    features: ['rozmowa online, termin ustalamy mailowo', 'ocena, czy pilotaż ma sens', 'bez zobowiązań'],
+    note: 'na piśmie',
+    lead: 'Przez czat albo mail. Odpowiadasz na kilka pytań, a ja odsyłam krótką analizę i mówię wprost, czy pilotaż ma sens.',
+    features: ['bez rozmowy online i bez telefonu', 'krótka analiza na piśmie', 'bez zobowiązań'],
+  },
+  {
+    id: 'probka',
+    name: 'Próbka',
+    standard: 0,
+    note: `${agent.probkaSzkicow} szkice`,
+    lead: `${agent.probkaSzkicow} szkice odpowiedzi na typowe zapytania Twojej firmy. Widzisz, jak pisze agent, zanim cokolwiek zapłacisz.`,
+    features: ['zapytania bez danych osobowych', 'szkice do Twojej oceny', 'bez zobowiązań'],
   },
   {
     id: 'pilotaz',
     name: 'Pilotaż',
     startowa: 499,
     standard: 799,
-    lead: `${agent.pilotDni} dni na zanonimizowanych zapytaniach. Widzisz szkice, zanim cokolwiek wdrożysz.`,
+    note: `${agent.pilotDni} dni`,
+    lead: `${agent.pilotDni} dni na co najmniej ${agent.minSzkicow} zanonimizowanych zapytaniach. Raport dostajesz mailem.`,
     features: [
       'tylko zanonimizowane zapytania, bez danych osobowych Twoich klientów',
       'bez zakładania konta - pilotaż robię na moim ustawieniu',
-      'szkice odpowiedzi do Twojej oceny',
+      'raport mailem, bez spotkań',
+      'przydatność szkiców oceniasz Ty',
       'kwota zaliczana na poczet wdrożenia',
-      `zwrot pieniędzy, jeśli przydatnych szkiców jest mniej niż ${agent.progZwrotu}% (przy co najmniej ${agent.minSzkicow} szkicach)`,
+      `zwrot pieniędzy, jeśli przydatnych szkiców jest mniej niż ${agent.progZwrotu}%`,
     ],
   },
   {
@@ -116,14 +153,13 @@ export const agentPlans: AgentPlan[] = [
     name: 'Wdrożenie',
     startowa: 1999,
     standard: 3499,
-    lead: 'Agent na Twoim koncie, nauczony Twojej firmy. Ty zatwierdzasz każdą odpowiedź.',
+    lead: 'Agent na Twoim koncie Muse, nauczony Twojej firmy. Pokazuję, ustawiam i uczę Cię z niego korzystać.',
     features: [
       'konfiguracja na Twoim koncie Muse',
       'baza wiedzy o Twojej firmie',
-      'szablony szkiców odpowiedzi',
+      'szablony szkiców',
       'wyłączone trenowanie na Twoich rozmowach',
       'szkolenie i pisemna instrukcja',
-      '2 spotkania zdalne',
     ],
   },
   {
@@ -143,29 +179,33 @@ export const agentPromo = () => agent.wolneMiejsca > 0;
 export const agentFaq = [
   {
     q: 'Czy agent sam odpowiada klientom?',
-    a: 'Nie. Agent przygotowuje szkic odpowiedzi, a Ty go czytasz, poprawiasz i sam wysyłasz. Nic nie wychodzi do klienta bez Twojej zgody.',
+    a: 'Nie. Agent przygotowuje szkic, a Ty go czytasz, poprawiasz i sam wysyłasz. Nic nie wychodzi bez Twojej zgody.',
+  },
+  {
+    q: 'Jak wygląda diagnoza?',
+    a: 'Na piśmie, przez czat albo mail - bez rozmowy i bez telefonu. Odpowiadasz na kilka pytań o zapytania i czas odpowiedzi, a ja odsyłam krótką analizę i piszę wprost, czy pilotaż ma sens.',
+  },
+  {
+    q: 'Czy agent sam pisze do innych firm?',
+    a: 'Nie. Agent wyszukuje firmy i przygotowuje szkice wiadomości, ale każdą zatwierdzasz i wysyłasz Ty. Nie wysyłam masowych wiadomości do firm.',
   },
   {
     q: 'Czy muszę mieć konto?',
-    a: `Do pilotażu nie. Pilotaż robię na zanonimizowanych zapytaniach Twojej firmy na moim ustawieniu, a Ty oceniasz szkice. Konto Muse zakładamy razem dopiero przy wdrożeniu. Jego koszt jest po Twojej stronie: ${agent.kontoMuse}. Dokładny koszt potwierdzam na diagnozie.`,
+    a: `Do próbki i pilotażu nie - robię je na moim ustawieniu. Konto Muse zakładamy dopiero przy wdrożeniu i należy ono do Ciebie. Jego koszt jest po Twojej stronie: ${agent.kontoMuse}. Dokładny koszt podaję w diagnozie.`,
   },
   {
     q: 'Co z danymi klientów?',
-    a: 'W pilotażu pracuję tylko na zanonimizowanych zapytaniach: bez imion, nazwisk, telefonów i adresów. We wdrożeniu wyłączam trenowanie na Twoich rozmowach, a dane zostają na Twoim koncie.',
+    a: 'W próbce i pilotażu pracuję tylko na zanonimizowanych zapytaniach: bez imion, nazwisk, telefonów i adresów. We wdrożeniu wyłączam trenowanie na Twoich rozmowach, a dane zostają na Twoim koncie.',
   },
   {
     q: 'Ile trwa pilotaż?',
-    a: `${agent.pilotDni} dni. Przesyłasz przykładowe zapytania, agent przygotowuje szkice, a Ty oceniasz, które się przydają.`,
+    a: `${agent.pilotDni} dni. Przesyłasz co najmniej ${agent.minSzkicow} zanonimizowanych zapytań, agent przygotowuje szkice, a Ty oceniasz, które się przydają. Raport wysyłam mailem, bez spotkań.`,
   },
   {
     q: 'Co, jeśli szkice będą słabe?',
-    a: `Jeśli przydatnych szkiców jest mniej niż ${agent.progZwrotu}% (przy co najmniej ${agent.minSzkicow} szkicach), zwracam pieniądze za pilotaż. Wtedy nie ma sensu iść dalej.`,
+    a: `Jeśli przydatnych szkiców jest mniej niż ${agent.progZwrotu}%, zwracam pieniądze za pilotaż w ciągu 14 dni. Przydatność oceniasz Ty.`,
   },
 ];
-
-/** Branże i źródła zapytań w formularzu diagnozy (te same listy w functions/api/diagnoza.ts). */
-export const diagnozaSources = ['Telefon i SMS', 'E-mail', 'Formularz na stronie', 'Facebook / Instagram', 'WhatsApp', 'Booksy lub inny system', 'Kilka miejsc naraz'];
-export const diagnozaVolumes = ['mniej niż 15', '15-30', '31-60', 'ponad 60', 'nie wiem'];
 
 export const formatPrice = (zl: number) => {
   const hasGrosze = Math.round(zl * 100) % 100 !== 0;

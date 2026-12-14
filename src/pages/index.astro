@@ -9,6 +9,7 @@ import SectionHead from '../components/SectionHead.astro';
 import Draft from '../components/agent/Draft.astro';
 import Fit from '../components/agent/Fit.astro';
 import PilotSteps from '../components/agent/PilotSteps.astro';
+import Scope from '../components/agent/Scope.astro';
 import Prices from '../components/agent/Prices.astro';
 import About from '../components/home/About.astro';
 import Faq from '../components/home/Faq.astro';
@@ -17,16 +18,16 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
 <BaseLayout
   bgLogo
   title="Agent AI dla małych firm - szkice odpowiedzi do Twojej akceptacji | Gerdzio Koduje"
-  description={`Agent AI przygotowuje szkice odpowiedzi na zapytania o cenę i termin, a Ty je zatwierdzasz. Nic nie wychodzi samo. Bezpłatna diagnoza (${agent.diagnozaMin} minut), pilotaż ${agent.pilotDni} dni.`}
+  description={`Agent AI dla małej firmy: szkice odpowiedzi na zapytania o cenę i termin, komentarze, wiadomości i posty na Instagramie. Ty zatwierdzasz, nic nie wychodzi samo. Diagnoza pisemna 0 zł, pilotaż ${agent.pilotDni} dni.`}
 >
   <section class="hero tone-dark" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__copy">
         <LogoAnchor class="hero__logo" />
         <h1 id="hero-title" class="hero__title">Klienci piszą wieczorem. Agent przygotuje odpowiedź, Ty&nbsp;zatwierdzasz.</h1>
-        <p class="hero__lead">Wprowadzam do małych firm agenta AI, który pisze szkice odpowiedzi na pytania o cenę i wolny termin. Ty czytasz, poprawiasz i zatwierdzasz. Nic nie wychodzi do klienta automatycznie.</p>
+        <p class="hero__lead">Wprowadzam do małych firm agenta AI, który pisze szkice: odpowiedzi na pytania o cenę i termin, komentarze, wiadomości i posty na Instagramie. Ty czytasz, poprawiasz i zatwierdzasz. Nic nie wychodzi automatycznie.</p>
         <div class="hero__actions">
-          <a class="btn" href="/agent#diagnoza">Umów bezpłatną diagnozę ({agent.diagnozaMin} minut) <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="/agent#diagnoza">Bezpłatna diagnoza na piśmie <span class="btn__arrow" aria-hidden="true">→</span></a>
           <a class="link-arrow" href="/agent">Oferta i ceny <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -39,7 +40,7 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
       <a class="tile tile--agent card" href="/agent">
         <span class="tile__kicker">Dla firm</span>
         <span class="tile__name">Agent AI</span>
-        <span class="tile__text">Szkice odpowiedzi na zapytania klientów. Ty zatwierdzasz każdą wiadomość. Pilotaż {agent.pilotDni} dni na zanonimizowanych zapytaniach.</span>
+        <span class="tile__text">Szkice odpowiedzi, komentarzy, wiadomości i postów. Ty zatwierdzasz każdą. Darmowa próbka {agent.probkaSzkicow} szkiców, potem pilotaż {agent.pilotDni} dni.</span>
         <span class="tile__go">Zobacz ofertę <span aria-hidden="true">→</span></span>
       </a>
       <a class="tile tile--learn card" href={learnUrl}>
@@ -66,34 +67,44 @@ import { agent, agentFaq, appsUrl, learnUrl } from '../config';
     </div>
   </section>
 
-  <section id="pilotaz" class="section tone-light" aria-labelledby="pilotaz-title">
+  <section id="zakres" class="section tone-light" aria-labelledby="zakres-title">
     <div class="container">
-      <SectionHead title={`Pilotaż: ${agent.pilotDni} dni, zanim cokolwiek wdrożysz`} id="pilotaz-title">
+      <SectionHead title="Co przygotowuje agent" id="zakres-title">
+        Na Instagramie i w firmie. Każda rzecz to szkic do Twojej akceptacji.
+      </SectionHead>
+      <Scope />
+    </div>
+  </section>
+
+  <section id="pilotaz" class="section tone-dark" aria-labelledby="pilotaz-title">
+    <div class="container">
+      <SectionHead title={`Najpierw próbka, potem pilotaż ${agent.pilotDni} dni`} id="pilotaz-title">
         Sprawdzamy agenta na Twoich pytaniach, ale bez danych Twoich klientów.
       </SectionHead>
       <PilotSteps />
     </div>
   </section>
 
-  <section id="ceny" class="section tone-dark" aria-labelledby="ceny-title">
+  <section id="ceny" class="section tone-light" aria-labelledby="ceny-title">
     <div class="container prices-grid">
       <SectionHead title="Ile to kosztuje" id="ceny-title">
-        Zaczynasz od bezpłatnej diagnozy. Pilotaż zaliczam na poczet wdrożenia.
+        Diagnoza i próbka są bezpłatne. Pilotaż zaliczam na poczet wdrożenia.
       </SectionHead>
       <Prices compact />
     </div>
   </section>
 
   <About
-    lead="Programuję od dzieciaka. Teraz pomagam małym firmom wprowadzić agenta AI, który pisze szkice odpowiedzi, a decyzja zostaje u właściciela."
+    tone="dark"
+    lead="Programuję od dzieciaka. Teraz wprowadzam do małych firm agenta AI, który pisze szkice, a decyzja zostaje u właściciela."
     text="W sieci jako <strong>Gerdzio Koduje</strong> pokazuję, jak buduję z AI: co działa, co nie, ile to trwa i ile kosztuje. Tak samo pracuję z firmami - konkretnie i bez obiecywania cudów."
     facts={[
-      { k: 'Diagnoza', v: `${agent.diagnozaMin} min, 0 zł` },
+      { k: 'Diagnoza', v: '0 zł, na piśmie' },
       { k: 'Pilotaż', v: `${agent.pilotDni} dni` },
       { k: 'Wysyłka', v: 'tylko przez Ciebie' },
     ]}
   />
-  <Faq items={agentFaq} contactHref="/agent#diagnoza" />
+  <Faq items={agentFaq} contactHref="/agent#diagnoza" tone="light" />
 </BaseLayout>
 
 <style>

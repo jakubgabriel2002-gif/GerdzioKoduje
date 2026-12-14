@@ -38,12 +38,10 @@ const SHEET_LEADS = 'Leady';
 const SHEET_WAITLIST = 'Lista oczekujących';
 const SHEET_QUOTES = 'Wyceny';
 const SHEET_WITHDRAWALS = 'Odstąpienia';
-const SHEET_PREVIEWS = 'Podglądy';
 const HEADERS = {
   [SHEET_LEADS]: ['data', 'imię', 'firma', 'e-mail', 'telefon', 'branża', 'pakiet', 'strona', 'wiadomość', 'status'],
   [SHEET_WAITLIST]: ['data', 'e-mail', 'cel', 'zainteresowanie'],
   [SHEET_WITHDRAWALS]: ['data', 'imię i nazwisko', 'e-mail', 'numer wyceny / zamówienia', 'data zawarcia umowy', 'dodatkowe informacje', 'status'],
-  [SHEET_PREVIEWS]: ['data', 'podgląd', 'kto (kod)', 'zdarzenie', 'urządzenie', 'kraj / miasto'],
   [SHEET_QUOTES]: [
     'numer', 'data', 'imię', 'firma', 'e-mail', 'telefon', 'branża',
     'rodzaj projektu', 'budżet', 'termin startu', 'obecna strona', 'opis',
@@ -89,8 +87,6 @@ function doPost(e) {
       handleWaitlist_(body);
     } else if (body.type === 'withdrawal') {
       handleWithdrawal_(body);
-    } else if (body.type === 'preview-open') {
-      handlePreviewOpen_(body);
     } else {
       return json_({ ok: false, error: 'unknown_type' });
     }
@@ -118,44 +114,25 @@ function handleLead_(d) {
     'nowe',
   ]);
 
-  // Agent AI (formularz diagnozy na /agent): potwierdzenie o diagnozie, nie o podglądzie strony.
+  // Agent AI (formularz diagnozy na /agent): potwierdzenie o diagnozie pisemnej. Inne zgłoszenia: krótkie potwierdzenie.
   const isAgent = String(d.package || '').indexOf('Agent AI') === 0;
-  // Wizytówki robię bez darmowego podglądu - inny pierwszy akapit potwierdzenia.
-  const noPreview = d.package === 'Wizytówka';
-  if (isAgent) {
-    const agentLine = 'Odpiszę mailem w ciągu 24 h w dni robocze, żeby ustalić termin bezpłatnej diagnozy (20 minut rozmowy online). Sprawdzimy, czy agent, który przygotowuje szkice odpowiedzi do Twojej akceptacji, ma sens w Twojej firmie.';
-    const agentNote = 'Nie wysyłaj mi teraz prawdziwych wiadomości od klientów. Do pilotażu wystarczą zapytania bez imion, nazwisk, telefonów i adresów.';
-    sendSafe_({
-      to: d.email,
-      replyTo: OWNER_EMAIL,
-      name: SIGNATURE,
-      subject: 'Dzięki za zgłoszenie na diagnozę - ' + SIGNATURE,
-      body: 'Dziękuję za zgłoszenie! ' + agentLine + '\n\n' + agentNote + '\n\nPozdrawiam,\nJakub - ' + SIGNATURE,
-      htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
-        p_(esc_(agentLine)) + p_(esc_(agentNote)) +
-        rows_([['Firma', d.company], ['Branża i miasto', d.industry], ['Zapytania', d.message]]) +
-        p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
-    });
-  } else {
-    const firstLine = noPreview
-      ? 'Odezwę się w ciągu 24 h z wyceną i linkiem do płatności (50% na start, 50% po publikacji).'
-      : 'Darmowy podgląd strony przygotuję w 1-2 dni.';
-    sendSafe_({
-      to: d.email,
-      replyTo: OWNER_EMAIL,
-      name: SIGNATURE,
-      subject: 'Dzięki za zapytanie - ' + SIGNATURE,
-      body:
-        'Dziękuję za zgłoszenie! ' + firstLine + ' ' +
-        'Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.\n\n' +
-        'Pozdrawiam,\nJakub - ' + SIGNATURE,
-      htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
-        p_(noPreview ? esc_(firstLine) : 'Darmowy podgląd strony przygotuję w <b>1-2 dni</b>.') +
-        p_('Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.') +
-        rows_([['Pakiet', d.package], ['Branża', d.industry]]) +
-        p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
-    });
-  }
+  const firstLine = isAgent
+    ? 'Diagnoza jest pisemna: w ciągu 24 h w dni robocze odeślę Ci krótką analizę i napiszę wprost, czy pilotaż ma u Ciebie sens. Jeśli czegoś mi zabraknie, dopytam mailem albo na czacie.'
+    : 'Odpiszę mailem w ciągu 24 h w dni robocze.';
+  const note = isAgent
+    ? 'Nie wysyłaj mi teraz prawdziwych wiadomości od klientów. Do próbki i pilotażu wystarczą zapytania bez imion, nazwisk, telefonów i adresów.'
+    : '';
+  sendSafe_({
+    to: d.email,
+    replyTo: OWNER_EMAIL,
+    name: SIGNATURE,
+    subject: (isAgent ? 'Dzięki za zgłoszenie na diagnozę - ' : 'Dzięki za wiadomość - ') + SIGNATURE,
+    body: 'Dziękuję za zgłoszenie! ' + firstLine + (note ? '\n\n' + note : '') + '\n\nPozdrawiam,\nJakub - ' + SIGNATURE,
+    htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
+      p_(esc_(firstLine)) + (note ? p_(esc_(note)) : '') +
+      rows_([['Firma', d.company], ['Branża', d.industry]]) +
+      p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
+  });
 
   sendSafe_({
     to: OWNER_EMAIL,
@@ -305,9 +282,8 @@ function sendQuote_(sh, row) {
     'ZAKRES:\n' + scope + '\n\n' +
     'Czas realizacji: ' + time + '\n' +
     'Kwota: ' + price + '\n' +
-    'Płatność: zaliczka 50% przed startem (link do płatności wyślę po akceptacji), reszta po publikacji.\n' +
+    'Płatność: zaliczka 50% przed startem (link do płatności wyślę po akceptacji), reszta po oddaniu pracy.\n' +
     'Wycena ważna do: ' + fmtDate_(validUntil) + '\n\n' +
-    'Domenę zawsze rejestruję na klienta - strona i adres są Twoje.\n\n' +
     'Odpowiedz na wycenę (akceptacja, negocjacja lub odrzucenie):\n' + link('accept') + '\n\n' +
     'Masz pytania? Po prostu odpowiedz na tego maila.\n\n' + signatureText_();
 
@@ -317,11 +293,10 @@ function sendQuote_(sh, row) {
     h2_('Zakres') +
     '<div style="margin:0 0 16px;padding:14px 16px;background:#f6f7f4;border-radius:8px;font-size:15px;line-height:1.6;color:#1b1b1b">' +
     esc_(scope).replace(/\n/g, '<br>') + '</div>' +
-    rows_([['Czas realizacji', time], ['Płatność', paymentsEnabled_() ? 'zaliczka 50% online po akceptacji (karta, BLIK, Przelewy24), reszta po publikacji' : 'zaliczka 50% przed startem (link do płatności wyślę po akceptacji), reszta po publikacji'], ['Ważna do', fmtDate_(validUntil)]]) +
+    rows_([['Czas realizacji', time], ['Płatność', paymentsEnabled_() ? 'zaliczka 50% online po akceptacji (karta, BLIK, Przelewy24), reszta po oddaniu pracy' : 'zaliczka 50% przed startem (link do płatności wyślę po akceptacji), reszta po oddaniu pracy'], ['Ważna do', fmtDate_(validUntil)]]) +
     '<div style="margin:18px 0;padding:18px 16px;border:2px solid #15803d;border-radius:10px;text-align:center">' +
     '<div style="font-size:13px;color:#555;text-transform:uppercase;letter-spacing:1px">Kwota</div>' +
     '<div style="font-size:30px;font-weight:bold;color:#15803d;margin-top:4px">' + price + '</div></div>' +
-    p_('Domenę zawsze rejestruję na klienta - strona i adres są Twoje.') +
     h2_('Twoja decyzja') +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 10px"><tr>' +
     '<td style="padding:0 8px 8px 0"><a href="' + esc_(link('accept')) + '" style="display:inline-block;padding:13px 20px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px">Akceptuję wycenę</a></td>' +
@@ -464,16 +439,15 @@ function paidQuote_(d) {
     to: email, replyTo: OWNER_EMAIL, name: SIGNATURE,
     subject: 'Zaliczka otrzymana - ' + ref + ' - ' + SIGNATURE,
     body: 'Cześć ' + name + ',\n\ndziękuję - zaliczka ' + fmtMoney_(paid) + ' za wycenę ' + ref + ' dotarła.\n\n' +
-      'Co dalej:\n1. W ciągu 24 h odezwę się, żeby ustalić termin startu.\n2. Pierwszą makietę zobaczysz w 1-2 dni od startu.\n' +
-      '3. Pozostałą kwotę (' + fmtMoney_(Math.max(0, total - paid)) + ') zapłacisz po publikacji strony.\n\n' + signatureText_(),
+      'Co dalej:\n1. W ciągu 24 h odezwę się, żeby ustalić termin startu.\n' +
+      '2. Pozostałą kwotę (' + fmtMoney_(Math.max(0, total - paid)) + ') zapłacisz po oddaniu pracy.\n\n' + signatureText_(),
     htmlBody: emailHtml_('Zaliczka otrzymana - startujemy!',
       p_('Cześć ' + esc_(name) + ',') +
       p_('dziękuję - zaliczka <b>' + esc_(fmtMoney_(paid)) + '</b> za wycenę <b>' + esc_(ref) + '</b> dotarła. Potwierdzenie płatności wysłał Ci też Stripe.') +
       h2_('Co dalej?') +
       steps_([
         'W ciągu <b>24 h</b> odezwę się, żeby ustalić termin startu.',
-        'Pierwszą makietę zobaczysz w <b>1-2 dni</b> od startu.',
-        'Pozostałą kwotę (<b>' + esc_(fmtMoney_(Math.max(0, total - paid))) + '</b>) zapłacisz po publikacji strony.',
+        'Pozostałą kwotę (<b>' + esc_(fmtMoney_(Math.max(0, total - paid))) + '</b>) zapłacisz po oddaniu pracy.',
       ])),
   });
   sendSafe_({
@@ -534,17 +508,15 @@ function respondQuote_(d) {
           ? steps_([
               'Zapłać zaliczkę <b>' + esc_(deposit) + '</b> (50%) online - kartą, BLIK-iem albo Przelewy24.',
               'Po wpłacie odezwę się w ciągu <b>24 h</b>, żeby ustalić termin startu.',
-              'Pierwszą makietę zobaczysz w <b>1-2 dni</b> od startu.',
             ]) + button_('Zapłać zaliczkę ' + deposit, payLink_(ref))
           : steps_([
               'W ciągu <b>24 h</b> wyślę Ci <b>osobnego maila z linkiem do płatności zaliczki (50%)</b>.',
               'Po wpłacie ustalimy termin startu.',
-              'Pierwszą makietę zobaczysz w <b>1-2 dni</b> od startu.',
             ])),
       text: 'Dziękuję za akceptację wyceny ' + ref + ' (' + amount + ').\n\nCo dalej:\n' +
         (pay
-          ? '1. Zapłać zaliczkę ' + deposit + ' (50%) online: ' + payLink_(ref) + '\n2. Po wpłacie odezwę się w ciągu 24 h, żeby ustalić termin startu.\n3. Pierwszą makietę zobaczysz w 1-2 dni od startu.'
-          : '1. W ciągu 24 h wyślę Ci osobnego maila z linkiem do płatności zaliczki (50%).\n2. Po wpłacie ustalimy termin startu.\n3. Pierwszą makietę zobaczysz w 1-2 dni od startu.'),
+          ? '1. Zapłać zaliczkę ' + deposit + ' (50%) online: ' + payLink_(ref) + '\n2. Po wpłacie odezwę się w ciągu 24 h, żeby ustalić termin startu.'
+          : '1. W ciągu 24 h wyślę Ci osobnego maila z linkiem do płatności zaliczki (50%).\n2. Po wpłacie ustalimy termin startu.'),
     },
     negotiate: {
       subject: 'Wycena ' + ref + ' - otrzymałem Twoją propozycję',
@@ -658,22 +630,6 @@ function handleWithdrawal_(d) {
     replyTo: d.email,
     name: 'Formularz ' + SIGNATURE,
     subject: 'ODSTĄPIENIE od umowy: ' + (d.name || '?') + (d.ref ? ' (' + d.ref + ')' : ''),
-    body: plainRows_(rows) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
-  });
-}
-
-/** Ktoś otworzył prywatny podgląd strony (/podglad/<firma>/) albo próbuje zgadnąć kod. Wpis w arkuszu + mail do właściciela. */
-function handlePreviewOpen_(d) {
-  const when = Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy HH:mm');
-  const events = { open: 'otwarcie podglądu', expired: 'próba wejścia po wygaśnięciu kodu', locked: 'blokada po błędnych kodach' };
-  const event = events[d.event] || 'otwarcie podglądu';
-  const place = [d.country, d.city].filter(String).join(' / ');
-  sheet_(SHEET_PREVIEWS).appendRow([new Date(), safe_(d.slug), safe_(d.who), event, safe_(d.device), safe_(place)]);
-  const rows = [['Podgląd', d.slug], ['Kto (kod)', d.who || '-'], ['Zdarzenie', event], ['Urządzenie', d.device || '-'], ['Skąd', place || '-'], ['Kiedy', when]];
-  sendSafe_({
-    to: OWNER_EMAIL,
-    name: 'Podglądy ' + SIGNATURE,
-    subject: (d.event === 'open' ? 'Otworzył podgląd: ' : 'Podgląd - uwaga: ') + (d.who || d.slug),
     body: plainRows_(rows) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
   });
 }
@@ -851,7 +807,7 @@ function json_(obj) {
 function testLead() {
   runTest_({
     type: 'lead', name: 'Test', company: 'Firma Testowa', email: OWNER_EMAIL, phone: '000 000 000',
-    industry: 'test', package: 'Wizytówka', hasSite: 'nie', siteUrl: '', message: 'To jest testowe zapytanie.',
+    industry: 'test', package: 'Agent AI - diagnoza', hasSite: 'nie', siteUrl: '', message: 'Zapytania tygodniowo: 15-30 (Instagram).',
   });
 }
 
@@ -859,8 +815,8 @@ function testQuote() {
   runTest_({
     type: 'lead', name: 'Test', company: 'Firma Testowa', email: OWNER_EMAIL, phone: '000 000 000',
     industry: 'test', package: QUOTE_PACKAGE, hasSite: 'nie', siteUrl: '',
-    projectTypes: 'Sklep internetowy, Rezerwacje / zapisy online', budget: '2000-5000 zł', deadline: 'W ciągu miesiąca',
-    message: 'Testowe zapytanie o indywidualną wycenę: sklep z rezerwacjami.',
+    projectTypes: 'Agent AI - wdrożenie', budget: '2000-5000 zł', deadline: 'W ciągu miesiąca',
+    message: 'Testowe zapytanie o indywidualną wycenę.',
   });
 }
 

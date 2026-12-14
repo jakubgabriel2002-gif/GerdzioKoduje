@@ -1,10 +1,11 @@
 ---
-/** Pilotaż w trzech krokach - bez numerów (CLAUDE.md), każdy krok jako karta. */
+/** Od próbki do raportu z pilotażu - bez numerów (CLAUDE.md), każdy krok jako karta. */
 import { agent } from '../../config';
 const steps = [
-  { t: 'Przesyłasz przykładowe zapytania', d: 'Bez imion, nazwisk, telefonów i adresów. Wystarczy treść pytania, np. o cenę albo wolny termin.' },
+  { t: `Darmowa próbka: ${agent.probkaSzkicow} szkice`, d: 'Na typowych zapytaniach Twojej firmy, bez danych osobowych. Widzisz, jak pisze agent, zanim cokolwiek zapłacisz.' },
+  { t: `Co najmniej ${agent.minSzkicow} zapytań`, d: 'W pilotażu przesyłasz zanonimizowane zapytania: bez imion, nazwisk, telefonów i adresów. Wystarczy treść pytania.' },
   { t: 'Agent przygotowuje szkice', d: 'Na podstawie informacji o Twojej firmie: usługi, zasady, sposób pisania. Ceny zostawia do uzupełnienia, jeśli ich nie zna.' },
-  { t: 'Oceniasz, które się przydają', d: `Po ${agent.pilotDni} dniach wiesz, czy to Ci oszczędza czas. Mniej niż ${agent.progZwrotu}% przydatnych szkiców (przy co najmniej ${agent.minSzkicow}) = zwrot pieniędzy.` },
+  { t: 'Raport mailem', d: `Bez spotkań. Oceniasz, które szkice się przydają. Mniej niż ${agent.progZwrotu}% przydatnych = zwrot pieniędzy.` },
 ];
 ---
 <ol class="steps" role="list" data-reveal-auto>
@@ -21,8 +22,9 @@ const steps = [
   .step { padding: 1.5rem 1.25rem; }
   .step__title { font-size: var(--step-1); font-weight: 700; letter-spacing: -0.015em; }
   .step__text { margin-top: 0.5rem; color: var(--text-muted); max-width: 26rem; }
-  @media (min-width: 60rem) {
-    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-    .step { padding: 2rem 1.75rem; }
+  @media (min-width: 40rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 75rem) {
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+    .step { padding: 1.75rem 1.5rem; }
   }
 </style>

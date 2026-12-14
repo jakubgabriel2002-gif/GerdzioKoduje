@@ -1,40 +1,49 @@
 ---
-/** Formularz zgłoszenia na bezpłatną diagnozę (agent AI). Wysyła do /api/diagnoza. Telefon nieobowiązkowy. */
+/**
+ * Formularz diagnozy pisemnej (agent AI). Wysyła do /api/diagnoza.
+ * Pytania z oferty: ile zapytań i gdzie, które się powtarzają, czas odpowiedzi, spisane ceny i zasady,
+ * co jeszcze zabiera czas na Instagramie, kto zatwierdza szkice. Bez telefonu.
+ */
 import Turnstile from './Turnstile.astro';
-import { agent, diagnozaSources, diagnozaVolumes } from '../../config';
+import { diagnozaSources, diagnozaVolumes, diagnozaReplyTimes, diagnozaRules, diagnozaApprovers, diagnozaChannels } from '../../config';
+const selects = [
+  { id: 'volume', label: 'Ile zapytań tygodniowo?', options: diagnozaVolumes },
+  { id: 'source', label: 'Gdzie najczęściej przychodzą?', options: diagnozaSources },
+  { id: 'reply', label: 'Po jakim czasie zwykle odpowiadasz?', options: diagnozaReplyTimes },
+  { id: 'rules', label: 'Masz spisane ceny i zasady?', options: diagnozaRules },
+  { id: 'approver', label: 'Kto będzie zatwierdzał szkice?', options: diagnozaApprovers },
+];
 ---
-<form class="form" action="/api/diagnoza" method="post" data-enhance data-success={`Dzięki! Zgłoszenie dotarło. Odpiszę mailem w ciągu 24 h w dni robocze, żeby ustalić termin diagnozy (${agent.diagnozaMin} minut online).`}>
+<form class="form" action="/api/diagnoza" method="post" data-enhance data-success="Dzięki! Odpowiedzi dotarły. W ciągu 24 h w dni robocze odeślę krótką analizę i napiszę wprost, czy pilotaż ma sens.">
   <div class="form__row form__row--2">
     <div class="field">
       <label for="dg-company">Firma <span class="req" aria-hidden="true">*</span></label>
       <input id="dg-company" name="company" type="text" autocomplete="organization" required maxlength="120" />
     </div>
     <div class="field">
-      <label for="dg-industry">Branża <span class="req" aria-hidden="true">*</span></label>
-      <input id="dg-industry" name="industry" type="text" required maxlength="80" placeholder="np. warsztat samochodowy" />
+      <label for="dg-industry">Branża i miasto <span class="req" aria-hidden="true">*</span></label>
+      <input id="dg-industry" name="industry" type="text" required maxlength="120" placeholder="np. warsztat, Lubawa" />
     </div>
   </div>
   <div class="form__row form__row--2">
-    <div class="field">
-      <label for="dg-city">Miasto <span class="req" aria-hidden="true">*</span></label>
-      <input id="dg-city" name="city" type="text" autocomplete="address-level2" required maxlength="60" />
-    </div>
-    <div class="field">
-      <label for="dg-source">Skąd przychodzą zapytania? <span class="req" aria-hidden="true">*</span></label>
-      <select id="dg-source" name="source" required>
-        <option value="" selected disabled>Wybierz</option>
-        {diagnozaSources.map((o) => <option value={o}>{o}</option>)}
-      </select>
-    </div>
+    {selects.map((q) => (
+      <div class="field">
+        <label for={`dg-${q.id}`}>{q.label} <span class="req" aria-hidden="true">*</span></label>
+        <select id={`dg-${q.id}`} name={q.id} required>
+          <option value="" selected disabled>Wybierz</option>
+          {q.options.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+    ))}
   </div>
-  <div class="form__row form__row--2">
-    <div class="field">
-      <label for="dg-volume">Ile zapytań tygodniowo? <span class="req" aria-hidden="true">*</span></label>
-      <select id="dg-volume" name="volume" required>
-        <option value="" selected disabled>Wybierz</option>
-        {diagnozaVolumes.map((o) => <option value={o}>{o}</option>)}
-      </select>
-    </div>
+  <div class="field">
+    <label for="dg-questions">Które pytania klientów się powtarzają? <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="dg-questions" name="questions" required maxlength="800" rows="3" placeholder="np. ile kosztuje wymiana klocków, czy jest wolny termin w tym tygodniu"></textarea>
+    <p class="field__hint">Opisz własnymi słowami. Nie wklejaj prawdziwych wiadomości ani danych klientów.</p>
+  </div>
+  <div class="field">
+    <label for="dg-time">Co jeszcze zabiera Ci czas na Instagramie? <span class="dim">(opcjonalnie)</span></label>
+    <textarea id="dg-time" name="timeSink" maxlength="800" rows="2" placeholder="np. komentarze, relacje, opisy postów, szukanie firm do współpracy"></textarea>
   </div>
   <div class="form__row form__row--2">
     <div class="field">
@@ -42,14 +51,15 @@ import { agent, diagnozaSources, diagnozaVolumes } from '../../config';
       <input id="dg-email" name="email" type="email" autocomplete="email" required maxlength="254" />
     </div>
     <div class="field">
-      <label for="dg-phone">Telefon <span class="dim">(nieobowiązkowy)</span></label>
-      <input id="dg-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+      <label for="dg-channel">Gdzie mam odesłać analizę? <span class="req" aria-hidden="true">*</span></label>
+      <select id="dg-channel" name="channel" required>
+        {diagnozaChannels.map((o, i) => <option value={o} selected={i === 0}>{o}</option>)}
+      </select>
     </div>
   </div>
   <div class="field">
-    <label for="dg-note">Coś jeszcze? <span class="dim">(opcjonalnie)</span></label>
-    <textarea id="dg-note" name="note" maxlength="1000" rows="3" placeholder="np. najczęściej pytają o cenę i wolny termin"></textarea>
-    <p class="field__hint">Nie wklejaj tu prawdziwych wiadomości od klientów ani ich danych.</p>
+    <label for="dg-instagram">Profil na Instagramie <span class="dim">(opcjonalnie)</span></label>
+    <input id="dg-instagram" name="instagram" type="text" maxlength="60" placeholder="@twojafirma" autocomplete="off" />
   </div>
 
   <div class="hp" aria-hidden="true">
@@ -59,13 +69,13 @@ import { agent, diagnozaSources, diagnozaVolumes } from '../../config';
 
   <label class="consent">
     <input type="checkbox" name="consent" value="tak" required />
-    <span>Zgadzam się na przetwarzanie moich danych w celu umówienia diagnozy i odpowiedzi na zgłoszenie, zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>. <span class="req" aria-hidden="true">*</span></span>
+    <span>Zgadzam się na przetwarzanie moich danych w celu przygotowania diagnozy i odpowiedzi na zgłoszenie, zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>. <span class="req" aria-hidden="true">*</span></span>
   </label>
 
   <Turnstile />
 
   <div class="form__actions">
-    <button class="btn" type="submit">Umów bezpłatną diagnozę</button>
+    <button class="btn" type="submit">Wyślij do diagnozy</button>
     <span class="field__hint"><span class="req" aria-hidden="true">*</span> pole wymagane</span>
   </div>
   <div class="form__status" role="status" aria-live="polite"></div>

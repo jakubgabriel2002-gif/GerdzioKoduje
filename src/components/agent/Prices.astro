@@ -9,7 +9,7 @@ interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
 const promo = agentPromo();
 const price = (p: (typeof agentPlans)[number]) => (promo && p.startowa !== undefined ? p.startowa : p.standard);
-const museNote = `Koszt konta Muse jest po Twojej stronie (konto zakładamy dopiero przy wdrożeniu): ${agent.kontoMuse}. Płacisz za nie bezpośrednio, nie mnie. Dokładny koszt podaję na diagnozie.`;
+const museNote = `Koszt konta Muse jest po Twojej stronie (konto zakładamy dopiero przy wdrożeniu): ${agent.kontoMuse}. Płacisz za nie bezpośrednio, nie mnie. Dokładny koszt podaję w diagnozie.`;
 ---
 <div class:list={['prices', { 'prices--compact': compact }]}>
   {promo && (
@@ -19,10 +19,10 @@ const museNote = `Koszt konta Muse jest po Twojej stronie (konto zakładamy dopi
     {agentPlans.map((p) => (
       <li class:list={['plan', 'card', `plan--${p.id}`]}>
         <div class="plan__head">
-          <h3 class="plan__name">{p.name}{p.id === 'pilotaz' && <span class="plan__dim"> {agent.pilotDni} dni</span>}</h3>
+          <h3 class="plan__name">{p.name}</h3>
           <p class="plan__price">
             <strong class="price-hl">{formatPrice(price(p))}</strong>{p.period && <span class="plan__period">{p.period}</span>}
-            {p.id === 'diagnoza' && <span class="plan__after">{agent.diagnozaMin} minut online</span>}
+            {p.note && <span class="plan__after">{p.note}</span>}
             {promo && p.startowa !== undefined && (
               <span class="plan__after">potem {formatPrice(p.standard)}{p.period ?? ''}</span>
             )}
@@ -49,7 +49,6 @@ const museNote = `Koszt konta Muse jest po Twojej stronie (konto zakładamy dopi
   .plan { display: grid; gap: 1rem; padding: 1.25rem; }
   .plan__head { display: grid; gap: 0.4rem; }
   .plan__name { font-size: var(--step-1); font-weight: 700; letter-spacing: -0.015em; }
-  .plan__dim { color: var(--text-muted); font-weight: 500; }
   .plan__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.75rem; font-family: var(--font-mono); }
   .plan__price strong { font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.85rem); font-weight: 800; letter-spacing: -0.02em; color: var(--accent); }
   :global(.tone-light) .plan__price strong { color: var(--accent-ink); background: var(--accent); padding: 0 0.3em; }
@@ -63,6 +62,9 @@ const museNote = `Koszt konta Muse jest po Twojej stronie (konto zakładamy dopi
   .prices__more { margin-top: 1rem; }
   @media (min-width: 40rem) {
     .prices--compact .prices__list { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 75rem) {
+    .prices--compact .prices__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (min-width: 60rem) {
     .prices:not(.prices--compact) .plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3rem; padding: 2rem; }

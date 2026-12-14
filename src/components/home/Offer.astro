@@ -5,7 +5,7 @@
  * Nad ofertą pasek miejsc startowych (znika przy oferta.wolneMiejsca = 0). Dane: src/config.ts.
  */
 import SectionHead from '../SectionHead.astro';
-import { packages, formatPrice, formPackageName, oferta, promoActive, currentPrice } from '../../config';
+import { packages, formatPrice, formPackageName, oferta, promoActive, currentPrice, learnUrl } from '../../config';
 const main = packages.find((p) => p.id === 'strona-firmowa')!;
 const wiz = packages.find((p) => p.id === 'wizytowka')!;
 const care = packages.find((p) => p.id === 'opieka')!;
@@ -79,7 +79,7 @@ const promo = promoActive();
     </div>
 
     <p class="offer-note">
-      Robię strony dla firm. Jeśli chcesz nauczyć się budować sam - zajrzyj do sekcji <a href="/nauka">Nauka</a>.
+      Robię strony dla firm. Jeśli chcesz nauczyć się budować sam - zajrzyj do sekcji <a href={learnUrl}>Nauka</a>.
     </p>
   </div>
 </section>

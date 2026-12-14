@@ -5,6 +5,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { checklistTitle, checklistUrl, checklistPdf } from '../../data/checklista';
+import { learnUrl } from '../../config';
 ---
 <BaseLayout title="Jesteś na liście! | Gerdzio Koduje" description="Zapis na listę oczekujących Nauki z AI i darmowa checklista." noindex>
   <section class="section term-page">
@@ -18,7 +19,7 @@ import { checklistTitle, checklistUrl, checklistPdf } from '../../data/checklist
         <a class="link-arrow" href={checklistPdf} download>Pobierz PDF <span aria-hidden="true">↓</span></a>
       </div>
       <ul class="prompt-list">
-        <li><a href="/nauka">wróć do Nauki z AI</a></li>
+        <li><a href={learnUrl}>wróć do Nauki z AI</a></li>
       </ul>
     </div>
   </section>

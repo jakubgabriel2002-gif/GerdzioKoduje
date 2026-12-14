@@ -1,6 +1,6 @@
 ---
 import Lockup from './Lockup.astro';
-import { nav, appsUrl } from '../config';
+import { nav, appsUrl, learnUrl } from '../config';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class="site-header">
@@ -20,12 +20,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
           <p class="pop__kicker">Nauka z AI</p>
           <p class="pop__title">Ucz się budować z&nbsp;AI</p>
           <p class="pop__text">Kurs i mentoring krok po kroku. Zapisz się na listę - startujemy wkrótce.</p>
-          <a class="pop__go" href="/nauka">Przejdź do nauki <span aria-hidden="true">→</span></a>
+          <a class="pop__go" href={learnUrl}>Przejdź do nauki <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </details>
       <div class="hint" role="status" hidden>
-        <a class="hint__text" href="/nauka#zapisy"><strong>Nauka z AI</strong> - zapisz się na listę oczekujących na&nbsp;kurs&nbsp;<span aria-hidden="true">→</span></a>
+        <a class="hint__text" href={learnUrl}><strong>Nauka z AI</strong> - zapisz się na listę oczekujących na&nbsp;kurs&nbsp;<span aria-hidden="true">→</span></a>
         <button class="hint__close" type="button" aria-label="Zamknij podpowiedź">×</button>
       </div>
       <details class="pop pop--apps">
@@ -56,7 +56,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <nav id="site-nav" class="site-nav" aria-label="Główna nawigacja">
       <ul class="site-nav__list">
         {nav.map((item) => (
-          <li class={item.href === '/nauka' ? 'site-nav__learn' : undefined}>
+          <li class={item.href === learnUrl ? 'site-nav__learn' : undefined}>
             <a href={item.href} aria-current={item.href === path || (item.href === '/' && path === '/dla-firm') ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}

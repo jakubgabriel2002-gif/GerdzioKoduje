@@ -6,7 +6,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { checklist, checklistTitle, checklistSubtitle, checklistPdf } from '../../data/checklista';
-import { site } from '../../config';
+import { site, learnUrl } from '../../config';
 const slug = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
@@ -52,8 +52,8 @@ const slug = (s: string) =>
 
       <footer class="ck__foot">
         <p>Masz pytanie do checklisty? Odpisz na maila z potwierdzeniem zapisu, odpowiadam osobiście.</p>
-        <p class="ck__brand"><span class="accent">&lt;/</span>G<span class="accent">&gt;</span> {site.brand} · {site.domain}/nauka</p>
-        <a class="link-arrow no-print" href="/nauka">Wróć do Nauki z AI <span aria-hidden="true">→</span></a>
+        <p class="ck__brand"><span class="accent">&lt;/</span>G<span class="accent">&gt;</span> {site.brand} · {learnUrl.replace(/^https:\/\/|\/$/g, '')}</p>
+        <a class="link-arrow no-print" href={learnUrl}>Wróć do Nauki z AI <span aria-hidden="true">→</span></a>
       </footer>
     </div>
   </article>

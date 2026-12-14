@@ -15,3 +15,6 @@
 # Usunięte demo warsztatu
 /demo/warsztat            /#portfolio         301
 /demo/warsztat/           /#portfolio         301
+# Nauka z AI przeniesiona na subdomenę (checklista, podziękowanie i PDF zostają pod /nauka/...)
+/nauka                    https://edu.gerdziokoduje.pl/   301
+/nauka/                   https://edu.gerdziokoduje.pl/   301

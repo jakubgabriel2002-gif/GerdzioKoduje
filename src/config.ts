@@ -69,11 +69,18 @@ export const socialList = [
   { name: 'YouTube', href: social.youtube },
 ];
 
+/**
+ * Nauka z AI jest na osobnej subdomenie. Linki „Nauka” w nagłówku, menu, podpowiedzi i stopce prowadzą tutaj,
+ * a adres /nauka przekierowuje public/_redirects. /nauka/checklista, /nauka/dziekuje i PDF zostają na tej domenie
+ * (linki do nich są w mailach z potwierdzeniem zapisu).
+ */
+export const learnUrl = 'https://edu.gerdziokoduje.pl/';
+
 export const nav = [
   { label: 'System Pierwszej Odpowiedzi', href: '/#system' },
   { label: 'Projekt indywidualny', href: '/#wycena' },
   { label: 'Przykłady', href: '/#portfolio' },
-  { label: 'Nauka z AI', href: '/nauka' },
+  { label: 'Nauka z AI', href: learnUrl },
 ];
 
 /** Pakiety. Cena to liczba w zł (pełne złote, np. 799) - na stronie wyświetlana jako „od …”. */

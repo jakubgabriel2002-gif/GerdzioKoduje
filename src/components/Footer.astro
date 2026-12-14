@@ -1,11 +1,11 @@
 ---
 import SocialLinks from './SocialLinks.astro';
 import EmailLink from './EmailLink.astro';
-import { site } from '../config';
+import { site, learnUrl } from '../config';
 const links = [
   { label: 'System Pierwszej Odpowiedzi', href: '/#system' },
   { label: 'Projekt indywidualny', href: '/#wycena' },
-  { label: 'Nauka z AI', href: '/nauka' },
+  { label: 'Nauka z AI', href: learnUrl },
 ];
 const year = new Date().getFullYear();
 ---

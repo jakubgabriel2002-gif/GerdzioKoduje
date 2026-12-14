@@ -1,0 +1,64 @@
+---
+/**
+ * Przykład pracy agenta: zapytanie klienta + szkic odpowiedzi z pustym miejscem na cenę, które uzupełnia właściciel.
+ * To ilustracja (podpisana „Przykład”), nie prawdziwa rozmowa.
+ */
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<figure class:list={['draft', cls]}>
+  <figcaption class="draft__cap"><span>Przykład</span><span>zapytanie → szkic → Twoja decyzja</span></figcaption>
+
+  <div class="draft__msg">
+    <p class="draft__meta">Zapytanie od klienta · wt, 21:47</p>
+    <p class="draft__text">Dzień dobry, ile kosztuje wymiana klocków hamulcowych z przodu w Golfie VII? Dałoby radę jeszcze w tym tygodniu?</p>
+  </div>
+
+  <div class="draft__reply">
+    <p class="draft__meta draft__meta--agent"><span class="draft__dot" aria-hidden="true"></span>Szkic agenta · czeka na Ciebie</p>
+    <p class="draft__text">
+      Dzień dobry, dziękuję za wiadomość. Wymiana klocków z przodu w Golfie VII to
+      <span class="draft__slot"><span class="visually-hidden">miejsce na cenę, którą wpisujesz Ty: </span>[cena - uzupełniasz Ty]</span>
+      z robocizną. W tym tygodniu mamy jeszcze wolne miejsca - który dzień i pora Panu pasują?
+    </p>
+    <div class="draft__actions" aria-hidden="true">
+      <span class="draft__btn">Popraw</span>
+      <span class="draft__btn draft__btn--ok">Zatwierdź i wyślij</span>
+    </div>
+  </div>
+
+  <p class="draft__note">Nic nie wychodzi do klienta, dopóki nie klikniesz „Zatwierdź”.</p>
+</figure>
+
+<style>
+  .draft { margin: 0; display: grid; gap: 0.75rem; max-width: 30rem; }
+  .draft__cap {
+    display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line-strong);
+    font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim);
+  }
+  .draft__cap span:first-child { color: var(--text); }
+  .draft__msg, .draft__reply { padding: 0.95rem 1rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); }
+  .draft__msg { margin-right: 2.5rem; }
+  .draft__reply { margin-left: 1.5rem; border-color: var(--accent-line); background: var(--bg-raised); }
+  .draft__meta { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+  .draft__meta--agent { display: flex; align-items: center; gap: 0.5rem; color: var(--accent); }
+  .draft__dot { width: 6px; height: 6px; background: var(--accent); flex: none; }
+  .draft__text { margin-top: 0.45rem; font-size: 0.98rem; line-height: 1.5; }
+  .draft__slot {
+    display: inline; margin-inline: 0.15em; padding: 0.05rem 0.35rem; border: 1px dashed var(--accent); border-radius: 3px;
+    font-family: var(--font-mono); font-size: 0.82em; color: var(--accent); white-space: nowrap;
+  }
+  .draft__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+  .draft__btn {
+    display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-btn);
+    font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted);
+  }
+  .draft__btn--ok { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; }
+  .draft__note { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .draft__reply { animation: draft-in 0.8s var(--ease-out) 0.9s backwards; }
+    .draft__slot { animation: slot-blink 1.4s steps(2, jump-none) 1.7s 3; }
+  }
+  @keyframes draft-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes slot-blink { 50% { background: var(--accent-tint); } }
+</style>

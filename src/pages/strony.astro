@@ -1,6 +1,7 @@
 ---
 /**
- * /dla-firm - ta sama treść co strona główna (kanoniczny adres: /).
+ * Strony dla firm z Systemem Pierwszej Odpowiedzi: pakiety, makiety, proces, FAQ i formularz darmowego podglądu.
+ * Wcześniej była to strona główna - stare adresy (/#kontakt, /#portfolio, /dla-firm…) prowadzą tutaj.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
@@ -17,8 +18,7 @@ import { oferta } from '../config';
 ---
 <BaseLayout
   bgLogo
-  canonicalPath="/"
-  title="System Pierwszej Odpowiedzi dla firm | Gerdzio Koduje"
+  title="Strony dla firm z Systemem Pierwszej Odpowiedzi | Gerdzio Koduje"
   description={`System Pierwszej Odpowiedzi dla firm: klient w kilka sekund dostaje potwierdzenie, a zapytanie zapisuje się u Ciebie w jednym miejscu. Darmowy podgląd w ${oferta.podgladDni} dni.`}
 >
   <Hero />

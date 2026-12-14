@@ -56,9 +56,14 @@
   --radius-lg: 8px;
   --container: 76rem;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
-  --header-h: 4.25rem;
+  --header-h: 6.4rem;                                  /* telefon: logo + rząd linków */
 
   /* ruch */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* komputer: nagłówek w jednym rzędzie */
+@media (min-width: 60rem) {
+  :root { --header-h: 4.25rem; }
 }

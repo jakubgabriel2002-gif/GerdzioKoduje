@@ -1,0 +1,76 @@
+---
+/** Formularz zgłoszenia na bezpłatną diagnozę (agent AI). Wysyła do /api/diagnoza. Telefon nieobowiązkowy. */
+import Turnstile from './Turnstile.astro';
+import { agent, diagnozaSources, diagnozaVolumes } from '../../config';
+---
+<form class="form" action="/api/diagnoza" method="post" data-enhance data-success={`Dzięki! Zgłoszenie dotarło. Odezwę się w ciągu 24 h, żeby umówić diagnozę (${agent.diagnozaMin} minut).`}>
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="dg-company">Firma <span class="req" aria-hidden="true">*</span></label>
+      <input id="dg-company" name="company" type="text" autocomplete="organization" required maxlength="120" />
+    </div>
+    <div class="field">
+      <label for="dg-industry">Branża <span class="req" aria-hidden="true">*</span></label>
+      <input id="dg-industry" name="industry" type="text" required maxlength="80" placeholder="np. warsztat samochodowy" />
+    </div>
+  </div>
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="dg-city">Miasto <span class="req" aria-hidden="true">*</span></label>
+      <input id="dg-city" name="city" type="text" autocomplete="address-level2" required maxlength="60" />
+    </div>
+    <div class="field">
+      <label for="dg-source">Skąd przychodzą zapytania? <span class="req" aria-hidden="true">*</span></label>
+      <select id="dg-source" name="source" required>
+        <option value="" selected disabled>Wybierz</option>
+        {diagnozaSources.map((o) => <option value={o}>{o}</option>)}
+      </select>
+    </div>
+  </div>
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="dg-volume">Ile zapytań tygodniowo? <span class="req" aria-hidden="true">*</span></label>
+      <select id="dg-volume" name="volume" required>
+        <option value="" selected disabled>Wybierz</option>
+        {diagnozaVolumes.map((o) => <option value={o}>{o}</option>)}
+      </select>
+    </div>
+  </div>
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="dg-email">E-mail <span class="req" aria-hidden="true">*</span></label>
+      <input id="dg-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+    </div>
+    <div class="field">
+      <label for="dg-phone">Telefon <span class="dim">(nieobowiązkowy)</span></label>
+      <input id="dg-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+    </div>
+  </div>
+  <div class="field">
+    <label for="dg-note">Coś jeszcze? <span class="dim">(opcjonalnie)</span></label>
+    <textarea id="dg-note" name="note" maxlength="1000" rows="3" placeholder="np. najczęściej pytają o cenę i wolny termin"></textarea>
+    <p class="field__hint">Nie wklejaj tu prawdziwych wiadomości od klientów ani ich danych.</p>
+  </div>
+
+  <div class="hp" aria-hidden="true">
+    <label for="dg-website">Nie wypełniaj tego pola</label>
+    <input id="dg-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <label class="consent">
+    <input type="checkbox" name="consent" value="tak" required />
+    <span>Zgadzam się na przetwarzanie moich danych w celu umówienia diagnozy i odpowiedzi na zgłoszenie, zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>. <span class="req" aria-hidden="true">*</span></span>
+  </label>
+
+  <Turnstile />
+
+  <div class="form__actions">
+    <button class="btn" type="submit">Umów bezpłatną diagnozę</button>
+    <span class="field__hint"><span class="req" aria-hidden="true">*</span> pole wymagane</span>
+  </div>
+  <div class="form__status" role="status" aria-live="polite"></div>
+</form>
+
+<script>
+  import '../../scripts/form';
+</script>

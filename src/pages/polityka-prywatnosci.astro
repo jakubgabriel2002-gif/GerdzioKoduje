@@ -6,7 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { site } from '../config';
-const updated = '13 grudnia 2026 r.';
+const updated = '14 grudnia 2026 r.';
 ---
 <BaseLayout title="Polityka prywatności | Gerdzio Koduje" description="Jakie dane zbieram przez formularze na gerdziokoduje.pl, w jakim celu i jakie masz prawa.">
   <section class="section">
@@ -29,6 +29,12 @@ const updated = '13 grudnia 2026 r.';
         <li>przy indywidualnej wycenie - rodzaj projektu, orientacyjny budżet i planowany termin startu (opcjonalne), a także Twoja odpowiedź na wycenę (decyzja, komentarz, proponowana kwota),</li>
         <li>przy płatności zaliczki - kwota, data i identyfikator płatności (bez danych karty).</li>
       </ul>
+      <h3>Formularz zgłoszenia na diagnozę (agent AI)</h3>
+      <ul>
+        <li>nazwa firmy, branża, miasto, adres e-mail, skąd przychodzą zapytania i ile ich jest tygodniowo (wymagane),</li>
+        <li>numer telefonu i dodatkowe uwagi (opcjonalne).</li>
+      </ul>
+      <p>W pilotażu agenta AI pracuję wyłącznie na zanonimizowanych zapytaniach (bez imion, nazwisk, telefonów, adresów e-mail i adresów) - nie przetwarzam danych osobowych klientów Twojej firmy.</p>
       <h3>Formularz odstąpienia od umowy</h3>
       <ul>
         <li>imię i nazwisko, adres e-mail (wymagane),</li>
@@ -62,7 +68,7 @@ const updated = '13 grudnia 2026 r.';
 
       <h2>3. W jakim celu i na jakiej podstawie</h2>
       <ul>
-        <li><strong>Odpowiedź na zapytanie i przygotowanie wyceny</strong> - art. 6 ust. 1 lit. b RODO (działania na Twoje żądanie przed zawarciem umowy) oraz art. 6 ust. 1 lit. a RODO (Twoja zgoda wyrażona w formularzu).</li>
+        <li><strong>Odpowiedź na zapytanie, umówienie diagnozy i przygotowanie wyceny</strong> - art. 6 ust. 1 lit. b RODO (działania na Twoje żądanie przed zawarciem umowy) oraz art. 6 ust. 1 lit. a RODO (Twoja zgoda wyrażona w formularzu).</li>
         <li><strong>Obsługa odstąpienia od umowy (przyjęcie oświadczenia, potwierdzenie, zwrot płatności)</strong> - art. 6 ust. 1 lit. c RODO (obowiązek prawny wynikający z ustawy o prawach konsumenta).</li>
         <li><strong>Wysłanie darmowej checklisty i powiadomienie o starcie kursu i materiałów (lista oczekujących)</strong> - art. 6 ust. 1 lit. a RODO (zgoda).</li>
         <li><strong>Wysłanie automatycznego potwierdzenia e-mail oraz przygotowanej wyceny</strong> - jak wyżej, jako część obsługi zgłoszenia.</li>
@@ -74,7 +80,7 @@ const updated = '13 grudnia 2026 r.';
 
       <h2>4. Jak długo przechowuję dane</h2>
       <ul>
-        <li>Zapytania o stronę - do czasu zakończenia rozmów, a jeśli dojdzie do współpracy - przez czas jej trwania i okres przedawnienia roszczeń. Gdy do współpracy nie dojdzie, usuwam je najpóźniej po 12 miesiącach.</li>
+        <li>Zapytania o stronę i zgłoszenia na diagnozę - do czasu zakończenia rozmów, a jeśli dojdzie do współpracy - przez czas jej trwania i okres przedawnienia roszczeń. Gdy do współpracy nie dojdzie, usuwam je najpóźniej po 12 miesiącach.</li>
         <li>Oświadczenia o odstąpieniu od umowy - przez okres przedawnienia roszczeń związanych z umową.</li>
         <li>Lista oczekujących - do startu kursu i wysłania powiadomienia, nie dłużej niż 12 miesięcy, albo do cofnięcia zgody.</li>
         <li>Dane techniczne po stronie Cloudflare - zgodnie z zasadami Cloudflare, zwykle przez krótki czas.</li>

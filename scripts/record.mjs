@@ -27,11 +27,11 @@ const BASE = process.env.RECORD_BASE || 'http://localhost:4321';
 /**
  * Scenariusze. Czasy w sekundach. Kroki: { hold } albo { to, dur } (przewinięcie z ease-in-out).
  * `to`: liczba (px) albo nazwa celu z `targets`.
- * „strona-glowna” to /dla-firm/ — tam są hero, oferta i portfolio (adres / to ekran wyboru bez tych sekcji).
+ * „strona-glowna” to /strony/ - tam są hero, oferta i portfolio stron (adres / to agent AI).
  */
 const CLIPS = [
   {
-    name: 'strona-glowna', url: '/dla-firm/',
+    name: 'strona-glowna', url: '/strony/',
     targets: { portfolio: '#portfolio' },
     boxes: { heading: 'main section:first-of-type h1' },
     steps: [{ hold: 0.5 }, { to: 'portfolio', dur: 3 }, { hold: 0.5 }],

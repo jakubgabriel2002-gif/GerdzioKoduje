@@ -1,0 +1,71 @@
+---
+/**
+ * Cennik agenta AI. `compact` (strona główna): jedna linia na usługę + link do pełnej oferty.
+ * Pełny (/agent): z zakresem. Cena dla pierwszych firm pokazana jako „potem X zł” (cena wprowadzająca),
+ * bez przekreślania - nowa usługa nie ma wcześniejszej ceny, od której liczy się obniżkę.
+ */
+import { agent, agentPlans, agentPromo, formatPrice } from '../../config';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const promo = agentPromo();
+const price = (p: (typeof agentPlans)[number]) => (promo && p.startowa !== undefined ? p.startowa : p.standard);
+const museNote = agent.kontoMuse
+  ? `Koszt konta Muse jest po Twojej stronie: ${agent.kontoMuse}. Płacisz go bezpośrednio, nie mnie.`
+  : 'Koszt konta Muse jest po Twojej stronie i płacisz go bezpośrednio, nie mnie. Dokładną kwotę podam na diagnozie, zanim cokolwiek zamówisz.';
+---
+<div class:list={['prices', { 'prices--compact': compact }]}>
+  {promo && (
+    <p class="label prices__note"><span class="prices__mark" aria-hidden="true"></span>Ceny dla pierwszych {agent.miejscaStartowe} firm: zostało {agent.wolneMiejsca} z {agent.miejscaStartowe}</p>
+  )}
+  <ul class="prices__list" role="list" data-reveal-auto>
+    {agentPlans.map((p) => (
+      <li class:list={['plan', `plan--${p.id}`]}>
+        <div class="plan__head">
+          <h3 class="plan__name">{p.name}{p.id === 'pilotaz' && <span class="plan__dim"> {agent.pilotDni} dni</span>}</h3>
+          <p class="plan__price">
+            <strong>{formatPrice(price(p))}</strong>{p.period && <span class="plan__period">{p.period}</span>}
+            {p.id === 'diagnoza' && <span class="plan__after">{agent.diagnozaMin} minut</span>}
+            {promo && p.startowa !== undefined && (
+              <span class="plan__after">potem {formatPrice(p.standard)}{p.period ?? ''}</span>
+            )}
+          </p>
+        </div>
+        {!compact && (
+          <div class="plan__body">
+            <p class="plan__lead">{p.lead}</p>
+            <ul class="plan__features" role="list">
+              {p.features.map((f) => <li>{f}</li>)}
+            </ul>
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+  <p class="prices__muse">{museNote}</p>
+  {compact && <a class="link-arrow prices__more" href="/agent">Pełna oferta i zakres <span aria-hidden="true">→</span></a>}
+</div>
+
+<style>
+  .prices__note { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; color: var(--text-muted); }
+  .prices__mark { width: 6px; height: 6px; background: var(--accent); flex: none; }
+  .prices__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+  .plan { display: grid; gap: 1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+  .plan__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.35rem 1.5rem; }
+  .plan__name { font-size: var(--step-1); font-weight: 700; letter-spacing: -0.015em; }
+  .plan__dim { color: var(--text-muted); font-weight: 500; }
+  .plan__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.75rem; font-family: var(--font-mono); }
+  .plan__price strong { font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.7rem); font-weight: 800; letter-spacing: -0.02em; }
+  .plan__period { color: var(--text-muted); font-size: 0.85rem; margin-left: -0.6rem; }
+  .plan__after { color: var(--text-muted); font-size: 0.78rem; }
+  .plan--pilotaz .plan__price strong, .plan--wdrozenie .plan__price strong { color: var(--accent); }
+  .plan__lead { color: var(--text); max-width: 40rem; }
+  .plan__features { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.4rem; color: var(--text-muted); font-size: var(--step--1); }
+  .plan__features li { display: flex; gap: 0.6rem; }
+  .plan__features li::before { content: '-'; color: var(--accent); font-family: var(--font-mono); }
+  .prices__muse { margin-top: 1.25rem; padding-left: 1rem; border-left: 2px solid var(--accent); max-width: 44rem; }
+  .prices__more { margin-top: 1rem; }
+  @media (min-width: 60rem) {
+    .prices:not(.prices--compact) .plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 3rem; padding-block: 1.75rem; }
+    .prices:not(.prices--compact) .plan__head { flex-direction: column; justify-content: flex-start; }
+  }
+</style>

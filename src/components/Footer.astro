@@ -1,11 +1,13 @@
 ---
 import SocialLinks from './SocialLinks.astro';
 import EmailLink from './EmailLink.astro';
-import { site, learnUrl } from '../config';
+import { site, learnUrl, appsUrl } from '../config';
 const links = [
-  { label: 'System Pierwszej Odpowiedzi', href: '/#system' },
-  { label: 'Projekt indywidualny', href: '/#wycena' },
+  { label: 'Agent AI dla firm', href: '/agent' },
+  { label: 'Bezpłatna diagnoza', href: '/agent#diagnoza' },
+  { label: 'Strony dla firm', href: '/strony' },
   { label: 'Nauka z AI', href: learnUrl },
+  { label: 'Aplikacje', href: appsUrl },
 ];
 const year = new Date().getFullYear();
 ---
@@ -13,7 +15,7 @@ const year = new Date().getFullYear();
   <div class="container site-footer__inner">
     <div class="site-footer__col">
       <p class="label">Kontakt</p>
-      <p class="site-footer__claim">System Pierwszej Odpowiedzi: Twoja firma odpowiada klientom od razu.</p>
+      <p class="site-footer__claim">Agent przygotowuje szkic odpowiedzi, Ty zatwierdzasz. Nic nie wychodzi do klienta samo.</p>
       <p class="site-footer__mail"><EmailLink /></p>
     </div>
     <div class="site-footer__col">

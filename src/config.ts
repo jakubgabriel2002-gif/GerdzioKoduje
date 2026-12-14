@@ -76,12 +76,124 @@ export const socialList = [
  */
 export const learnUrl = 'https://edu.gerdziokoduje.pl/';
 
+/** Aplikacje są na osobnej subdomenie (adres /aplikacje przekierowuje public/_redirects). */
+export const appsUrl = 'https://apps.gerdziokoduje.pl/';
+
+/** Nawigacja główna - cztery linki widoczne od razu, także na telefonie. */
 export const nav = [
-  { label: 'System Pierwszej Odpowiedzi', href: '/#system' },
-  { label: 'Projekt indywidualny', href: '/#wycena' },
-  { label: 'Przykłady', href: '/#portfolio' },
-  { label: 'Nauka z AI', href: learnUrl },
+  { label: 'Agent AI', href: '/agent' },
+  { label: 'Nauka', href: learnUrl },
+  { label: 'Aplikacje', href: appsUrl },
+  { label: 'Strony', href: '/strony' },
 ];
+
+/**
+ * Agent AI dla firm (strona główna i /agent).
+ * Zasada: agent przygotowuje szkice odpowiedzi, właściciel je zatwierdza. Nic nie wychodzi do klienta samo.
+ * `startowe` = cena dla pierwszych firm (`agent.miejscaStartowe`), `standard` = cena potem.
+ * Gdy zajmiesz miejsca, zmniejsz `wolneMiejsca`; przy 0 pokazuje się tylko cena standardowa.
+ */
+export const agent = {
+  miejscaStartowe: 3,
+  wolneMiejsca: 3,
+  /** Minimalna liczba zapytań tygodniowo, przy której pilotaż ma sens. */
+  minZapytan: 15,
+  /** Zwrot za pilotaż, gdy przydatnych szkiców jest mniej niż `progZwrotu` % (przy co najmniej `minSzkicow`). */
+  progZwrotu: 70,
+  minSzkicow: 20,
+  pilotDni: 7,
+  diagnozaMin: 20,
+  /** Miesięczny koszt konta Muse po stronie klienta. Pusty = „podam na diagnozie” (uzupełnij, gdy znasz kwotę). */
+  kontoMuse: '',
+};
+
+export type AgentPlan = {
+  id: string;
+  name: string;
+  /** Cena dla pierwszych firm w zł. */
+  startowa?: number;
+  standard: number;
+  period?: string;
+  lead: string;
+  features: string[];
+};
+
+export const agentPlans: AgentPlan[] = [
+  {
+    id: 'diagnoza',
+    name: 'Diagnoza',
+    standard: 0,
+    lead: `${agent.diagnozaMin} minut rozmowy. Sprawdzam, ile zapytań dostajesz, skąd przychodzą i czy agent ma u Ciebie sens.`,
+    features: ['rozmowa online lub telefon', 'ocena, czy pilotaż ma sens', 'bez zobowiązań'],
+  },
+  {
+    id: 'pilotaz',
+    name: 'Pilotaż',
+    startowa: 499,
+    standard: 799,
+    lead: `${agent.pilotDni} dni na zanonimizowanych zapytaniach. Widzisz szkice, zanim cokolwiek wdrożysz.`,
+    features: [
+      'tylko zanonimizowane zapytania, bez danych osobowych Twoich klientów',
+      'szkice odpowiedzi do Twojej oceny',
+      'kwota zaliczana na poczet wdrożenia',
+      `zwrot pieniędzy, jeśli przydatnych szkiców jest mniej niż ${agent.progZwrotu}% (przy co najmniej ${agent.minSzkicow} szkicach)`,
+    ],
+  },
+  {
+    id: 'wdrozenie',
+    name: 'Wdrożenie',
+    startowa: 1999,
+    standard: 3499,
+    lead: 'Agent na Twoim koncie, nauczony Twojej firmy. Ty zatwierdzasz każdą odpowiedź.',
+    features: [
+      'konfiguracja na Twoim koncie',
+      'baza wiedzy o Twojej firmie',
+      'szablony szkiców odpowiedzi',
+      'wyłączone trenowanie na Twoich rozmowach',
+      'szkolenie i pisemna instrukcja',
+      '2 spotkania zdalne',
+    ],
+  },
+  {
+    id: 'opieka',
+    name: 'Opieka',
+    startowa: 399,
+    standard: 499,
+    period: '/mies.',
+    lead: 'Poprawki bazy wiedzy i szablonów, gdy zmieniają się ceny, usługi albo terminy.',
+    features: ['1 godzina pracy w miesiącu', 'zmiany w bazie wiedzy i szablonach', 'pomoc, gdy coś nie działa'],
+  },
+];
+
+/** Czy obowiązują ceny dla pierwszych firm. */
+export const agentPromo = () => agent.wolneMiejsca > 0;
+
+export const agentFaq = [
+  {
+    q: 'Czy agent sam odpowiada klientom?',
+    a: 'Nie. Agent przygotowuje szkic odpowiedzi, a Ty go czytasz, poprawiasz i sam wysyłasz. Nic nie wychodzi do klienta bez Twojej zgody.',
+  },
+  {
+    q: 'Czy muszę mieć konto?',
+    a: `Do pilotażu nie. We wdrożeniu agent działa na Twoim koncie Muse - jego koszt jest po Twojej stronie${agent.kontoMuse ? ` (${agent.kontoMuse})` : ' i podam go dokładnie na diagnozie'}. Zakładam je razem z Tobą.`,
+  },
+  {
+    q: 'Co z danymi klientów?',
+    a: 'W pilotażu pracuję tylko na zanonimizowanych zapytaniach: bez imion, nazwisk, telefonów i adresów. We wdrożeniu wyłączam trenowanie na Twoich rozmowach, a dane zostają na Twoim koncie.',
+  },
+  {
+    q: 'Ile trwa pilotaż?',
+    a: `${agent.pilotDni} dni. Przesyłasz przykładowe zapytania, agent przygotowuje szkice, a Ty oceniasz, które się przydają.`,
+  },
+  {
+    q: 'Co, jeśli szkice będą słabe?',
+    a: `Jeśli przydatnych szkiców jest mniej niż ${agent.progZwrotu}% (przy co najmniej ${agent.minSzkicow} szkicach), zwracam pieniądze za pilotaż. Wtedy nie ma sensu iść dalej.`,
+  },
+];
+
+/** Branże i źródła zapytań w formularzu diagnozy (te same listy w functions/api/diagnoza.ts). */
+export const diagnozaSources = ['Telefon i SMS', 'E-mail', 'Formularz na stronie', 'Facebook / Instagram', 'WhatsApp', 'Booksy lub inny system', 'Kilka miejsc naraz'];
+export const diagnozaVolumes = ['mniej niż 15', '15-30', '31-60', 'ponad 60', 'nie wiem'];
 
 /** Pakiety. Cena to liczba w zł (pełne złote, np. 799) - na stronie wyświetlana jako „od …”. */
 export type Pkg = {
@@ -396,13 +508,6 @@ export const packageComparison: [string, boolean | string, boolean | string][] =
   ['System Pierwszej Odpowiedzi (formularz z automatycznym potwierdzeniem)', false, true],
   ['Zapis zapytań do arkusza', false, true],
 ];
-
-/**
- * Moje aplikacje (PWA) są na osobnej subdomenie (repo gerdziokoduje-apps).
- * Link „Aplikacje” w nagłówku i kafelek na stronie startowej prowadzą tutaj,
- * a stary adres /aplikacje przekierowuje public/_redirects.
- */
-export const appsUrl = 'https://apps.gerdziokoduje.pl/';
 
 /** Klucz publiczny Turnstile - ustawiany przy buildzie ze zmiennej TURNSTILE_SITE_KEY (patrz astro.config.mjs). Pusty = brak widgetu. */
 export const turnstileSiteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';

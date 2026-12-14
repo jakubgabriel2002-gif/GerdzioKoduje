@@ -13,8 +13,11 @@
 /aplikacje                https://apps.gerdziokoduje.pl/  301
 /aplikacje/               https://apps.gerdziokoduje.pl/  301
 # Usunięte demo warsztatu
-/demo/warsztat            /#portfolio         301
-/demo/warsztat/           /#portfolio         301
+/demo/warsztat            /strony/#portfolio  301
+/demo/warsztat/           /strony/#portfolio  301
 # Nauka z AI przeniesiona na subdomenę (checklista, podziękowanie i PDF zostają pod /nauka/...)
 /nauka                    https://edu.gerdziokoduje.pl/   301
 /nauka/                   https://edu.gerdziokoduje.pl/   301
+# Oferta stron przeniesiona z adresu / i /dla-firm na /strony (strona główna = agent AI)
+/dla-firm                 /strony/            301
+/dla-firm/                /strony/            301

@@ -1,33 +1,174 @@
 ---
 /**
- * Strona główna - od razu oferta dla firm. /dla-firm to ta sama treść (kanoniczny adres: /).
+ * Strona główna - pivot testowy: agent AI dla małych firm (szkice odpowiedzi, właściciel zatwierdza).
+ * Oferta stron (System Pierwszej Odpowiedzi) jest na /strony. Stare adresy z kotwicą (np. /#kontakt) przekierowuje
+ * skrypt na dole strony. Pełna oferta agenta i formularz diagnozy: /agent.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/home/Hero.astro';
-import Speed from '../components/home/Speed.astro';
-import System from '../components/home/System.astro';
-import Offer from '../components/home/Offer.astro';
-import Custom from '../components/home/Custom.astro';
-import Portfolio from '../components/home/Portfolio.astro';
-import Process from '../components/home/Process.astro';
+import LogoAnchor from '../components/LogoAnchor.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Draft from '../components/agent/Draft.astro';
+import Fit from '../components/agent/Fit.astro';
+import PilotSteps from '../components/agent/PilotSteps.astro';
+import Prices from '../components/agent/Prices.astro';
 import About from '../components/home/About.astro';
 import Faq from '../components/home/Faq.astro';
-import Contact from '../components/home/Contact.astro';
-import { oferta } from '../config';
+import { agent, agentFaq, appsUrl, learnUrl } from '../config';
 ---
 <BaseLayout
   bgLogo
-  title="System Pierwszej Odpowiedzi dla firm | Gerdzio Koduje"
-  description={`System Pierwszej Odpowiedzi dla firm: klient w kilka sekund dostaje potwierdzenie, a zapytanie zapisuje się u Ciebie w jednym miejscu. Darmowy podgląd w ${oferta.podgladDni} dni.`}
+  title="Agent AI dla małych firm - szkice odpowiedzi do Twojej akceptacji | Gerdzio Koduje"
+  description={`Agent AI przygotowuje szkice odpowiedzi na zapytania o cenę i termin, a Ty je zatwierdzasz. Nic nie wychodzi samo. Bezpłatna diagnoza (${agent.diagnozaMin} minut), pilotaż ${agent.pilotDni} dni.`}
 >
-  <Hero />
-  <Speed />
-  <System />
-  <Offer />
-  <Custom />
-  <Portfolio />
-  <Process />
-  <About />
-  <Faq />
-  <Contact />
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <LogoAnchor class="hero__logo" />
+        <h1 id="hero-title" class="hero__title">Klienci piszą wieczorem. Agent przygotuje odpowiedź, Ty&nbsp;zatwierdzasz.</h1>
+        <p class="hero__lead">Wprowadzam do małych firm agenta AI, który pisze szkice odpowiedzi na pytania o cenę i wolny termin. Ty czytasz, poprawiasz i zatwierdzasz. Nic nie wychodzi do klienta automatycznie.</p>
+        <div class="hero__actions">
+          <a class="btn" href="/agent#diagnoza">Umów bezpłatną diagnozę ({agent.diagnozaMin} minut) <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="/agent">Oferta i ceny <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <Draft class="hero__draft" />
+    </div>
+  </section>
+
+  <section class="tiles-wrap" aria-label="Czym się zajmuję">
+    <div class="container tiles">
+      <a class="tile tile--agent" href="/agent">
+        <span class="tile__kicker">Dla firm</span>
+        <span class="tile__name">Agent AI</span>
+        <span class="tile__text">Szkice odpowiedzi na zapytania klientów. Ty zatwierdzasz każdą wiadomość. Pilotaż {agent.pilotDni} dni na zanonimizowanych zapytaniach.</span>
+        <span class="tile__go">Zobacz ofertę <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="tile tile--learn" href={learnUrl}>
+        <span class="tile__kicker">Dla Ciebie</span>
+        <span class="tile__name">Nauka</span>
+        <span class="tile__text">Ucz się budować z AI. Darmowa checklista i lista oczekujących.</span>
+        <span class="tile__go">edu.gerdziokoduje.pl <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="tile tile--apps" href={appsUrl}>
+        <span class="tile__kicker">Do użycia</span>
+        <span class="tile__name">Aplikacje</span>
+        <span class="tile__text">Moje aplikacje, które możesz otworzyć na telefonie.</span>
+        <span class="tile__go">apps.gerdziokoduje.pl <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section id="dla-kogo" class="section" aria-labelledby="dla-kogo-title">
+    <div class="container">
+      <SectionHead title="Dla kogo jest agent" id="dla-kogo-title">
+        Agent ma sens tam, gdzie zapytań jest sporo, a odpisywanie zjada wieczory.
+      </SectionHead>
+      <Fit />
+    </div>
+  </section>
+
+  <section id="pilotaz" class="section" aria-labelledby="pilotaz-title">
+    <div class="container">
+      <SectionHead title={`Pilotaż: ${agent.pilotDni} dni, zanim cokolwiek wdrożysz`} id="pilotaz-title">
+        Sprawdzamy agenta na Twoich pytaniach, ale bez danych Twoich klientów.
+      </SectionHead>
+      <PilotSteps />
+    </div>
+  </section>
+
+  <section id="ceny" class="section" aria-labelledby="ceny-title">
+    <div class="container prices-grid">
+      <SectionHead title="Ile to kosztuje" id="ceny-title">
+        Zaczynasz od bezpłatnej diagnozy. Pilotaż zaliczam na poczet wdrożenia.
+      </SectionHead>
+      <Prices compact />
+    </div>
+  </section>
+
+  <aside class="strip" aria-label="Strony firmowe">
+    <div class="container strip__inner">
+      <p>Potrzebujesz też strony firmowej?</p>
+      <a class="link-arrow" href="/strony">Zobacz ofertę stron <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
+
+  <About
+    lead="Programuję od dzieciaka. Teraz pomagam małym firmom wprowadzić agenta AI, który pisze szkice odpowiedzi, a decyzja zostaje u właściciela."
+    text="W sieci jako <strong>Gerdzio Koduje</strong> pokazuję, jak buduję z AI: co działa, co nie, ile to trwa i ile kosztuje. Tak samo pracuję z firmami - konkretnie i bez obiecywania cudów."
+    facts={[
+      { k: 'Diagnoza', v: `${agent.diagnozaMin} min, 0 zł` },
+      { k: 'Pilotaż', v: `${agent.pilotDni} dni` },
+      { k: 'Wysyłka', v: 'tylko przez Ciebie' },
+    ]}
+  />
+  <Faq items={agentFaq} contactHref="/agent#diagnoza" />
 </BaseLayout>
+
+<script is:inline>
+  // Stare linki do sekcji strony głównej (oferta stron) prowadzą teraz na /strony.
+  (function () {
+    var old = ['oferta', 'portfolio', 'kontakt', 'wycena', 'system', 'proces', 'faq', 'szybkosc', 'o-mnie'];
+    var h = location.hash.slice(1);
+    if (old.indexOf(h) !== -1 || /[?&]pakiet=/.test(location.search)) location.replace('/strony/' + location.search + location.hash);
+  })();
+</script>
+
+<style>
+  .hero { position: relative; padding-block: clamp(1.5rem, 0.5rem + 4vw, 5rem) clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
+  }
+  .hero > .container { position: relative; z-index: 1; }
+  .hero__grid { display: grid; gap: 2.5rem; align-items: center; }
+  :global(.hero__logo) { width: 6.5rem; height: 4.5rem; margin-bottom: 1rem; }
+  .hero__title { max-width: 18ch; font-size: clamp(2.2rem, 1.1rem + 4.2vw, 5rem); text-wrap: balance; }
+  .hero__lead { margin-top: 1.25rem; max-width: 36rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__title { animation: title-in 1.1s var(--ease-out) 0.05s backwards; }
+    .hero__lead, .hero__actions { animation: soft-in 0.9s var(--ease-out) 0.35s backwards; }
+  }
+  @keyframes title-in { from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); } to { clip-path: inset(0 0 -10% 0); } }
+  @keyframes soft-in { from { opacity: 0; } }
+
+  /* trzy nierówne moduły: Agent duży, Nauka i Aplikacje mniejsze */
+  .tiles-wrap { border-top: 1px solid var(--line); }
+  .tiles { display: grid; }
+  .tile {
+    display: grid; align-content: start; gap: 0.6rem; padding: 1.5rem 0 1.75rem;
+    color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line);
+    transition: background-color 0.2s;
+  }
+  .tile__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim); }
+  .tile__name { font-weight: 800; letter-spacing: var(--track-tight); line-height: 1; font-size: var(--step-2); }
+  .tile__text { color: var(--text-muted); max-width: 30rem; }
+  .tile__go { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; margin-top: 0.4rem; }
+  .tile__go span { color: var(--accent); display: inline-block; transition: transform 0.18s; }
+  .tile:hover .tile__go span { transform: translateX(4px); }
+  .tile:hover .tile__name { color: var(--accent); }
+  .tile--agent .tile__name { font-size: var(--step-3); }
+  .tile--agent .tile__kicker { color: var(--accent); }
+  .tile--learn .tile__kicker { color: var(--learn); }
+  .tile--learn:hover .tile__name { color: var(--learn); }
+  .tile--learn .tile__go span { color: var(--learn); }
+
+  .prices-grid { display: grid; }
+  .strip { border-top: 1px solid var(--line); background: var(--bg-raised); }
+  .strip__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 1.25rem; }
+  .strip__inner p { font-size: var(--step-1); font-weight: 600; }
+
+  @media (min-width: 60rem) {
+    .hero__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4rem; }
+    :global(.hero__logo) { width: 8rem; height: 5.5rem; }
+    .tiles { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto; }
+    .tile { padding: 2rem 2rem 2.25rem; }
+    .tile--agent { grid-row: 1 / span 2; padding-left: 0; border-right: 1px solid var(--line); border-bottom: 0; align-content: space-between; }
+    .tile--agent .tile__text { font-size: var(--step-1); }
+    .tile--apps { border-bottom: 0; }
+    .prices-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4rem; align-items: start; }
+  }
+</style>

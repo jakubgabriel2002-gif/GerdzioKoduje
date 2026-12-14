@@ -1,7 +1,15 @@
 ---
+/**
+ * Nagłówek całej strony: logo, przycisk akcji i cztery linki widoczne od razu (także na telefonie, bez menu):
+ * AGENT AI, NAUKA (edu.gerdziokoduje.pl), APLIKACJE (apps.gerdziokoduje.pl), STRONY.
+ * Przycisk akcji: na /strony i w ofercie stron „Darmowy podgląd”, w pozostałych miejscach „Bezpłatna diagnoza” (agent AI).
+ */
 import Lockup from './Lockup.astro';
-import { nav, appsUrl, learnUrl } from '../config';
+import { nav, learnUrl } from '../config';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const onSites = path.startsWith('/strony');
+const cta = onSites ? { href: '/strony#kontakt', label: 'Darmowy podgląd' } : { href: '/agent#diagnoza', label: 'Bezpłatna diagnoza' };
+const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (path === href || path.startsWith(href + '/'));
 ---
 <header class="site-header">
   <div class="container site-header__inner">
@@ -9,60 +17,16 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       <Lockup size="sm" /><span class="visually-hidden"> - strona główna</span>
     </a>
 
-    <div class="site-header__actions">
-      <details class="pop pop--learn">
-        <summary class="pop__btn" aria-label="Nauka z AI">
-          <svg class="pop__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" /><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" /><path d="M22 9.5V15" /></svg>
-          <span class="pop__label">Nauka</span>
-        </summary>
-        <div class="pop__panel">
-          <div class="pop__body">
-          <p class="pop__kicker">Nauka z AI</p>
-          <p class="pop__title">Ucz się budować z&nbsp;AI</p>
-          <p class="pop__text">Kurs i mentoring krok po kroku. Zapisz się na listę - startujemy wkrótce.</p>
-          <a class="pop__go" href={learnUrl}>Przejdź do nauki <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-      </details>
-      <div class="hint" role="status" hidden>
-        <a class="hint__text" href={learnUrl}><strong>Nauka z AI</strong> - zapisz się na listę oczekujących na&nbsp;kurs&nbsp;<span aria-hidden="true">→</span></a>
-        <button class="hint__close" type="button" aria-label="Zamknij podpowiedź">×</button>
-      </div>
-      <details class="pop pop--apps">
-        <summary class="pop__btn" aria-label="Moje aplikacje">
-          <span class="apps-link__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="pop__label">Aplikacje</span>
-        </summary>
-        <div class="pop__panel">
-          <div class="pop__body">
-          <p class="pop__kicker">Moje aplikacje</p>
-          <p class="pop__title">Aplikacje, które zbudowałem</p>
-          <p class="pop__text">Instalujesz prosto z przeglądarki, bez sklepu z aplikacjami.</p>
-          <a class="pop__go" href={appsUrl}>Przejdź do aplikacji <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-      </details>
-      <button
-        class="menu-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="site-nav"
-      >
-        <span class="menu-toggle__icon" aria-hidden="true"><span></span></span>
-        <span class="sr-only">Menu</span>
-      </button>
-    </div>
+    <a href={cta.href} class="btn btn--sm site-header__cta">{cta.label}</a>
 
-    <nav id="site-nav" class="site-nav" aria-label="Główna nawigacja">
-      <ul class="site-nav__list">
+    <nav class="site-nav" aria-label="Główna nawigacja">
+      <ul class="site-nav__list" role="list">
         {nav.map((item) => (
           <li class={item.href === learnUrl ? 'site-nav__learn' : undefined}>
-            <a href={item.href} aria-current={item.href === path || (item.href === '/' && path === '/dla-firm') ? 'page' : undefined}>{item.label}</a>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
           </li>
         ))}
-        <li class="site-nav__apps"><a href={appsUrl}>Moje aplikacje</a></li>
       </ul>
-      <a href="/#kontakt" class="btn btn--sm site-nav__cta">Darmowy podgląd</a>
     </nav>
   </div>
 </header>
@@ -78,322 +42,47 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     border-bottom: 1px solid var(--line);
   }
   .site-header__inner {
-    min-height: var(--header-h);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.5rem 0.75rem;
-    padding-block: 0.6rem;
+    gap: 0.35rem 0.75rem;
+    padding-block: 0.6rem 0;
   }
-  .site-nav { grid-column: 1 / -1; }
   .site-header__brand { text-decoration: none; display: inline-flex; padding-block: 0.25rem; }
-  .site-header__actions { display: flex; align-items: center; gap: 0.5rem; }
+  .site-header__cta { white-space: nowrap; }
 
-  /* Przyciski „Nauka” (żółty) i „Aplikacje” (zielony) - każdy otwiera małe okienko z przejściem */
-  .site-header__actions { position: relative; }
-  .pop { --c: var(--accent); --c-line: var(--accent-line); }
-  .pop--learn { --c: var(--learn); --c-line: var(--learn-line); }
-  .pop__btn {
-    position: relative;
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.7rem;
-    border-radius: var(--radius-btn);
-    border: 1px solid var(--line-strong);
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    user-select: none;
-    transition: border-color 0.15s;
-  }
-  .pop__btn::-webkit-details-marker { display: none; }
-  .pop__btn:hover, .pop[open] .pop__btn { border-color: var(--c); }
-  .pop__svg { width: 20px; height: 20px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-  .pop__label { display: none; }
-  .apps-link__icon { display: grid; grid-template-columns: 5px 5px; gap: 2px; }
-  .apps-link__icon i { width: 5px; height: 5px; background: var(--accent); }
-  /* dymek jak nowa wiadomość: ogonek wskazuje kliknięty przycisk (--tail-x ustawia skrypt) */
-  .pop__panel {
-    --tail-x: calc(100% - 1.4rem);
-    position: absolute;
-    right: 0;
-    top: calc(100% + 0.85rem);
-    z-index: 60;
-    width: min(19rem, calc(100vw - 2rem));
-    padding: 1.1rem 1.1rem 1rem;
-    background: var(--bg);
-    border: 1px solid var(--c-line);
-    border-radius: var(--radius-lg, 8px);
-  }
-  .pop__panel::before {
-    content: '';
-    position: absolute;
-    top: -7px;
-    left: calc(var(--tail-x) - 6px);
-    width: 12px;
-    height: 12px;
-    background: var(--bg);
-    border-left: 1px solid var(--c-line);
-    border-top: 1px solid var(--c-line);
-    transform: rotate(45deg);
-  }
-  .pop__body { display: grid; gap: 0.5rem; }
-  .pop__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--c); }
-  .pop__title { font-weight: 700; font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.01em; }
-  .pop__text { color: var(--text-muted); font-size: var(--step--1); }
-  .pop__go {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    margin-top: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 800;
-    color: var(--text);
-    text-decoration: none;
-    border-bottom: 1px solid var(--c-line);
-  }
-  .pop__go span { color: var(--c); transition: transform 0.2s; }
-  .pop__go:hover { border-color: var(--c); }
-  .pop__go:hover span { transform: translateX(4px); }
-  /* Animacja: dymek otwiera się kołem od środka (bez opóźnienia) */
-  @media (prefers-reduced-motion: no-preference) {
-    .pop[open] .pop__panel, .hint.is-in { animation: pop-open 0.38s cubic-bezier(0.2, 0.85, 0.25, 1) backwards; }
-    .hint.is-out { animation: pop-open 0.25s ease-in reverse forwards; }
-  }
-  /* Podpowiedź po załadowaniu: mały szarozielony dymek wskazujący przycisk „Nauka” */
-  .hint {
-    --tail-x: 2rem;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 0.85rem);
-    z-index: 59;
-    width: min(16rem, calc(100vw - 2rem));
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.75rem 0.5rem 0.75rem 0.9rem;
-    background: #121815;
-    border: 1px solid rgba(34, 224, 122, 0.22);
-    border-radius: var(--radius-lg);
-    color: var(--text-muted);
-    font-size: var(--step--1);
-    line-height: 1.4;
-  }
-  .hint__text { color: inherit; text-decoration: none; }
-  .hint[hidden] { display: none; }
-  .hint::before {
-    content: '';
-    position: absolute;
-    top: -7px;
-    left: calc(var(--tail-x) - 6px);
-    width: 12px;
-    height: 12px;
-    background: #121815;
-    border-left: 1px solid rgba(34, 224, 122, 0.22);
-    border-top: 1px solid rgba(34, 224, 122, 0.22);
-    transform: rotate(45deg);
-  }
-  .hint strong { color: var(--text); font-weight: 700; }
-  .hint__text span { color: var(--learn); }
-  .hint:hover { border-color: rgba(34, 224, 122, 0.45); }
-  .hint__close {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    margin: -0.35rem 0 -0.35rem auto;
-    border: 0;
-    background: none;
-    color: var(--text-dim);
-    font-size: 1.2rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .hint__close:hover { color: var(--text); }
-  @keyframes pop-open {
-    from { opacity: 0.6; clip-path: circle(0% at 50% 50%); }
-    to { opacity: 1; clip-path: circle(90% at 50% 50%); }
-  }
-  /* od tej szerokości przyciski mają też podpis */
-  @media (min-width: 30rem) {
-    .pop__btn { padding: 0.4rem 0.85rem; }
-    .pop__label { display: inline; }
-  }
-  /* Na wąskich ekranach: mniejsze odstępy */
-  @media (max-width: 30rem) {
-    .menu-toggle { padding: 0.4rem 0.7rem; }
-  }
-  @media (max-width: 22.5rem) {
-    .site-header__brand :global(.lockup) { --lk: 1rem; }
-  }
-
-  .site-nav { display: flex; flex-direction: column; gap: 1rem; width: 100%; padding-block: 0.5rem 1rem; }
-  .site-nav__list { list-style: none; padding: 0; display: flex; flex-direction: column; }
+  /* linki: na telefonie osobny rząd pod logo, zawsze widoczny */
+  .site-nav { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-inline: calc(var(--gutter, 1.25rem) * -1); padding-inline: var(--gutter, 1.25rem); }
+  .site-nav__list { list-style: none; padding: 0; margin: 0; display: flex; justify-content: space-between; gap: 0.75rem; }
   .site-nav__list a {
-    display: block;
-    padding: 0.85rem 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
     color: var(--text);
     text-decoration: none;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.72rem;
+    font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    transition: color 0.15s;
   }
-  .site-nav__list a { transition: color 0.15s; }
-  .site-nav__list a:hover { color: var(--accent); }
-  .site-nav__list a[aria-current='page'] { color: var(--accent); }
+  .site-nav__list a:hover, .site-nav__list a[aria-current='page'] { color: var(--accent); }
+  /* Nauka zachowuje swój żółty znak */
+  .site-nav__learn a::before { content: ''; width: 5px; height: 5px; background: var(--learn); flex: none; }
 
-  /* Z JS: menu chowane za przyciskiem na mobile */
-  .menu-toggle { display: none; }
-  :global(.js) .menu-toggle { display: inline-flex; }
-  :global(.js) .site-nav { display: none; }
-  :global(.js) .site-nav.is-open { display: flex; }
-
-  .menu-toggle {
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.8rem;
-    background: transparent;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-btn);
-    cursor: pointer;
+  @media (max-width: 22.5rem) {
+    .site-header__brand :global(.lockup) { --lk: 1rem; }
+    .site-nav__list a { font-size: 0.66rem; letter-spacing: 0.06em; }
   }
-  .menu-toggle:hover { border-color: var(--accent); }
-  .menu-toggle__icon, .menu-toggle__icon span,
-  .menu-toggle__icon::before, .menu-toggle__icon::after { display: block; width: 18px; height: 2px; background: var(--accent); }
-  .menu-toggle__icon { background: none; position: relative; height: 14px; display: flex; align-items: center; }
-  .menu-toggle__icon::before, .menu-toggle__icon::after { content: ''; position: absolute; left: 0; transition: transform 0.2s; }
-  .menu-toggle__icon::before { top: 0; }
-  .menu-toggle__icon::after { bottom: 0; }
-  .menu-toggle[aria-expanded='true'] .menu-toggle__icon span { opacity: 0; }
-  .menu-toggle[aria-expanded='true'] .menu-toggle__icon::before { transform: translateY(6px) rotate(45deg); }
-  .menu-toggle[aria-expanded='true'] .menu-toggle__icon::after { transform: translateY(-6px) rotate(-45deg); }
 
   @media (min-width: 60rem) {
-    .site-header__inner { display: flex; justify-content: flex-start; gap: 1.25rem; }
-    .menu-toggle, :global(.js) .menu-toggle { display: none; }
-    .site-header__actions { order: 2; }
-    .site-nav { order: 1; margin-left: auto; }
-    .site-nav, :global(.js) .site-nav {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      width: auto;
-      padding: 0;
-      gap: 1.75rem;
-    }
-    .site-nav__list { flex-direction: row; gap: 1.5rem; }
-    .site-nav__list a { border: 0; padding: 0.5rem 0; font-size: 0.74rem; }
-    /* na komputerze nauka i aplikacje mają własne przyciski obok */
-    .site-nav__apps, .site-nav__learn { display: none; }
+    .site-header__inner { display: flex; align-items: center; gap: 2rem; min-height: var(--header-h); padding-block: 0.6rem; }
+    .site-nav { order: 1; margin: 0 0 0 auto; padding: 0; border: 0; }
+    .site-header__cta { order: 2; }
+    .site-nav__list { gap: 1.75rem; }
+    .site-nav__list a { font-size: 0.74rem; }
   }
 </style>
-
-<script>
-  // Okienka „Nauka” / „Aplikacje”: jedno naraz, zamykane klikiem obok i klawiszem Escape.
-  const pops = [...document.querySelectorAll<HTMLDetailsElement>('.pop')];
-  const closePops = (except?: Element) => pops.forEach((p) => p !== except && p.removeAttribute('open'));
-  // Ogonek dymka celuje w środek przycisku.
-  const aimAt = (el: HTMLElement, btn: Element) => {
-    const B = btn.getBoundingClientRect();
-    const P = el.getBoundingClientRect();
-    el.style.setProperty('--tail-x', `${Math.round(B.left + B.width / 2 - P.left)}px`);
-  };
-  const aim = (p: HTMLDetailsElement) => aimAt(p.querySelector<HTMLElement>('.pop__panel')!, p.querySelector('summary')!);
-  window.addEventListener('resize', () => pops.forEach((p) => p.open && aim(p)));
-
-  // Podpowiedź o nauce: chwilę po wejściu, do zamknięcia albo na 9 s; po zamknięciu nie wraca.
-  const hint = document.querySelector<HTMLElement>('.hint');
-  const learnBtn = document.querySelector('.pop--learn summary');
-  const HINT_KEY = 'gk-hint-nauka';
-  const hideHint = (remember: boolean) => {
-    if (!hint || hint.hidden) return;
-    if (remember) {
-      try { localStorage.setItem(HINT_KEY, '1'); } catch {}
-    }
-    hint.classList.remove('is-in');
-    hint.classList.add('is-out');
-    setTimeout(() => (hint.hidden = true), 260);
-  };
-  let seen = false;
-  try { seen = localStorage.getItem(HINT_KEY) === '1'; } catch {}
-  if (hint && learnBtn && !seen && !location.pathname.startsWith('/nauka')) {
-    setTimeout(() => {
-      if (pops.some((p) => p.open) || document.querySelector('.menu-toggle[aria-expanded="true"]')) return;
-      hint.hidden = false;
-      aimAt(hint, learnBtn);
-      hint.classList.add('is-in');
-      setTimeout(() => hideHint(false), 9000);
-    }, 1400);
-    hint.querySelector('.hint__close')!.addEventListener('click', (e) => {
-      e.preventDefault();
-      hideHint(true);
-    });
-    hint.querySelector('.hint__text')!.addEventListener('click', () => {
-      try { localStorage.setItem(HINT_KEY, '1'); } catch {}
-    });
-  }
-
-  pops.forEach((p) => p.querySelector('summary')!.addEventListener('click', (e) => {
-    e.preventDefault();
-    hideHint(p.classList.contains('pop--learn'));
-    if (p.open) {
-      p.open = false;
-      return;
-    }
-    closePops(p);
-    document.querySelector('.menu-toggle[aria-expanded="true"]')?.dispatchEvent(new Event('click'));
-    p.open = true;
-    aim(p);
-  }));
-  document.addEventListener('click', (e) => {
-    if (!(e.target as Element).closest('.pop')) closePops();
-  });
-  document.addEventListener('keydown', (e) => {
-    const open = pops.find((p) => p.open);
-    if (e.key === 'Escape' && open) {
-      open.removeAttribute('open');
-      open.querySelector('summary')?.focus();
-    }
-  });
-
-  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
-  const navEl = document.getElementById('site-nav');
-  if (toggle && navEl) {
-    const setOpen = (open: boolean) => {
-      toggle.setAttribute('aria-expanded', String(open));
-      navEl.classList.toggle('is-open', open);
-    };
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      if (open) {
-        closePops();
-        hideHint(false);
-      }
-      setOpen(open);
-    });
-    navEl.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a')) setOpen(false);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-    window.matchMedia('(min-width: 60rem)').addEventListener('change', () => setOpen(false));
-  }
-</script>

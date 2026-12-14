@@ -118,26 +118,44 @@ function handleLead_(d) {
     'nowe',
   ]);
 
+  // Agent AI (formularz diagnozy na /agent): potwierdzenie o diagnozie, nie o podglądzie strony.
+  const isAgent = String(d.package || '').indexOf('Agent AI') === 0;
   // Wizytówki robię bez darmowego podglądu - inny pierwszy akapit potwierdzenia.
   const noPreview = d.package === 'Wizytówka';
-  const firstLine = noPreview
-    ? 'Odezwę się w ciągu 24 h z wyceną i linkiem do płatności (50% na start, 50% po publikacji).'
-    : 'Darmowy podgląd strony przygotuję w 1-2 dni.';
-  sendSafe_({
-    to: d.email,
-    replyTo: OWNER_EMAIL,
-    name: SIGNATURE,
-    subject: 'Dzięki za zapytanie - ' + SIGNATURE,
-    body:
-      'Dziękuję za zgłoszenie! ' + firstLine + ' ' +
-      'Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.\n\n' +
-      'Pozdrawiam,\nJakub - ' + SIGNATURE,
-    htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
-      p_(noPreview ? esc_(firstLine) : 'Darmowy podgląd strony przygotuję w <b>1-2 dni</b>.') +
-      p_('Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.') +
-      rows_([['Pakiet', d.package], ['Branża', d.industry]]) +
-      p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
-  });
+  if (isAgent) {
+    const agentLine = 'Odezwę się w ciągu 24 h, żeby umówić bezpłatną diagnozę (20 minut). Sprawdzimy, czy agent, który przygotowuje szkice odpowiedzi do Twojej akceptacji, ma sens w Twojej firmie.';
+    const agentNote = 'Nie wysyłaj mi teraz prawdziwych wiadomości od klientów. Do pilotażu wystarczą zapytania bez imion, nazwisk, telefonów i adresów.';
+    sendSafe_({
+      to: d.email,
+      replyTo: OWNER_EMAIL,
+      name: SIGNATURE,
+      subject: 'Dzięki za zgłoszenie na diagnozę - ' + SIGNATURE,
+      body: 'Dziękuję za zgłoszenie! ' + agentLine + '\n\n' + agentNote + '\n\nPozdrawiam,\nJakub - ' + SIGNATURE,
+      htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
+        p_(esc_(agentLine)) + p_(esc_(agentNote)) +
+        rows_([['Firma', d.company], ['Branża i miasto', d.industry], ['Zapytania', d.message]]) +
+        p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
+    });
+  } else {
+    const firstLine = noPreview
+      ? 'Odezwę się w ciągu 24 h z wyceną i linkiem do płatności (50% na start, 50% po publikacji).'
+      : 'Darmowy podgląd strony przygotuję w 1-2 dni.';
+    sendSafe_({
+      to: d.email,
+      replyTo: OWNER_EMAIL,
+      name: SIGNATURE,
+      subject: 'Dzięki za zapytanie - ' + SIGNATURE,
+      body:
+        'Dziękuję za zgłoszenie! ' + firstLine + ' ' +
+        'Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.\n\n' +
+        'Pozdrawiam,\nJakub - ' + SIGNATURE,
+      htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
+        p_(noPreview ? esc_(firstLine) : 'Darmowy podgląd strony przygotuję w <b>1-2 dni</b>.') +
+        p_('Jeśli masz zdjęcia firmy lub realizacji, odpisz na tego maila i je dołącz.') +
+        rows_([['Pakiet', d.package], ['Branża', d.industry]]) +
+        p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
+    });
+  }
 
   sendSafe_({
     to: OWNER_EMAIL,

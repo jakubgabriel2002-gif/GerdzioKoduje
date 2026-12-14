@@ -1,0 +1,121 @@
+---
+/**
+ * Agent AI dla firm - pełna oferta: jak działa, pilotaż, cennik z zakresem, dane, FAQ i formularz diagnozy (#diagnoza).
+ * Zasada w każdym tekście: agent pisze szkice, właściciel zatwierdza. Nic nie wychodzi do klienta samo.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Draft from '../components/agent/Draft.astro';
+import Fit from '../components/agent/Fit.astro';
+import PilotSteps from '../components/agent/PilotSteps.astro';
+import Prices from '../components/agent/Prices.astro';
+import Faq from '../components/home/Faq.astro';
+import DiagnozaForm from '../components/forms/DiagnozaForm.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { agent, agentFaq } from '../config';
+---
+<BaseLayout
+  title="Agent AI dla firm - oferta, pilotaż i ceny | Gerdzio Koduje"
+  description={`Agent AI pisze szkice odpowiedzi na zapytania klientów, Ty je zatwierdzasz. Diagnoza 0 zł, pilotaż ${agent.pilotDni} dni na zanonimizowanych zapytaniach, wdrożenie i opieka. Ceny i zakres.`}
+>
+  <section class="a-hero" aria-labelledby="a-hero-title">
+    <div class="container a-hero__grid">
+      <div>
+        <p class="label a-hero__kicker">Agent AI dla firm</p>
+        <h1 id="a-hero-title" class="a-hero__title">Agent pisze szkice odpowiedzi. Ty decydujesz, co&nbsp;wysłać.</h1>
+        <p class="a-hero__lead">Klient pyta o cenę albo termin, agent przygotowuje szkic na podstawie informacji o Twojej firmie, a Ty go poprawiasz i zatwierdzasz. Bez Twojej zgody nic nie wychodzi.</p>
+        <div class="a-hero__actions">
+          <a class="btn" href="#diagnoza">Umów bezpłatną diagnozę ({agent.diagnozaMin} minut) <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="#cennik">Cennik <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <Draft />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="fit-title">
+    <div class="container">
+      <SectionHead title="Czy to dla Ciebie" id="fit-title">
+        Pilotaż ma sens od około {agent.minZapytan} zapytań tygodniowo. Przy mniejszej liczbie szybciej odpiszesz sam.
+      </SectionHead>
+      <Fit />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pilot-title">
+    <div class="container">
+      <SectionHead title={`Pilotaż: ${agent.pilotDni} dni na zanonimizowanych zapytaniach`} id="pilot-title">
+        Zanim zapłacisz za wdrożenie, widzisz szkice dla swojej firmy i sam oceniasz, ile są warte.
+      </SectionHead>
+      <PilotSteps />
+    </div>
+  </section>
+
+  <section id="cennik" class="section" aria-labelledby="cennik-title">
+    <div class="container">
+      <SectionHead title="Cennik i zakres" id="cennik-title">
+        Diagnoza jest bezpłatna. Kwotę za pilotaż zaliczam na poczet wdrożenia.
+      </SectionHead>
+      <Prices />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="dane-title">
+    <div class="container data">
+      <SectionHead title="Dane Twoich klientów" id="dane-title" />
+      <ul class="data__list" role="list">
+        <li><strong>Pilotaż bez danych osobowych.</strong> Pracuję tylko na zanonimizowanych zapytaniach: bez imion, nazwisk, telefonów, maili i adresów.</li>
+        <li><strong>Twoje konto.</strong> We wdrożeniu agent działa na Twoim koncie, a nie na moim. Dostęp możesz mi w każdej chwili odebrać.</li>
+        <li><strong>Bez trenowania na rozmowach.</strong> W ustawieniach konta wyłączam trenowanie na Twoich rozmowach.</li>
+        <li><strong>Ty wysyłasz.</strong> Agent przygotowuje szkic. Odpowiedź wychodzi do klienta dopiero, gdy Ty ją zatwierdzisz.</li>
+      </ul>
+    </div>
+  </section>
+
+  <Faq items={agentFaq} contactHref="#diagnoza" />
+
+  <section id="diagnoza" class="section" aria-labelledby="diagnoza-title">
+    <div class="container contact">
+      <div class="contact__intro">
+        <SectionHead title="Umów bezpłatną diagnozę" id="diagnoza-title">
+          {agent.diagnozaMin} minut rozmowy. Sprawdzę, ile zapytań dostajesz i czy pilotaż ma u Ciebie sens. Jeśli nie ma - powiem to wprost.
+        </SectionHead>
+        <ul class="contact__list" role="list">
+          <li><span>Diagnoza</span>0 zł, {agent.diagnozaMin} minut</li>
+          <li><span>Odpowiedź</span>w ciągu 24 h</li>
+          <li><span>Telefon</span>nieobowiązkowy</li>
+        </ul>
+        <p class="contact__mail">Wolisz maila? <EmailLink subject="Agent AI - diagnoza" /></p>
+      </div>
+      <div class="form-card">
+        <DiagnozaForm />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .a-hero { padding-block: clamp(1.5rem, 0.5rem + 4vw, 5rem) clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+  .a-hero__grid { display: grid; gap: 2.5rem; align-items: center; }
+  .a-hero__kicker { color: var(--accent); }
+  .a-hero__title { margin-top: 1rem; max-width: 17ch; font-size: clamp(2.1rem, 1.1rem + 4vw, 4.6rem); text-wrap: balance; }
+  .a-hero__lead { margin-top: 1.25rem; max-width: 36rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; }
+  .a-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
+
+  .data__list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line-strong); }
+  .data__list li { padding-block: 1.1rem; border-bottom: 1px solid var(--line); color: var(--text-muted); max-width: 48rem; }
+  .data__list strong { color: var(--text); font-weight: 700; }
+
+  .contact { display: grid; gap: 2.5rem; }
+  .contact__list { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--line-strong); }
+  .contact__list li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.85rem; }
+  .contact__list span { color: var(--text-dim); text-transform: uppercase; letter-spacing: var(--track-label); font-size: var(--label); }
+  .contact__mail { margin-top: 1.25rem; color: var(--text-muted); font-size: var(--step--1); }
+
+  @media (min-width: 60rem) {
+    .a-hero__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4rem; }
+    .data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 4rem; }
+    .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4rem; align-items: start; }
+    .contact__intro { position: sticky; top: calc(var(--header-h) + 2rem); }
+  }
+</style>

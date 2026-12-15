@@ -35,8 +35,8 @@ Wolisz własny arkusz? Otwórz go i wejdź w **Rozszerzenia → Apps Script** �
 2. Skopiuj całą zawartość pliku [`apps-script.gs`](./apps-script.gs) i wklej.
 3. Sprawdź na górze stałe:
    - `ODBIORCA` — adres, na który przychodzą zgłoszenia na diagnozę (i powiadomienia o płatnościach),
-   - `POTWIERDZENIE_DLA_ZGLASZAJACEGO` — `false` (domyślnie): zgłaszający nie dostaje automatycznego maila,
-     widzi tylko komunikat na stronie; `true`: dostaje krótkie potwierdzenie.
+   - `POTWIERDZENIE_DLA_ZGLASZAJACEGO` — `true` (domyślnie): zgłaszający dostaje mail z potwierdzeniem
+     („Zgłoszenie na diagnozę agenta AI”); `false`: widzi tylko komunikat na stronie.
 4. Kliknij ikonę dyskietki (**Zapisz projekt**).
 
 ## Krok 3. Ustaw sekret
@@ -62,7 +62,8 @@ Sekret to hasło, które zna tylko Twoja strona i skrypt — bez niego nikt nie 
    - w **Dzienniku wykonania** jest `{"ok":true}` i link „Arkusz: https://docs.google.com/…” — otwórz go; w zakładce
      **Zgłoszenia** jest wiersz „Firma Testowa” (arkusz znajdziesz też na Dysku Google),
    - na `ODBIORCA` przyszedł mail „Diagnoza agenta AI - Firma Testowa”; kliknij **Odpowiedz** — w polu „Do” jest adres
-     zgłaszającego (w teście: Twój własny).
+     zgłaszającego (w teście: Twój własny),
+   - przyszedł też drugi mail - potwierdzenie, które dostaje zgłaszający.
 5. Analogicznie możesz uruchomić `testPlatnosc` (zakładka **Płatności** i mail z potwierdzeniem zakupu). Wiersze testowe potem usuń.
 
 ## Krok 5. Wdróż jako aplikację internetową
@@ -154,5 +155,5 @@ Dzięki temu **URL zostaje ten sam** i nie musisz nic zmieniać w Cloudflare. (�
 
 ## Limity (darmowe konto Google)
 
-- ok. **100 maili dziennie** wysyłanych przez `MailApp` (zgłoszenie na diagnozę = 1 mail, płatność = 2). Gdy limit się wyczerpie, wiersz w arkuszu i tak się zapisze.
+- ok. **100 maili dziennie** wysyłanych przez `MailApp` (zgłoszenie na diagnozę = 2 maile, płatność = 2). Gdy limit się wyczerpie, wiersz w arkuszu i tak się zapisze.
 - Statusy diagnoz (`nowe` → np. `analiza wysłana`, `pilotaż`, `zamknięte`) zmieniasz ręcznie w arkuszu.

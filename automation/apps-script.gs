@@ -15,9 +15,9 @@
 const ODBIORCA = 'jakub.gabriel2002@gmail.com';
 /**
  * Czy wysyłać zgłaszającemu automatyczne potwierdzenie diagnozy.
- * false = tylko mail do Ciebie (odpowiadasz sam, na piśmie). Strona pokazuje komunikat od razu po wysłaniu.
+ * true = zgłaszający dostaje krótkie potwierdzenie mailem; false = tylko mail do Ciebie.
  */
-const POTWIERDZENIE_DLA_ZGLASZAJACEGO = false;
+const POTWIERDZENIE_DLA_ZGLASZAJACEGO = true;
 /** Ta sama lista jest na stronie (src/config.ts → diagnozaVolumes) i w functions/api/diagnoza.ts. */
 const VOLUMES = ['mniej niż 15', '15-30', '31-60', 'ponad 60', 'nie wiem'];
 /** Podpis w mailach do klientów. */
@@ -160,13 +160,17 @@ function handleDiagnoza_(d) {
 
   if (POTWIERDZENIE_DLA_ZGLASZAJACEGO) {
     const text = 'Dziękuję, zgłoszenie doszło. Odpowiem na piśmie, czy agent ma sens w Twojej firmie.';
+    const note = 'Nie wysyłaj mi prawdziwych wiadomości od klientów. Jeśli zrobimy próbkę, wystarczą zapytania bez imion, nazwisk, telefonów i adresów.';
+    const mine = [['Firma', v.company], ['Zapytań tygodniowo', v.volume]];
     sendSafe_({
       to: v.email,
       replyTo: ODBIORCA,
       name: SIGNATURE,
       subject: 'Zgłoszenie na diagnozę agenta AI - ' + SIGNATURE,
-      body: 'Dzień dobry,\n\n' + text + '\n\n' + signatureText_(),
-      htmlBody: emailHtml_('Zgłoszenie doszło', p_('Dzień dobry,') + p_(esc_(text))),
+      body: 'Dzień dobry ' + v.name + ',\n\n' + text + '\n\n' + plainRows_(mine) + '\n\n' + note + '\n\n' + signatureText_(),
+      htmlBody: emailHtml_('Zgłoszenie doszło',
+        p_('Dzień dobry ' + esc_(v.name) + ',') + p_(esc_(text)) + rows_(mine) + p_(esc_(note)) +
+        p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
     });
   }
   return '';

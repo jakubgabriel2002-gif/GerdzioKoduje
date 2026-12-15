@@ -1,0 +1,30 @@
+---
+/** Po wysłaniu formularza odstąpienia bez JS (functions/api/withdraw.ts → 303 tutaj). */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Oświadczenie wysłane | Gerdzio Koduje" description="Oświadczenie o odstąpieniu od umowy dotarło." noindex>
+  <section class="section term-page">
+    <div class="container term">
+      <p class="dim">gerdzio@koduje:~$ withdraw --send</p>
+      <h1><span class="accent">&gt;</span> oświadczenie wysłane<span class="cursor" aria-hidden="true">_</span></h1>
+      <p class="muted">Oświadczenie o odstąpieniu od umowy dotarło. Potwierdzenie wysłałem na podany e-mail - jeśli go nie widzisz, zajrzyj do spamu.</p>
+      <ul class="prompt-list">
+        <li><a href="/">wróć na stronę główną</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .term { display: grid; gap: 1.25rem; max-width: 48rem; }
+  .term > .dim:first-child { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .term h1 { font-size: clamp(2.4rem, 1.5rem + 4vw, 5rem); line-height: 1; letter-spacing: var(--track-tight); }
+  .term .muted { font-size: var(--step-1); line-height: 1.5; max-width: 38rem; }
+  /* linki jako lista na liniach 1 px */
+  .term .prompt-list { gap: 0; margin-top: 1rem; border-top: 1px solid var(--line-strong); }
+  .term .prompt-list li { padding: 0; border-bottom: 1px solid var(--line); }
+  .term .prompt-list li::before { content: none; }
+  .term .prompt-list a { display: flex; justify-content: space-between; align-items: center; min-height: 3.25rem; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem; }
+  .term .prompt-list a::after { content: '→'; color: var(--accent); transition: transform 0.2s var(--ease-out); }
+  .term .prompt-list a:hover::after { transform: translateX(4px); }
+</style>

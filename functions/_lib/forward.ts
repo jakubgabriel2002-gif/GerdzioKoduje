@@ -3,7 +3,7 @@ import type { Env } from './types';
 /** Wysyła dane formularza do Google Apps Script. Zwraca { ok }. */
 export async function forwardToAppsScript(
   env: Env,
-  type: 'lead' | 'withdrawal',
+  type: 'diagnoza' | 'withdrawal',
   data: Record<string, string>,
 ): Promise<{ ok: boolean; ref?: string }> {
   if (!env.APPS_SCRIPT_URL || !env.APPS_SCRIPT_SECRET) {

@@ -1,157 +1,223 @@
 ---
 /**
- * Strona główna - agent AI dla małych firm (szkice odpowiedzi, właściciel zatwierdza).
- * Pełna oferta agenta i formularz diagnozy: /agent.
+ * Strona główna = cała strona dla firm. Jeden cel: zgłoszenie na darmową diagnozę agenta AI.
+ * Układ: hero → nagranie 16:9 → formularz diagnozy → przykłady (krótkie nagrania + zakres) → FAQ → stopka.
+ * Każda sekcja ma swój odcinek gradientu łańcuchowego (global.css → .sec--*, kolory w tokens.css).
+ * Teksty i adresy nagrań: src/config.ts. Ceny: src/data/cennik.ts.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LogoAnchor from '../components/LogoAnchor.astro';
-import SectionHead from '../components/SectionHead.astro';
-import Draft from '../components/agent/Draft.astro';
-import Fit from '../components/agent/Fit.astro';
-import PilotSteps from '../components/agent/PilotSteps.astro';
-import Scope from '../components/agent/Scope.astro';
-import Prices from '../components/agent/Prices.astro';
-import About from '../components/home/About.astro';
-import Faq from '../components/home/Faq.astro';
-import { agent, agentFaq, appsUrl, learnUrl } from '../config';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import DiagnozaForm from '../components/forms/DiagnozaForm.astro';
+import StickyCta from '../components/StickyCta.astro';
+import { agent, agentFaq, agentPromo, agentScope, formatPrice, glowneNagranie, przyklady } from '../config';
+import { uslugi } from '../data/cennik';
+
+const promo = agentPromo();
+const cennik = [
+  { name: 'Diagnoza na piśmie', teraz: 0, potem: 0 },
+  { name: `Próbka ${agent.probkaSzkicow} szkiców`, teraz: 0, potem: 0 },
+  { name: `Pilotaż ${agent.pilotDni} dni`, teraz: uslugi.pilotaz.startowa, potem: uslugi.pilotaz.standard },
+  { name: 'Wdrożenie', teraz: uslugi.wdrozenie.startowa, potem: uslugi.wdrozenie.standard },
+  { name: 'Opieka', teraz: uslugi.opieka.startowa, potem: uslugi.opieka.standard, mies: true },
+].map((r) => (promo ? r : { ...r, teraz: r.potem }));
 ---
 <BaseLayout
-  bgLogo
-  title="Agent AI dla małych firm - szkice odpowiedzi do Twojej akceptacji | Gerdzio Koduje"
-  description={`Agent AI dla małej firmy: szkice odpowiedzi na zapytania o cenę i termin, komentarze, wiadomości i posty na Instagramie. Ty zatwierdzasz, nic nie wychodzi samo. Diagnoza pisemna 0 zł, pilotaż ${agent.pilotDni} dni.`}
+  title="Agent AI dla małych firm - darmowa diagnoza | Gerdzio Koduje"
+  description="Agent AI przygotowuje szkice odpowiedzi, komentarzy, treści i wiadomości. Ty je sprawdzasz i wysyłasz. Darmowa diagnoza na piśmie dla firm z min. 15 zapytaniami tygodniowo."
+  stickyCta
 >
-  <section class="hero tone-dark" aria-labelledby="hero-title">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <LogoAnchor class="hero__logo" />
-        <h1 id="hero-title" class="hero__title">Klienci piszą wieczorem. Agent przygotuje odpowiedź, Ty&nbsp;zatwierdzasz.</h1>
-        <p class="hero__lead">Wprowadzam do małych firm agenta AI, który pisze szkice: odpowiedzi na pytania o cenę i termin, komentarze, wiadomości i posty na Instagramie. Ty czytasz, poprawiasz i zatwierdzasz. Nic nie wychodzi automatycznie.</p>
-        <div class="hero__actions">
-          <a class="btn" href="/agent#diagnoza">Bezpłatna diagnoza na piśmie <span class="btn__arrow" aria-hidden="true">→</span></a>
-          <a class="link-arrow" href="/agent">Oferta i ceny <span aria-hidden="true">→</span></a>
-        </div>
+  <section class="sec sec--hero hero">
+    <div class="container">
+      <h1 class="hero__title"><span>Agent AI przygotowuje.</span> <span class="accent">Ty decydujesz.</span></h1>
+      <p class="hero__lead">Wprowadzam do małych firm agenta AI, który przygotowuje szkice odpowiedzi, komentarzy, treści i wiadomości. Ty je sprawdzasz, poprawiasz i wysyłasz. Nic nie wychodzi automatycznie.</p>
+      <div class="hero__actions">
+        <a class="btn" href="#diagnoza" data-hero-cta>Darmowa diagnoza <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <p class="hero__meta">Dla firm z min. {agent.minZapytan} zapytaniami tygodniowo. Odpowiedź na piśmie.</p>
       </div>
-      <Draft class="hero__draft" />
     </div>
   </section>
 
-  <section class="tiles-wrap tone-light" aria-label="Czym się zajmuję">
-    <div class="container tiles">
-      <a class="tile tile--agent card" href="/agent">
-        <span class="tile__kicker">Dla firm</span>
-        <span class="tile__name">Agent AI</span>
-        <span class="tile__text">Szkice odpowiedzi, komentarzy, wiadomości i postów. Ty zatwierdzasz każdą. Darmowa próbka {agent.probkaSzkicow} szkiców, potem pilotaż {agent.pilotDni} dni.</span>
-        <span class="tile__go">Zobacz ofertę <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="tile tile--learn card" href={learnUrl}>
-        <span class="tile__kicker">Dla Ciebie</span>
-        <span class="tile__name">Nauka</span>
-        <span class="tile__text">Ucz się budować z AI. Darmowa checklista i lista oczekujących.</span>
-        <span class="tile__go">edu.gerdziokoduje.pl <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="tile tile--apps card" href={appsUrl}>
-        <span class="tile__kicker">Do użycia</span>
-        <span class="tile__name">Aplikacje</span>
-        <span class="tile__text">Moje aplikacje, które możesz otworzyć na telefonie.</span>
-        <span class="tile__go">apps.gerdziokoduje.pl <span aria-hidden="true">→</span></span>
-      </a>
-    </div>
-  </section>
-
-  <section id="dla-kogo" class="section tone-dark" aria-labelledby="dla-kogo-title">
+  <section class="sec sec--video video-sec" aria-labelledby="film-h">
     <div class="container">
-      <SectionHead title="Dla kogo jest agent" id="dla-kogo-title">
-        Agent ma sens tam, gdzie zapytań jest sporo, a odpisywanie zjada wieczory.
-      </SectionHead>
-      <Fit />
+      <h2 id="film-h" class="video-sec__title">{glowneNagranie.title}</h2>
+      <VideoEmbed video={glowneNagranie} size="lg" />
     </div>
   </section>
 
-  <section id="zakres" class="section tone-light" aria-labelledby="zakres-title">
+  <section class="sec sec--form" id="diagnoza" aria-labelledby="diagnoza-h">
+    <div class="container form-sec">
+      <div class="form-sec__intro">
+        <h2 id="diagnoza-h" data-head>Darmowa diagnoza</h2>
+        <p class="form-sec__lead">Napisz kilka zdań o firmie. Odpowiem na piśmie, mailem, czy agent ma u Ciebie sens i jakie szkice może przygotowywać.</p>
+        <dl class="facts">
+          <div><dt>Diagnoza</dt><dd><span class="price-hl">0 zł</span> odpowiedź na piśmie</dd></div>
+          <div><dt>Próbka</dt><dd><span class="price-hl">0 zł</span> {agent.probkaSzkicow} szkice na Twoich typowych zapytaniach</dd></div>
+          <div><dt>Dla kogo</dt><dd>firmy z min. {agent.minZapytan} zapytaniami tygodniowo</dd></div>
+        </dl>
+        <p class="form-sec__note">Bez rozmowy online i bez telefonu.</p>
+      </div>
+      <div class="form-card">
+        <DiagnozaForm />
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--examples" aria-labelledby="przyklady-h">
     <div class="container">
-      <SectionHead title="Co przygotowuje agent" id="zakres-title">
-        Na Instagramie i w firmie. Każda rzecz to szkic do Twojej akceptacji.
-      </SectionHead>
-      <Scope />
+      <div class="sec-head">
+        <h2 id="przyklady-h" data-head>Przykłady</h2>
+        <p>Krótkie nagrania: co agent przygotowuje i co robisz z tym Ty.</p>
+      </div>
+      <ul class="examples" role="list">
+        {przyklady.map((p) => (
+          <li class="example">
+            <VideoEmbed video={p} />
+            <h3 class="example__title">{p.title}</h3>
+            <p class="example__desc">{p.desc}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="scope" data-reveal-auto>
+        <h3 class="scope__title">Zakres agenta</h3>
+        <ul class="scope__list" role="list">
+          {agentScope.map((s) => <li>{s}</li>)}
+        </ul>
+        <p class="scope__note">Wszystko jako szkice. Każdy czytasz, poprawiasz i wysyłasz Ty.</p>
+      </div>
     </div>
   </section>
 
-  <section id="pilotaz" class="section tone-dark" aria-labelledby="pilotaz-title">
-    <div class="container">
-      <SectionHead title={`Najpierw próbka, potem pilotaż ${agent.pilotDni} dni`} id="pilotaz-title">
-        Sprawdzamy agenta na Twoich pytaniach, ale bez danych Twoich klientów.
-      </SectionHead>
-      <PilotSteps />
+  <section class="sec sec--faq" aria-labelledby="faq-h">
+    <div class="container faq-sec">
+      <h2 id="faq-h" data-head>Pytania</h2>
+      <div class="faq" data-reveal-auto>
+        <details class="faq__item">
+          <summary>Ile kosztuje pilotaż?</summary>
+          <div class="faq__a">
+            <p>Pilotaż trwa {agent.pilotDni} dni i kosztuje <span class="price-hl">{formatPrice(cennik[2].teraz)}</span>{promo && <> dla pierwszych {agent.miejscaStartowe} firm, potem <span class="price-hl">{formatPrice(uslugi.pilotaz.standard)}</span></>}. Diagnoza i próbka są darmowe.</p>
+            <dl class="prices">
+              {cennik.map((r) => (
+                <div class="prices__row">
+                  <dt>{r.name}</dt>
+                  <dd>
+                    <span class="price-hl">{formatPrice(r.teraz)}{r.mies && '/mies.'}</span>
+                    {promo && r.potem !== r.teraz && <span class="prices__after">pierwsze {agent.miejscaStartowe} firmy, potem {formatPrice(r.potem)}{r.mies && '/mies.'}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p>Kwota pilotażu jest zaliczana na poczet wdrożenia. Jeśli przydatnych szkiców jest mniej niż {agent.progZwrotu}%, zwracam pieniądze. Płacisz 100% z góry przez Stripe. Nie jestem płatnikiem VAT, ceny są końcowe.</p>
+          </div>
+        </details>
+        {agentFaq.map((f) => (
+          <details class="faq__item">
+            <summary>{f.q}</summary>
+            <div class="faq__a"><p>{f.a}</p></div>
+          </details>
+        ))}
+        <a class="btn faq__cta" href="#diagnoza">Darmowa diagnoza <span class="btn__arrow" aria-hidden="true">→</span></a>
+      </div>
     </div>
   </section>
 
-  <section id="ceny" class="section tone-light" aria-labelledby="ceny-title">
-    <div class="container prices-grid">
-      <SectionHead title="Ile to kosztuje" id="ceny-title">
-        Diagnoza i próbka są bezpłatne. Pilotaż zaliczam na poczet wdrożenia.
-      </SectionHead>
-      <Prices compact />
-    </div>
-  </section>
-
-  <About
-    tone="dark"
-    lead="Programuję od dzieciaka. Teraz wprowadzam do małych firm agenta AI, który pisze szkice, a decyzja zostaje u właściciela."
-    text="W sieci jako <strong>Gerdzio Koduje</strong> pokazuję, jak buduję z AI: co działa, co nie, ile to trwa i ile kosztuje. Tak samo pracuję z firmami - konkretnie i bez obiecywania cudów."
-    facts={[
-      { k: 'Diagnoza', v: '0 zł, na piśmie' },
-      { k: 'Pilotaż', v: `${agent.pilotDni} dni` },
-      { k: 'Wysyłka', v: 'tylko przez Ciebie' },
-    ]}
-  />
-  <Faq items={agentFaq} contactHref="/agent#diagnoza" tone="light" />
+  <StickyCta />
 </BaseLayout>
 
 <style>
-  .hero { position: relative; padding-block: clamp(1.5rem, 0.5rem + 4vw, 5rem) clamp(2.5rem, 1.5rem + 4vw, 5rem); }
-  .hero::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-  .hero > .container { position: relative; z-index: 1; }
-  .hero__grid { display: grid; gap: 2.5rem; align-items: center; }
-  :global(.hero__logo) { width: 6.5rem; height: 4.5rem; margin-bottom: 1rem; }
-  .hero__title { max-width: 18ch; font-size: clamp(2.2rem, 1.1rem + 4.2vw, 5rem); text-wrap: balance; }
-  .hero__lead { margin-top: 1.25rem; max-width: 36rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; }
-  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 1.75rem; }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero__title { animation: title-in 1.1s var(--ease-out) 0.05s backwards; }
-    .hero__lead, .hero__actions { animation: soft-in 0.9s var(--ease-out) 0.35s backwards; }
-  }
-  @keyframes title-in { from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); } to { clip-path: inset(0 0 -10% 0); } }
-  @keyframes soft-in { from { opacity: 0; } }
+  /* ===== Hero ===== */
+  .hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) clamp(2rem, 1rem + 3vw, 3.5rem); }
+  .hero__title span { display: block; }
+  .hero__lead { margin-top: clamp(1.25rem, 1rem + 1vw, 2rem); max-width: 40rem; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3rem); line-height: 1.55; color: var(--text-muted); }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+  .hero__meta { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-muted); max-width: 26rem; }
+  .hero__actions .btn { min-width: min(100%, 16rem); }
 
-  /* trzy nierówne karty na jasnej sekcji: Agent duży, Nauka i Aplikacje mniejsze */
-  .tiles-wrap { padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
-  .tiles { display: grid; gap: 1rem; }
-  .tile {
-    display: grid; align-content: start; gap: 0.6rem; padding: 1.5rem 1.25rem 1.75rem;
-    color: var(--text); text-decoration: none; transition: border-color 0.2s;
+  /* ===== Nagranie ===== */
+  .video-sec { padding-top: clamp(1rem, 0.5rem + 2vw, 2.5rem); }
+  .video-sec__title { font-size: var(--step-2); margin-bottom: 1rem; max-width: 30ch; }
+  .video-sec :global(.video) { max-width: 64rem; }
+
+  /* ===== Formularz ===== */
+  .form-sec { display: grid; gap: 2rem; }
+  .form-sec__lead { margin-top: 1rem; font-size: var(--step-1); line-height: 1.5; color: var(--text-muted); max-width: 34rem; }
+  .facts { margin: 1.75rem 0 0; display: grid; border-top: 1px solid var(--line-strong); max-width: 34rem; }
+  .facts > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
+  .facts dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); padding-top: 0.15rem; }
+  .facts dd { margin: 0; }
+  .facts .price-hl { margin-right: 0.35rem; }
+  .form-sec__note { margin-top: 1rem; color: var(--text-muted); font-size: 0.95rem; }
+
+  /* ===== Przykłady ===== */
+  .sec-head { margin-bottom: clamp(1.5rem, 1rem + 2vw, 3rem); max-width: 40rem; }
+  .sec-head p { margin-top: 0.75rem; color: var(--text-muted); font-size: var(--step-1); line-height: 1.5; }
+  /* telefon: przewijane w bok (tylko lista, nie strona); komputer: trzy obok siebie */
+  .examples {
+    list-style: none;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 0.5rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72%, 17rem);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
   }
-  .tile:hover { border-color: var(--text); }
-  .tile__kicker { font-family: var(--font-mono); font-size: var(--label); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-dim); }
-  .tile__name { font-weight: 800; letter-spacing: var(--track-tight); line-height: 1; font-size: var(--step-2); }
-  .tile__text { color: var(--text-muted); max-width: 30rem; }
-  .tile__go { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; margin-top: 0.4rem; }
-  .tile__go span { display: inline-block; transition: transform 0.18s; }
-  .tile:hover .tile__go span { transform: translateX(4px); }
-  .tile--agent .tile__name { font-size: var(--step-3); }
+  .example { scroll-snap-align: start; min-width: 0; }
+  .example__title { margin-top: 0.9rem; font-size: 1.05rem; }
+  .example__desc { margin-top: 0.4rem; color: var(--text-muted); font-size: 0.98rem; line-height: 1.5; }
+  .scope { margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem); display: grid; gap: 1rem; }
+  .scope__title { font-size: var(--step-1); }
+  .scope__list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line-strong); }
+  .scope__list li { display: flex; gap: 0.75rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+  .scope__list li::before { content: '>'; font-family: var(--font-mono); font-weight: 800; color: var(--accent); flex: none; }
+  .scope__note { color: var(--text-muted); }
 
-  .prices-grid { display: grid; }
+  /* ===== FAQ ===== */
+  .faq-sec { display: grid; gap: 1.5rem; }
+  .faq { border-top: 1px solid var(--line-strong); }
+  .faq__item { border-bottom: 1px solid var(--line-strong); }
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 0.9rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__item summary::after { content: '+'; flex: none; font-size: 1.4rem; font-weight: 500; color: var(--accent); transition: transform 0.2s var(--ease-out); }
+  .faq__item[open] summary::after { transform: rotate(45deg); }
+  .faq__a { display: grid; gap: 1rem; padding-bottom: 1.25rem; max-width: 44rem; color: var(--text-muted); line-height: 1.6; }
+  .prices { margin: 0; border-top: 1px solid var(--line); }
+  .prices__row { display: grid; gap: 0.3rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
+  .prices__row dt { color: var(--text); }
+  .prices__row dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .prices__after { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+  .faq__cta { margin-top: 2rem; }
 
+  @media (min-width: 40rem) {
+    .prices__row { grid-template-columns: 1fr auto; align-items: baseline; gap: 1rem; }
+    .prices__row dd { justify-content: flex-end; text-align: right; }
+  }
   @media (min-width: 60rem) {
-    .hero__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4rem; }
-    :global(.hero__logo) { width: 8rem; height: 5.5rem; }
-    .tiles { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto; gap: 1.5rem; }
-    .tile { padding: 2rem 2rem 2.25rem; }
-    .tile--agent { grid-row: 1 / span 2; align-content: space-between; }
-    .tile--agent .tile__text { font-size: var(--step-1); }
-    .prices-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4rem; align-items: start; }
+    .form-sec { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 2rem + 3vw, 6rem); align-items: start; }
+    .form-sec__intro { position: sticky; top: calc(var(--header-h) + 2rem); }
+    .examples { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 19rem)); gap: clamp(1.25rem, 1rem + 1vw, 2.5rem); overflow: visible; }
+    .scope { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(3rem, 2rem + 3vw, 6rem); }
+    .scope__list, .scope__note { grid-column: 2; }
+    .scope__title { grid-row: 1 / span 2; }
+    .faq-sec { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(3rem, 2rem + 3vw, 6rem); align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq__item summary::after { transition: none; }
   }
 </style>

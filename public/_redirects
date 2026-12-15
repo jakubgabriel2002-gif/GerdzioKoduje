@@ -1,11 +1,11 @@
 # Aplikacje przeniesione na subdomenę
 /aplikacje                https://apps.gerdziokoduje.pl/  301
 /aplikacje/               https://apps.gerdziokoduje.pl/  301
-# Nauka z AI przeniesiona na subdomenę (checklista i PDF zostają pod /nauka/..., bo prowadzą do nich stare maile)
-/nauka                    https://edu.gerdziokoduje.pl/   301
-/nauka/                   https://edu.gerdziokoduje.pl/   301
-/nauka/dziekuje           https://edu.gerdziokoduje.pl/   301
-/nauka/dziekuje/          https://edu.gerdziokoduje.pl/   301
+# Nauka: naffy.io (learnUrl w src/config.ts). Checklista i PDF zostają pod /nauka/..., bo prowadzą do nich stare maile
+/nauka                    https://naffy.io/   302
+/nauka/                   https://naffy.io/   302
+/nauka/dziekuje           https://naffy.io/   302
+/nauka/dziekuje/          https://naffy.io/   302
 # Oferta stron wycofana (dema, podglądy, /strony, /dla-firm) - stare adresy prowadzą na stronę główną
 /strony                   /                   301
 /strony/                  /                   301
@@ -15,6 +15,8 @@
 /demo/*                   /                   301
 /podglad                  /                   301
 /podglad/*                /                   301
-# Wyceny wycofane - stare linki z maili prowadzą do oferty agenta
-/wycena                   /agent              301
-/wycena/                  /agent              301
+# Wyceny wycofane, oferta agenta jest teraz na stronie głównej - stare linki prowadzą do formularza diagnozy
+/wycena                   /#diagnoza          301
+/wycena/                  /#diagnoza          301
+/agent                    /#diagnoza          301
+/agent/                   /#diagnoza          301

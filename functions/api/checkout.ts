@@ -27,7 +27,7 @@ function reply(request: Request, r: { url?: string; message?: string; status?: n
   return new Response(
     `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Płatność | Gerdzio Koduje</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0c;color:#f5f5f2;font:500 1rem/1.6 ui-monospace,Menlo,Consolas,monospace;padding:1rem}main{max-width:40rem}a{color:#22e07a}</style></head>
-<body><main><h1>&gt; nie udało się otworzyć płatności_</h1><p>${esc(r.message ?? '')}</p><p><a href="/agent#cennik">wróć do cennika</a></p></main></body></html>`,
+<body><main><h1>&gt; nie udało się otworzyć płatności_</h1><p>${esc(r.message ?? '')}</p><p><a href="/#diagnoza">wróć na stronę główną</a></p></main></body></html>`,
     { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
   );
 }

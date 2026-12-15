@@ -10,9 +10,10 @@ Jak to działa:
 formularz na stronie
    → Cloudflare Pages Function (/api/diagnoza, /api/withdraw, /api/stripe-webhook): walidacja, antyspam, podpis Stripe
    → Google Apps Script (Twój „mini-backend” w Google, za darmo)
+       → sprawdza pola i e-mail, pomija boty (ukryte pole „website”)
        → dopisuje wiersz w arkuszu
-       → wysyła automatyczną odpowiedź do osoby, która wypełniła formularz
-       → wysyła Ci powiadomienie na OWNER_EMAIL
+       → wysyła Ci mail na ODBIORCA (diagnoza: temat „Diagnoza agenta AI - [firma]”, „Odpowiedz” trafia do zgłaszającego)
+       → płatności i odstąpienia: dodatkowo potwierdzenie dla klienta
 ```
 
 Całość zajmuje ok. 15 minut. Potrzebujesz tylko konta Google.
@@ -25,14 +26,17 @@ Całość zajmuje ok. 15 minut. Potrzebujesz tylko konta Google.
    Na telefonie: w Chrome włącz menu **⋮ → Wersja na komputer**.
 2. Kliknij „Projekt bez tytułu” na górze i nazwij go np. **„Formularze GK”**.
 
-Arkusza **nie musisz** tworzyć — skrypt sam założy arkusz „Gerdzio Koduje — zgłoszenia” (z zakładkami „Diagnozy”, „Płatności” i „Odstąpienia”) przy pierwszym uruchomieniu.
+Arkusza **nie musisz** tworzyć — skrypt sam założy arkusz „Gerdzio Koduje — zgłoszenia” (z zakładkami „Zgłoszenia”, „Płatności” i „Odstąpienia”) przy pierwszym uruchomieniu.
 Wolisz własny arkusz? Otwórz go i wejdź w **Rozszerzenia → Apps Script** — wtedy skrypt użyje tego arkusza.
 
 ## Krok 2. Wklej skrypt
 
 1. W edytorze zaznacz i usuń wszystko w pliku `Kod.gs` (`Code.gs`).
 2. Skopiuj całą zawartość pliku [`apps-script.gs`](./apps-script.gs) i wklej.
-3. Sprawdź na górze stałą `OWNER_EMAIL` — tam przychodzą powiadomienia.
+3. Sprawdź na górze stałe:
+   - `ODBIORCA` — adres, na który przychodzą zgłoszenia na diagnozę (i powiadomienia o płatnościach),
+   - `POTWIERDZENIE_DLA_ZGLASZAJACEGO` — `false` (domyślnie): zgłaszający nie dostaje automatycznego maila,
+     widzi tylko komunikat na stronie; `true`: dostaje krótkie potwierdzenie.
 4. Kliknij ikonę dyskietki (**Zapisz projekt**).
 
 ## Krok 3. Ustaw sekret
@@ -55,8 +59,10 @@ Sekret to hasło, które zna tylko Twoja strona i skrypt — bez niego nikt nie 
 3. Google poprosi o autoryzację: **Sprawdź uprawnienia → wybierz konto → „Google nie zweryfikował tej aplikacji” → Zaawansowane → Przejdź do (nazwa projektu) → Zezwól**.
    To normalne — to Twój własny skrypt.
 4. Sprawdź:
-   - na dole otworzy się **Dziennik wykonania** z linkiem „Arkusz: https://docs.google.com/…” — otwórz go; jest tam zakładka **Diagnozy** z wierszem „Firma Testowa” (arkusz znajdziesz też na Dysku Google),
-   - na `OWNER_EMAIL` przyszły 2 maile (potwierdzenie „do klienta” i powiadomienie).
+   - w **Dzienniku wykonania** jest `{"ok":true}` i link „Arkusz: https://docs.google.com/…” — otwórz go; w zakładce
+     **Zgłoszenia** jest wiersz „Firma Testowa” (arkusz znajdziesz też na Dysku Google),
+   - na `ODBIORCA` przyszedł mail „Diagnoza agenta AI - Firma Testowa”; kliknij **Odpowiedz** — w polu „Do” jest adres
+     zgłaszającego (w teście: Twój własny).
 5. Analogicznie możesz uruchomić `testPlatnosc` (zakładka **Płatności** i mail z potwierdzeniem zakupu). Wiersze testowe potem usuń.
 
 ## Krok 5. Wdróż jako aplikację internetową
@@ -86,8 +92,11 @@ Zapisz i zrób ponowne wdrożenie (**Deployments → … → Retry deployment**)
 
 ## Krok 7. Test na żywo
 
-1. Wejdź na `/agent#diagnoza` → wypełnij formularz diagnozy swoim drugim mailem.
-2. Powinieneś zobaczyć komunikat o wysłaniu, w zakładce **Diagnozy** nowy wiersz ze statusem `nowe`, a na skrzynkach maile.
+1. Wejdź na `https://gerdziokoduje.pl/#diagnoza` (najlepiej na telefonie) → wypełnij formularz swoim drugim mailem
+   (imię, firma, e-mail, ile zapytań, zgoda).
+2. Pod przyciskiem pojawi się: „Dziękuję, zgłoszenie doszło. Odpowiem na piśmie, czy agent ma sens w Twojej firmie.”
+3. W zakładce **Zgłoszenia** jest nowy wiersz ze statusem `nowe`, a na `ODBIORCA` mail „Diagnoza agenta AI - [firma]”.
+   **Odpowiedz** w tym mailu pisze od razu do zgłaszającego.
 
 Jeśli coś nie działa — w Cloudflare: **Workers & Pages → projekt → Functions → Real-time logs** (albo „Logs”) i wyślij formularz jeszcze raz. Najczęstsze komunikaty:
 
@@ -97,13 +106,14 @@ Jeśli coś nie działa — w Cloudflare: **Workers & Pages → projekt → Func
 | `unauthorized` | sekret w Cloudflare ≠ `SECRET` we właściwościach skryptu |
 | HTML zamiast JSON / strona logowania | w kroku 5 dostęp nie jest ustawiony na „Każdy” |
 | `server_error` | błąd w skrypcie — zobacz Apps Script → **Wykonania** |
+| `invalid` | pole nie przeszło sprawdzenia w skrypcie (np. lista „ile zapytań” różni się od `VOLUMES`) |
 
 ---
 
 ## Płatności za agenta przez Stripe
 
-Jak to działa: w cenniku na `/agent` klient klika **„Zamów i zapłać”** → strona zamówienia `/zamow/<usługa>/`
-(nazwa firmy, akceptacja regulaminu) → **„Przejdź do płatności”** → `/api/checkout` tworzy płatność Stripe z ceną z
+Jak to działa: po diagnozie wysyłasz klientowi link do strony zamówienia `/zamow/pilotaz/` (albo `/zamow/wdrozenie/`, `/zamow/opieka/`) →
+klient wpisuje nazwę firmy, akceptuje regulamin → **„Przejdź do płatności”** → `/api/checkout` tworzy płatność Stripe z ceną z
 `src/data/cennik.ts` → klient płaci w Stripe → wraca na `/zamow/dziekuje/` → Stripe powiadamia stronę
 (webhook `/api/stripe-webhook`, podpis sprawdzany) → Apps Script dopisuje wiersz w **Płatnościach** → klient dostaje mail
 **„Potwierdzenie zakupu”** (usługa, kwota, co dalej), Ty - powiadomienie o wpłacie. Ta sama płatność nie zapisze się dwa razy.
@@ -144,5 +154,5 @@ Dzięki temu **URL zostaje ten sam** i nie musisz nic zmieniać w Cloudflare. (�
 
 ## Limity (darmowe konto Google)
 
-- ok. **100 maili dziennie** wysyłanych przez `MailApp` (każde zgłoszenie = 2 maile → ok. 50 zgłoszeń/dzień). Gdy limit się wyczerpie, wiersz w arkuszu i tak się zapisze.
+- ok. **100 maili dziennie** wysyłanych przez `MailApp` (zgłoszenie na diagnozę = 1 mail, płatność = 2). Gdy limit się wyczerpie, wiersz w arkuszu i tak się zapisze.
 - Statusy diagnoz (`nowe` → np. `analiza wysłana`, `pilotaż`, `zamknięte`) zmieniasz ręcznie w arkuszu.

@@ -4,15 +4,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmailLink from '../../components/EmailLink.astro';
 ---
 <BaseLayout title="Płatność przyjęta | Gerdzio Koduje" description="Dziękuję za zamówienie." noindex>
-  <section class="section term-page tone-dark">
+  <section class="section term-page">
     <div class="container term">
       <p class="dim">gerdzio@koduje:~$ order --paid</p>
       <h1><span class="accent">&gt;</span> płatność przyjęta. dzięki!<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="muted">Potwierdzenie zakupu z kwotą i dalszymi krokami przyjdzie mailem w ciągu kilku minut, na adres podany w Stripe. Jeśli go nie widzisz, zajrzyj do spamu.</p>
       <p class="muted">W ciągu 24 h w dni robocze odezwę się w sprawie kolejnych kroków. Pytania? <EmailLink subject="Zamówienie - pytanie" /></p>
       <ul class="prompt-list">
-        <li><a href="/agent">oferta agenta AI</a></li>
-        <li><a href="/">strona główna</a></li>
+                <li><a href="/">strona główna</a></li>
       </ul>
     </div>
   </section>

@@ -1,0 +1,50 @@
+---
+/**
+ * Przyklejony przycisk „Darmowa diagnoza” na dole ekranu - tylko telefon (< 60rem).
+ * Pokazuje się, gdy przycisk z hero zniknie z ekranu, i chowa się, gdy widać kartę formularza (#diagnoza .form-card)
+ * albo stopkę. Bez JS jest widoczny zawsze (na telefonie).
+ */
+---
+<div class="sticky-cta" data-sticky-cta>
+  <a class="btn btn--block" href="#diagnoza">Darmowa diagnoza <span class="btn__arrow" aria-hidden="true">→</span></a>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-sticky-cta]');
+  const watch = [...document.querySelectorAll<HTMLElement>('[data-hero-cta], #diagnoza .form-card, .site-footer')];
+  if (bar && 'IntersectionObserver' in window && watch.length) {
+    bar.dataset.ready = '';
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target));
+      const hide = visible.size > 0;
+      bar.toggleAttribute('data-show', !hide);
+      bar.inert = hide;
+    });
+    watch.forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .sticky-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 0.75rem var(--gutter) max(0.75rem, env(safe-area-inset-bottom));
+    background: rgba(6, 10, 8, 0.86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+    transition: transform 0.3s var(--ease-out), visibility 0.3s;
+  }
+  /* z JS: domyślnie schowany, pokazywany przez data-show */
+  .sticky-cta[data-ready]:not([data-show]) { transform: translateY(110%); visibility: hidden; }
+  @media (min-width: 60rem) {
+    .sticky-cta { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-cta { transition: none; }
+  }
+</style>

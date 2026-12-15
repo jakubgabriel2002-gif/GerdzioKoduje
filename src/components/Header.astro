@@ -1,31 +1,19 @@
 ---
 /**
- * Nagłówek całej strony: logo, przycisk „Bezpłatna diagnoza” i trzy linki na środku, widoczne od razu (także na telefonie, bez menu):
- * AGENT AI, NAUKA (edu.gerdziokoduje.pl), APLIKACJE (apps.gerdziokoduje.pl). Link otwartej strony świeci się na zielono.
+ * Nagłówek: logo i jeden przycisk „Darmowa diagnoza” (do formularza na stronie głównej). Bez menu -
+ * strona ma jeden cel. Na stronie głównej na telefonie przycisk z nagłówka ukrywamy, bo jest przyklejony
+ * przycisk na dole ekranu (StickyCta).
  */
 import Lockup from './Lockup.astro';
-import { nav } from '../config';
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const cta = { href: '/agent#diagnoza', label: 'Bezpłatna diagnoza' };
-const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (path === href || path.startsWith(href + '/'));
+interface Props { stickyCta?: boolean }
+const { stickyCta = false } = Astro.props;
 ---
 <header class="site-header">
   <div class="container site-header__inner">
     <a href="/" class="site-header__brand">
       <Lockup size="sm" /><span class="visually-hidden"> - strona główna</span>
     </a>
-
-    <a href={cta.href} class="btn btn--sm site-header__cta">{cta.label}</a>
-
-    <nav class="site-nav" aria-label="Główna nawigacja">
-      <ul class="site-nav__list" role="list">
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <a href="/#diagnoza" class:list={['btn btn--sm site-header__cta', { 'site-header__cta--desktop': stickyCta }]}>Darmowa diagnoza</a>
   </div>
 </header>
 
@@ -34,55 +22,24 @@ const isCurrent = (href: string) => href.startsWith('/') && href !== '/' && (pat
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(9, 9, 11, 0.86);
+    background: rgba(9, 9, 11, 0.82);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
   .site-header__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
-    gap: 0.35rem 0.75rem;
-    padding-block: 0.6rem 0;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: var(--header-h);
   }
   .site-header__brand { text-decoration: none; display: inline-flex; padding-block: 0.25rem; }
   .site-header__cta { white-space: nowrap; }
-
-  /* linki: na telefonie osobny rząd pod logo, zawsze widoczny */
-  .site-nav { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-inline: calc(var(--gutter, 1.25rem) * -1); padding-inline: var(--gutter, 1.25rem); }
-  .site-nav__list { list-style: none; padding: 0; margin: 0; display: flex; justify-content: center; gap: 1.75rem; }
-  .site-nav__list a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    color: var(--text);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    transition: color 0.15s;
+  @media (max-width: 59.99rem) {
+    .site-header__cta--desktop { display: none; }
   }
-  .site-nav__list a:hover { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
-  /* otwarta strona: zielony tekst i zielona kreska pod spodem (bez poświaty) */
-  .site-nav__list a[aria-current='page'] { color: var(--accent); font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); text-decoration: none; }
-
   @media (max-width: 22.5rem) {
     .site-header__brand :global(.lockup) { --lk: 1rem; }
-    .site-nav__list a { font-size: 0.66rem; letter-spacing: 0.06em; }
-  }
-
-  @media (min-width: 60rem) {
-    /* logo po lewej, linki na środku, przycisk po prawej */
-    .site-header__inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 2rem; min-height: var(--header-h); padding-block: 0; }
-    .site-nav { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border: 0; }
-    .site-header__cta { grid-column: 3; grid-row: 1; justify-self: end; }
-    .site-nav__list a { min-height: var(--header-h); }
-    .site-nav__list { gap: 1.75rem; }
-    .site-nav__list a { font-size: 0.74rem; }
   }
 </style>

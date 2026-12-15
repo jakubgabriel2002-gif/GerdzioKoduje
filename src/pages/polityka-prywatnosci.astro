@@ -6,7 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { site } from '../config';
-const updated = '14 grudnia 2026 r.';
+const updated = '15 grudnia 2026 r.';
 ---
 <BaseLayout title="Polityka prywatności | Gerdzio Koduje" description="Jakie dane zbieram przez formularze na gerdziokoduje.pl, w jakim celu i jakie masz prawa.">
   <section class="section">
@@ -24,8 +24,8 @@ const updated = '14 grudnia 2026 r.';
       <h2>2. Jakie dane zbieram</h2>
       <h3>Formularz zgłoszenia na diagnozę (agent AI)</h3>
       <ul>
-        <li>nazwa firmy, branża i miasto, adres e-mail, odpowiedzi na pytania diagnozy (ile zapytań i gdzie, które pytania się powtarzają, czas odpowiedzi, spisane ceny i zasady, kto zatwierdza szkice) i wybrany kanał odpowiedzi (wymagane),</li>
-        <li>profil na Instagramie i opis, co jeszcze zabiera Ci czas (opcjonalne).</li>
+        <li>imię, nazwa firmy, adres e-mail, liczba zapytań tygodniowo i zgoda na kontakt (wymagane),</li>
+        <li>treść wiadomości (opcjonalna).</li>
       </ul>
       <p>W próbce i pilotażu agenta AI pracuję wyłącznie na zanonimizowanych zapytaniach (bez imion, nazwisk, telefonów, adresów e-mail i adresów) - nie przetwarzam danych osobowych klientów Twojej firmy.</p>
       <h3>Zakup usługi (płatność przez Stripe)</h3>
@@ -42,6 +42,13 @@ const updated = '14 grudnia 2026 r.';
         Przy korzystaniu ze strony serwer hostingowy (Cloudflare) przetwarza dane techniczne, takie jak adres IP, typ przeglądarki
         i czas wizyty, w celu dostarczenia strony i ochrony przed nadużyciami. Formularze są chronione usługą Cloudflare Turnstile,
         która sprawdza, czy formularz wysyła człowiek, a nie bot.
+      </p>
+      <h3>Nagrania na stronie</h3>
+      <p>
+        Nagrania z YouTube lub Vimeo ładują się dopiero po kliknięciu plakatu. Do tego momentu strona nie łączy się z tymi serwisami.
+        Po kliknięciu dostawca odtwarzacza (Google dla YouTube, Vimeo.com, Inc. dla Vimeo) otrzymuje Twój adres IP i dane przeglądarki
+        i może zapisać pliki cookie na swoich zasadach. Odtwarzacz YouTube działa w trybie rozszerzonej prywatności (youtube-nocookie.com),
+        a Vimeo z wyłączonym śledzeniem (dnt). Nagrania zapisane na tej stronie (pliki wideo) odtwarzają się bez udziału zewnętrznych serwisów.
       </p>
       <h3>Statystyki odwiedzin</h3>
       <p>
@@ -81,7 +88,6 @@ const updated = '14 grudnia 2026 r.';
         <li><strong>Cloudflare, Inc.</strong> - hosting strony, obsługa formularzy (Cloudflare Pages Functions), ochrona przed botami (Turnstile) i anonimowe statystyki odwiedzin (Web Analytics).</li>
         <li><strong>Stripe Payments Europe, Ltd.</strong> - obsługa płatności online za usługi agenta AI (np. karta, BLIK, Przelewy24). Dane karty podajesz bezpośrednio Stripe - nie trafiają do mnie.</li>
         <li><strong>Google (Google Ireland Ltd. / Google LLC)</strong> - przechowywanie zgłoszeń i płatności w Arkuszach Google, ich obsługa przez Google Apps Script oraz wysyłka wiadomości e-mail przez Gmail.</li>
-        <li><strong>Meta Platforms Ireland Ltd.</strong> - jeśli wybierzesz odpowiedź na czacie na Instagramie, rozmowa odbywa się w usłudze Instagram na zasadach Meta.</li>
       </ul>
       <p>
         Dostawcy ci mogą przekazywać dane poza Europejski Obszar Gospodarczy, w tym do USA. Odbywa się to na podstawie

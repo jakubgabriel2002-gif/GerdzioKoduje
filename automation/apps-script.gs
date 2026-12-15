@@ -2,7 +2,7 @@
  * Gerdzio Koduje - obsługa formularzy i płatności (Google Apps Script)
  *
  * Odbiera dane z funkcji Cloudflare na gerdziokoduje.pl, zapisuje je w arkuszu Google i wysyła maile:
- *  - diagnoza agenta AI (formularz na /agent)   → zakładka „Diagnozy”,
+ *  - diagnoza agenta AI (formularz na stronie głównej, #diagnoza) → zakładka „Zgłoszenia” + mail do Ciebie,
  *  - płatność Stripe za agenta (webhook)        → zakładka „Płatności” + potwierdzenie zakupu dla klienta,
  *  - odstąpienie od umowy (przycisk w stopce)   → zakładka „Odstąpienia”.
  *
@@ -11,8 +11,15 @@
  */
 
 // ===== USTAWIENIA =====
-/** Tu przychodzą powiadomienia o nowych zgłoszeniach i płatnościach. */
-const OWNER_EMAIL = 'jakub.gabriel2002@gmail.com';
+/** Odbiorca: tu przychodzą zgłoszenia na diagnozę, powiadomienia o płatnościach i odstąpieniach. */
+const ODBIORCA = 'jakub.gabriel2002@gmail.com';
+/**
+ * Czy wysyłać zgłaszającemu automatyczne potwierdzenie diagnozy.
+ * false = tylko mail do Ciebie (odpowiadasz sam, na piśmie). Strona pokazuje komunikat od razu po wysłaniu.
+ */
+const POTWIERDZENIE_DLA_ZGLASZAJACEGO = false;
+/** Ta sama lista jest na stronie (src/config.ts → diagnozaVolumes) i w functions/api/diagnoza.ts. */
+const VOLUMES = ['mniej niż 15', '15-30', '31-60', 'ponad 60', 'nie wiem'];
 /** Podpis w mailach do klientów. */
 const SIGNATURE = 'Gerdzio Koduje';
 /**
@@ -29,11 +36,11 @@ const TZ = 'Europe/Warsaw';
 const SECRET_FALLBACK = '';
 
 const SPREADSHEET_NAME = 'Gerdzio Koduje - zgłoszenia';
-const SHEET_DIAGNOZY = 'Diagnozy';
+const SHEET_DIAGNOZY = 'Zgłoszenia';
 const SHEET_PLATNOSCI = 'Płatności';
 const SHEET_WITHDRAWALS = 'Odstąpienia';
 const HEADERS = {
-  [SHEET_DIAGNOZY]: ['data', 'firma', 'branża i miasto', 'e-mail', 'odpowiedzi', 'status'],
+  [SHEET_DIAGNOZY]: ['data', 'imię', 'firma', 'e-mail', 'zapytań tygodniowo', 'wiadomość', 'zgoda na kontakt', 'status'],
   [SHEET_PLATNOSCI]: ['data', 'usługa', 'kwota (zł)', 'e-mail', 'imię / firma', 'ID sesji Stripe', 'ID płatności', 'status'],
   [SHEET_WITHDRAWALS]: ['data', 'imię i nazwisko', 'e-mail', 'numer zamówienia', 'data zawarcia umowy', 'dodatkowe informacje', 'status'],
 };
@@ -87,7 +94,8 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     if (body.type === 'diagnoza' || body.type === 'lead') {
-      handleDiagnoza_(body);
+      const error = handleDiagnoza_(body);
+      if (error) return json_({ ok: false, error: 'invalid', message: error });
     } else if (body.type === 'payment') {
       handlePayment_(body);
     } else if (body.type === 'withdrawal') {
@@ -109,35 +117,70 @@ function doGet() {
   return json_({ ok: true, info: 'Gerdzio Koduje - Apps Script działa. Formularze wysyłają POST.' });
 }
 
-// ===== DIAGNOZA AGENTA AI (formularz na /agent) =====
+// ===== DIAGNOZA AGENTA AI (formularz na stronie głównej) =====
+/**
+ * Sprawdza pola (to samo, co strona - na wypadek wywołania z pominięciem strony), pomija boty (honeypot),
+ * zapisuje zgłoszenie i wysyła mail do ODBIORCA z tematem „Diagnoza agenta AI - [firma]”.
+ * „Odpowiedz” w poczcie odpisuje od razu zgłaszającemu (replyTo).
+ * Zwraca błąd walidacji (tekst) albo '' gdy wszystko w porządku.
+ */
 function handleDiagnoza_(d) {
+  if (String(d.website || '').trim()) return ''; // honeypot: bot - udajemy sukces, nic nie zapisujemy
+
+  const v = {
+    name: clean_(d.name, 80),
+    company: clean_(d.company, 120),
+    email: clean_(d.email, 254).toLowerCase(),
+    volume: clean_(d.volume, 40),
+    message: clean_(d.message, 1500, true),
+  };
+  if (!v.name) return 'Brak imienia.';
+  if (!v.company) return 'Brak nazwy firmy.';
+  if (!isEmail_(v.email)) return 'Nieprawidłowy e-mail.';
+  if (VOLUMES.indexOf(v.volume) === -1) return 'Nieprawidłowa liczba zapytań.';
+  if (d.consent !== 'tak') return 'Brak zgody na kontakt.';
+
   sheet_(SHEET_DIAGNOZY).appendRow([
-    new Date(), safe_(d.company), safe_(d.industry), safe_(d.email), safe_(d.message), 'nowe',
+    new Date(), safe_(v.name), safe_(v.company), safe_(v.email), safe_(v.volume), safe_(v.message), 'tak', 'nowe',
   ]);
 
-  const firstLine = 'Diagnoza jest pisemna: w ciągu 24 h w dni robocze odeślę Ci krótką analizę i napiszę wprost, czy pilotaż ma u Ciebie sens. Jeśli czegoś mi zabraknie, dopytam mailem albo na czacie.';
-  const note = 'Nie wysyłaj mi teraz prawdziwych wiadomości od klientów. Do próbki i pilotażu wystarczą zapytania bez imion, nazwisk, telefonów i adresów.';
+  const rows = [
+    ['Imię', v.name], ['Firma', v.company], ['E-mail', v.email],
+    ['Zapytań tygodniowo', v.volume], ['Wiadomość', v.message || '-'], ['Zgoda na kontakt', 'tak'],
+  ];
   sendSafe_({
-    to: d.email,
-    replyTo: OWNER_EMAIL,
-    name: SIGNATURE,
-    subject: 'Dzięki za zgłoszenie na diagnozę - ' + SIGNATURE,
-    body: 'Dziękuję za zgłoszenie! ' + firstLine + '\n\n' + note + '\n\n' + signatureText_(),
-    htmlBody: emailHtml_('Dziękuję za zgłoszenie!',
-      p_(esc_(firstLine)) + p_(esc_(note)) +
-      rows_([['Firma', d.company], ['Branża i miasto', d.industry]]) +
-      p_('Pozdrawiam,<br>Jakub - ' + esc_(SIGNATURE))),
+    to: ODBIORCA,
+    replyTo: v.email,
+    name: 'Formularz ' + SIGNATURE,
+    subject: 'Diagnoza agenta AI - ' + v.company,
+    body: plainRows_(rows) + '\n\nOdpowiedz na tego maila, żeby napisać do zgłaszającego.\nArkusz: ' + spreadsheet_().getUrl(),
+    htmlBody: emailHtml_('Diagnoza agenta AI - ' + esc_(v.company),
+      rows_(rows) + p_('Kliknij „Odpowiedz”, żeby napisać do zgłaszającego.') + button_('Otwórz arkusz', spreadsheet_().getUrl())),
   });
 
-  const rows = [['Firma', d.company], ['Branża i miasto', d.industry], ['E-mail', d.email], ['Odpowiedzi', d.message]];
-  sendSafe_({
-    to: OWNER_EMAIL,
-    replyTo: d.email,
-    name: 'Formularz ' + SIGNATURE,
-    subject: 'Diagnoza: ' + (d.company || '?'),
-    body: plainRows_(rows) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
-    htmlBody: emailHtml_('Diagnoza: ' + esc_(d.company || '?'), rows_(rows) + button_('Otwórz arkusz', spreadsheet_().getUrl())),
-  });
+  if (POTWIERDZENIE_DLA_ZGLASZAJACEGO) {
+    const text = 'Dziękuję, zgłoszenie doszło. Odpowiem na piśmie, czy agent ma sens w Twojej firmie.';
+    sendSafe_({
+      to: v.email,
+      replyTo: ODBIORCA,
+      name: SIGNATURE,
+      subject: 'Zgłoszenie na diagnozę agenta AI - ' + SIGNATURE,
+      body: 'Dzień dobry,\n\n' + text + '\n\n' + signatureText_(),
+      htmlBody: emailHtml_('Zgłoszenie doszło', p_('Dzień dobry,') + p_(esc_(text))),
+    });
+  }
+  return '';
+}
+
+/** Tekst z formularza: przycięty, bez znaków sterujących, z limitem długości. */
+function clean_(v, max, multiline) {
+  let s = String(v == null ? '' : v);
+  s = multiline ? s.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '') : s.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  return s.trim().slice(0, max);
+}
+
+function isEmail_(s) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 254;
 }
 
 // ===== PŁATNOŚĆ STRIPE (webhook /api/stripe-webhook) =====
@@ -167,7 +210,7 @@ function handlePayment_(d) {
   if (d.email) {
     sendSafe_({
       to: d.email,
-      replyTo: OWNER_EMAIL,
+      replyTo: ODBIORCA,
       name: SIGNATURE,
       subject: 'Potwierdzenie zakupu: ' + serviceName + ' - ' + SIGNATURE,
       body:
@@ -186,8 +229,8 @@ function handlePayment_(d) {
   }
 
   sendSafe_({
-    to: OWNER_EMAIL,
-    replyTo: d.email || OWNER_EMAIL,
+    to: ODBIORCA,
+    replyTo: d.email || ODBIORCA,
     name: 'Płatności ' + SIGNATURE,
     subject: 'Wpłata ' + fmtMoney_(amount) + ': ' + serviceName + (who ? ' - ' + who : ''),
     body: plainRows_(rows.concat([['E-mail', d.email || '-'], ['Kto', who || '-']])) + '\n\nArkusz: ' + spreadsheet_().getUrl(),
@@ -219,7 +262,7 @@ function handleWithdrawal_(d) {
   // potwierdzenie dla klienta (trwały nośnik)
   sendSafe_({
     to: d.email,
-    replyTo: OWNER_EMAIL,
+    replyTo: ODBIORCA,
     name: SIGNATURE,
     subject: 'Potwierdzenie odstąpienia od umowy - ' + SIGNATURE,
     body:
@@ -233,7 +276,7 @@ function handleWithdrawal_(d) {
   });
 
   sendSafe_({
-    to: OWNER_EMAIL,
+    to: ODBIORCA,
     replyTo: d.email,
     name: 'Formularz ' + SIGNATURE,
     subject: 'ODSTĄPIENIE od umowy: ' + (d.name || '?') + (d.ref ? ' (' + d.ref + ')' : ''),
@@ -244,14 +287,14 @@ function handleWithdrawal_(d) {
 // ===== JEDNORAZOWA KONFIGURACJA =====
 /**
  * Uruchom RAZ po wklejeniu skryptu: tworzy zakładki i usuwa stary wyzwalacz wysyłki wycen.
- * Stare zakładki („Leady”, „Wyceny”, „Lista oczekujących”) zostają jako archiwum - możesz je usunąć ręcznie.
+ * Stare zakładki („Diagnozy”, „Leady”, „Wyceny”, „Lista oczekujących”) zostają jako archiwum - możesz je usunąć ręcznie.
  */
 function setup() {
   const ss = spreadsheet_();
   [SHEET_DIAGNOZY, SHEET_PLATNOSCI, SHEET_WITHDRAWALS].forEach(sheet_);
   const pay = sheet_(SHEET_PLATNOSCI);
   pay.getRange(2, 3, Math.max(1, pay.getMaxRows() - 1)).setNumberFormat('#,##0.00 "zł"');
-  sheet_(SHEET_DIAGNOZY).setColumnWidth(5, 420);
+  sheet_(SHEET_DIAGNOZY).setColumnWidth(6, 420);
   ScriptApp.getProjectTriggers()
     .filter(function (t) { return t.getHandlerFunction() === 'onQuoteEdit'; })
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
@@ -392,17 +435,17 @@ function json_(obj) {
 }
 
 // ===== TESTY Z EDYTORA =====
-/** Wybierz funkcję z listy na górze i kliknij „Uruchom”. Maile przyjdą na OWNER_EMAIL. */
+/** Wybierz funkcję z listy na górze i kliknij „Uruchom”. Maile przyjdą na ODBIORCA. */
 function testDiagnoza() {
   runTest_({
-    type: 'diagnoza', company: 'Firma Testowa', industry: 'warsztat, Lubawa', email: OWNER_EMAIL,
-    message: 'Zapytania tygodniowo: 15-30, głównie: Instagram.\nPowtarzające się pytania: cena, wolny termin',
+    type: 'diagnoza', name: 'Test', company: 'Firma Testowa', email: ODBIORCA, volume: '15-30',
+    message: 'Test wysyłki z edytora Apps Script.', consent: 'tak', website: '',
   });
 }
 
 function testPlatnosc() {
   runTest_({
-    type: 'payment', service: 'pilotaz', amount: '499', email: OWNER_EMAIL, name: 'Test', company: 'Firma Testowa',
+    type: 'payment', service: 'pilotaz', amount: '499', email: ODBIORCA, name: 'Test', company: 'Firma Testowa',
     sessionId: 'test_' + Date.now(), paymentId: 'pi_test', mode: 'payment',
   });
 }

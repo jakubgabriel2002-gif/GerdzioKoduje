@@ -39,7 +39,7 @@ const poPlatnosci: Record<UslugaPlatna, string[]> = {
 };
 ---
 <BaseLayout title={`Zamówienie: ${u.nazwa} | Gerdzio Koduje`} description={`${u.nazwa} - ${cena}${okres}. Płatność online przez Stripe.`} noindex>
-  <section class="section tone-dark order-page">
+  <section class="section order-page">
     <div class="container order">
       <div class="order__summary">
         <p class="label order__kicker">Zamówienie</p>
@@ -56,10 +56,10 @@ const poPlatnosci: Record<UslugaPlatna, string[]> = {
         <ul class="order__steps" role="list">
           {poPlatnosci[usluga].map((t) => <li>{t}</li>)}
         </ul>
-        <p class="order__note">Agent przygotowuje szkice, a Ty je zatwierdzasz. Nic nie wychodzi samo. Nie wiesz, czy to dla Ciebie? Zacznij od <a href="/agent#diagnoza">bezpłatnej diagnozy</a>.</p>
+        <p class="order__note">Agent przygotowuje szkice, a Ty je zatwierdzasz. Nic nie wychodzi samo. Nie wiesz, czy to dla Ciebie? Zacznij od <a href="/#diagnoza">darmowej diagnozy</a>.</p>
       </div>
 
-      <div class="form-card tone-light">
+      <div class="form-card">
         <form class="form" action="/api/checkout" method="post" data-enhance data-redirecting="Przechodzę do płatności Stripe…">
           <input type="hidden" name="usluga" value={usluga} />
           <div class="field">
@@ -101,7 +101,7 @@ const poPlatnosci: Record<UslugaPlatna, string[]> = {
   .order__kicker { color: var(--text-muted); }
   .order__title { margin-top: 0.75rem; font-size: clamp(2rem, 1.2rem + 3vw, 3.4rem); text-wrap: balance; }
   .order__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.75rem; margin-top: 1.25rem; font-family: var(--font-mono); }
-  .order__price strong { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); font-weight: 800; color: var(--accent); }
+  .order__price strong { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); font-weight: 800; }
   .order__period { color: var(--text-muted); margin-left: -0.6rem; }
   .order__after { color: var(--text-muted); font-size: 0.8rem; }
   .order__lead { margin-top: 1.25rem; max-width: 38rem; font-size: var(--step-1); line-height: 1.5; }

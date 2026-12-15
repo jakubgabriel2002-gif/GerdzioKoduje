@@ -10,8 +10,9 @@
   --bg-raised-2: #17171b;    /* hover / pole wyboru */
   --bg-input: #0c0c0f;
   --text: #f5f5f2;           /* biel marki (też tło jasnych sekcji) */
-  --text-muted: #a3a39c;     /* 8:1 na --bg */
-  --text-dim: #85857f;       /* 5.4:1 - tylko drobne dopiski */
+  /* półprzezroczyste, żeby zostały czytelne także na zielonych końcach gradientu (min. 4.5:1 na #0E5A32) */
+  --text-muted: rgba(245, 245, 242, 0.78);
+  --text-dim: rgba(245, 245, 242, 0.66);
   --line: rgba(255, 255, 255, 0.08);        /* linie konstrukcyjne 1 px */
   --line-strong: rgba(255, 255, 255, 0.16);
   --border: var(--line);
@@ -21,21 +22,34 @@
   --accent-ink: #09090b;     /* tekst na zielonym */
   --accent-tint: rgba(34, 224, 122, 0.06);
   --accent-line: rgba(34, 224, 122, 0.4);
-  --accent-light: #15803d;   /* akcent na jasnym tle */
-  /* drugi kolor tylko dla „Nauka z AI” (przycisk w nagłówku) */
+  /* ciemne, półprzezroczyste karty na gradiencie */
+  --card-bg: rgba(6, 8, 7, 0.5);
+  --card-line: rgba(245, 245, 242, 0.12);
+
+  /*
+   * Gradient łańcuchowy: każda sekcja zaczyna się kolorem, na którym skończyła się poprzednia.
+   * Bez animowania - ziarno (body::after w global.css) usuwa pasy.
+   */
+  --g-hero: #0b0b0c;
+  --g-video: #0a140e;
+  --g-form: #071a10;
+  --g-examples: #0a2e1b;
+  --g-faq: #0c4426;
+  --g-footer: #0e5a32;
+  --g-end: #082616;
   --danger: #ff7a7a;
   --grid-line: rgba(255, 255, 255, 0.035);
 
-  /* typografia: display + tekst (Bricolage Grotesque) i mono do etykiet, danych, cen */
+  /* typografia: mono (JetBrains Mono) do nagłówków, przycisków i cen; tekst bieżący proporcjonalny 17 px */
   --font-sans: 'Bricolage Grotesque Variable', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
-  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
+  --step-0: 1.0625rem;                                 /* 17 px */
   --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.4rem);
   --step-2: clamp(1.45rem, 1.25rem + 0.9vw, 2rem);
-  --step-3: clamp(2.1rem, 1.6rem + 2.4vw, 3.6rem);   /* nagłówki sekcji */
-  --display: clamp(2.8rem, 1.6rem + 6vw, 6.5rem);    /* hero: kontrast skali ~5:1 do tekstu */
+  --step-3: clamp(1.75rem, 1.3rem + 2vw, 3rem);      /* nagłówki sekcji (mono jest szerszy) */
+  --display: clamp(2.2rem, 1.2rem + 4.4vw, 4.9rem);  /* hero w mono: mieści „przygotowuje.” na 390 px */
   --step-4: var(--display);
   --label: 0.6875rem;                                  /* 11 px: etykiety techniczne */
   --track-tight: -0.035em;
@@ -54,14 +68,14 @@
   --radius-lg: 8px;
   --container: 76rem;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
-  --header-h: 6.4rem;                                  /* telefon: logo + rząd linków */
+  --header-h: 3.75rem;
+  --tap: 3rem;                                         /* min. wysokość przycisku: 48 px */
 
   /* ruch */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* komputer: nagłówek w jednym rzędzie */
 @media (min-width: 60rem) {
   :root { --header-h: 4.25rem; }
 }

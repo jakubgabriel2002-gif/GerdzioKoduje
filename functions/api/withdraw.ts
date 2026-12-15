@@ -18,7 +18,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return respond(request, false, 'Nie udało się odczytać formularza.');
   }
 
-  if (isBot(fields)) return respond(request, true, SUCCESS);
+  if (isBot(fields)) return respond(request, true, SUCCESS, 200, '/odstapienie-wyslane/');
 
   let data: Record<string, string>;
   try {
@@ -42,5 +42,5 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!saved.ok) {
     return respond(request, false, 'Nie udało się zapisać oświadczenia. Spróbuj za chwilę albo napisz maila (adres w stopce) - mail też jest skutecznym oświadczeniem.', 502);
   }
-  return respond(request, true, SUCCESS);
+  return respond(request, true, SUCCESS, 200, '/odstapienie-wyslane/');
 };

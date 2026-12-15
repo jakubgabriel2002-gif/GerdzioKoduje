@@ -1,6 +1,10 @@
 # Gerdzio Koduje — zasady projektu
 
 Strona gerdziokoduje.pl (Astro, statycznie, Cloudflare Pages): agent AI dla firm. Tworzenia stron dla firm już nie oferujemy.
+**Jedna strona, jeden cel:** zgłoszenie na darmową diagnozę agenta AI (`src/pages/index.astro`). Bez podstron w głównym
+przepływie i bez menu: hero → nagranie 16:9 → formularz diagnozy → przykłady → FAQ → stopka (Nauka = naffy.io,
+aplikacje jako portfolio, regulamin, polityka). `/agent` i `/wycena` przekierowują na `/#diagnoza`. Strony `/zamow/*`
+(płatność Stripe) są poza przepływem - link wysyłam klientowi po diagnozie.
 Teksty po polsku. Mobile first — wszystko najpierw pod telefon (iPhone), potem komputer.
 
 ## Anti-AI-Slop: obowiązkowe zasady wyglądu
@@ -18,22 +22,24 @@ Na podstawie audytu „Eliminacja AI Slop i architektura autorskiego web designu
   numery „01 — Dla firm”, „A — Pakiet”, numerowane kolumny w listach. Nie dodawać ich w żadnej formie.
 
 ### Wymagane
-- **Tokeny przed widokami.** Strona marki: `src/styles/tokens.css` — czerń `#0b0b0c`, jasny `#f5f5f2`,
-  JEDEN akcent `#22e07a` tylko na głównym przycisku, cenach i ważnych liczbach (tekst na zielonym zawsze czarny).
-- **Rytm sekcji (home i /agent):** sekcje na zmianę `tone-dark` (#0b0b0c) i `tone-light` (#f5f5f2), hero ciemne.
-  Karty (`.card`): na czerni cienka zielona ramka, na jasnym białe z szarą ramką. Przejścia: prosta krawędź albo
-  cienka zielona linia — bez gradientów i fal. Formularz diagnozy jako jasna karta na czerni.
+- **Tokeny przed widokami.** Strona marki: `src/styles/tokens.css` — czerń `#0b0b0c`, tekst `#f5f5f2`,
+  JEDEN akcent `#22e07a` tylko na przyciskach (z czarnym tekstem), cenach (`.price-hl`: czarny tekst na zielonym) i akcentach.
+- **Gradient łańcuchowy zamiast sekcji biało-czarnych** (decyzja właściciela, 15.12.2026). Każda sekcja ma pionowy
+  gradient od koloru, na którym skończyła się poprzednia: hero `#0B0B0C→#0A140E`, nagranie `→#071A10`, formularz
+  `→#0A2E1B`, przykłady `→#0C4426`, FAQ `→#0E5A32`, stopka `#0E5A32→#082616` (`.sec--*` w global.css, `--g-*` w tokens.css).
+  Bez jasnych sekcji, bez animowania gradientu; ziarno SVG usuwa pasy. Karty i formularz: ciemne, półprzezroczyste
+  (`--card-bg`, `.card`, `.form-card`), bez cieni i poświat.
 - **Siatka i krawędzie:** struktura z linii 1 px (hairline), asymetryczne układy, moduły z linią u góry
   zamiast pudełek. Promienie małe (4–8 px).
-- **Typografia:** kontrast skali — hero `--display: clamp(2.8rem, …, 6.5rem)`, tracking `-0.035em`, zwarta
-  interlinia. Nagłówki i tekst: Bricolage Grotesque; dane, ceny, drobne etykiety: JetBrains Mono.
-  Nagłówek sekcji: komponent `SectionHead` (sam tytuł + lead, bez etykiet z indeksami). Drobne etykiety mono
-  (wersaliki, 11 px, `letter-spacing: .12em`) tylko jako opisy danych, np. „Makieta”, „Odpowiedź”.
+- **Typografia:** nagłówki, przyciski i ceny w JetBrains Mono (800, ciasny tracking); tekst bieżący proporcjonalny
+  (Bricolage Grotesque) 17 px. Hero `--display` mieści „przygotowuje.” na 390 px. Nagłówek sekcji: sam tytuł + lead,
+  bez etykiet z indeksami. Drobne etykiety mono (wersaliki) tylko jako opisy danych.
+- **Telefon:** przyciski min. 48 px (`--tap`), pola formularza min. 16 px (iPhone nie powiększa), przyklejony przycisk
+  „Darmowa diagnoza” na dole (`StickyCta`) chowa się, gdy widać hero, formularz albo stopkę.
 - **Głębia:** delikatne ziarno (SVG noise ~4%) zamiast płaskiego koloru; światło tylko w jednym punkcie.
-- **Logo 3D w hero (strona główna):** przy przewijaniu rozpada się na boki i znika, zanim hero zniknie;
-  po powrocie na górę składa się z powrotem (`src/scripts/logo3d.ts`). Nie jest tłem dalszej części strony.
-- **Mikrointerakcje z umiarem:** reflektor pod kursorem, maskowane odsłanianie nagłówków, przypięte sekcje
-  (np. „Proces”) — animujemy tylko transform / opacity / clip-path, zawsze z `prefers-reduced-motion`.
+- **Nagrania:** `VideoEmbed` - plakat, odtwarzacz YouTube (nocookie) / Vimeo / mp4 ładowany dopiero po kliknięciu.
+  Adresy w `src/config.ts` (`glowneNagranie`, `przyklady`).
+- **Mikrointerakcje z umiarem:** maskowane odsłanianie nagłówków, przypięte bloki — animujemy tylko transform / opacity / clip-path, zawsze z `prefers-reduced-motion`.
 - **Ruch przy przewijaniu:** jeden spokojny ruch na blok (`src/scripts/reveal.ts`).
 - **Copy:** konkretne parametry (ceny, czasy, zakres), bez pustych przymiotników.
 

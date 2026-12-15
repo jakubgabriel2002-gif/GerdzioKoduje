@@ -31,17 +31,18 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* nagłówki w JetBrains Mono (marka „koduje”); tekst bieżący zostaje proporcjonalny */
 h1, h2, h3, h4 {
   overflow-wrap: break-word;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: var(--track-tight);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
-h1 { font-size: var(--display); font-weight: 750; line-height: 0.98; }
-h2 { font-size: var(--step-3); line-height: 1.02; }
-h3 { font-size: var(--step-1); letter-spacing: -0.02em; line-height: 1.2; }
+h1 { font-size: var(--display); line-height: 1; letter-spacing: -0.055em; }
+h2 { font-size: var(--step-3); line-height: 1.05; }
+h3 { font-size: var(--step-1); letter-spacing: -0.03em; line-height: 1.25; }
 p { text-wrap: pretty; }
 
 img, svg { display: block; max-width: 100%; height: auto; }
@@ -66,35 +67,29 @@ a:hover { text-decoration-thickness: 2px; }
 .section { padding-block: var(--space-xl); border-top: 1px solid var(--line); }
 
 /*
- * Rytm sekcji: naprzemiennie czarne (#0b0b0c) i jasne (#f5f5f2), przejścia prostą krawędzią.
- * .tone-light przestawia zmienne kolorów, więc komponenty i formularze w środku same się dopasowują.
- * Karty (.card): na czerni cienka zielona ramka, na jasnym białe z szarą ramką. Bez cieni i gradientów.
- * Zieleń tylko na główny przycisk, cenę i ważną liczbę; tekst na zielonym zawsze czarny.
+ * Gradient łańcuchowy (strona główna): każda sekcja ma pionowy gradient od koloru, na którym skończyła się
+ * poprzednia, więc całość płynie od czerni do zieleni bez krawędzi. Kolory: tokens.css (--g-*). Bez animacji.
  */
-.tone-dark, .tone-light { border-top: 0; }
-.tone-dark { --card-bg: #0b0b0c; --card-line: #22e07a; background: #0b0b0c; color: var(--text); }
-.tone-light {
-  --bg: #f5f5f2;
-  --bg-raised: #ffffff;
-  --bg-raised-2: #ebebe6;
-  --bg-input: #ffffff;
-  --text: #0b0b0c;
-  --text-muted: #4a4a46;
-  --text-dim: #5c5c57;
-  --line: rgba(11, 11, 12, 0.12);
-  --line-strong: rgba(11, 11, 12, 0.24);
-  --grid-line: rgba(11, 11, 12, 0.04);
-  --card-bg: #ffffff;
-  --card-line: rgba(11, 11, 12, 0.16);
-  background: #f5f5f2;
-  color: var(--text);
-  color-scheme: light;
+.sec { position: relative; padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); }
+.sec--hero { background: linear-gradient(180deg, var(--g-hero), var(--g-video)); }
+.sec--video { background: linear-gradient(180deg, var(--g-video), var(--g-form)); }
+.sec--form { background: linear-gradient(180deg, var(--g-form), var(--g-examples)); }
+.sec--examples { background: linear-gradient(180deg, var(--g-examples), var(--g-faq)); }
+.sec--faq { background: linear-gradient(180deg, var(--g-faq), var(--g-footer)); }
+
+/* Ciemna, półprzezroczysta karta na gradiencie (bez cienia i poświaty) */
+.card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--radius-lg); }
+/* cena / ważna liczba: czarny tekst na zielonym */
+.price-hl {
+  display: inline-block;
+  padding: 0.05em 0.45em;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  white-space: nowrap;
 }
-/* dwie czarne powierzchnie obok siebie (np. ostatnia sekcja i stopka) dzieli cienka zielona linia */
-.tone-dark + .tone-dark, .edge-green { border-top: 1px solid var(--accent); }
-.card { background: var(--card-bg, var(--bg)); border: 1px solid var(--card-line, var(--line-strong)); border-radius: var(--radius); }
-/* cena na jasnym tle: czarny tekst na zielonym (zielony tekst na jasnym byłby nieczytelny) */
-.tone-light .price-hl { color: var(--accent-ink); background: var(--accent); padding: 0 0.3em; }
 
 .section-head { max-width: 48rem; margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
 .section-head p { color: var(--text-muted); margin-top: 1.25rem; font-size: var(--step-1); line-height: 1.5; max-width: 38rem; }
@@ -150,16 +145,16 @@ a:hover { text-decoration-thickness: 2px; }
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  min-height: 3.25rem;
+  min-height: var(--tap);
   padding: 0.8rem 1.4rem;
   border: 0;
   border-radius: var(--radius-btn);
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.18s, box-shadow 0.18s, transform 0.18s;
@@ -175,19 +170,13 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .btn--secondary:hover { --btn-bg: transparent; box-shadow: inset 0 0 0 1px var(--text); }
 .btn--block { width: 100%; }
-.btn--sm { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 0.8rem; }
+.btn--sm { min-height: var(--tap); padding: 0.5rem 1.1rem; font-size: 0.85rem; }
 .btn[disabled] { opacity: 0.6; cursor: progress; }
 
 /* Linki tekstowe ze strzałką */
 .link-arrow { color: var(--text); font-family: var(--font-mono); font-size: 0.88rem; font-weight: 800; text-decoration: none; display: inline-flex; gap: 0.5rem; align-items: center; padding-block: 0.4rem; min-height: 2.75rem; }
 .link-arrow span { color: currentColor; transition: transform 0.18s; }
 .link-arrow:hover span { transform: translateX(4px); }
-
-/* Moduł z linią konstrukcyjną (zamiast „karty” z cieniem) */
-.card {
-  border-top: 1px solid var(--line-strong);
-  padding: var(--space-m) 0 0;
-}
 
 /* Lista z „ptaszkiem” */
 .check-list { list-style: none; padding: 0; display: grid; gap: 0.55rem; }
@@ -230,14 +219,16 @@ a:hover { text-decoration-thickness: 2px; }
 .form__row { display: grid; gap: 1.1rem; }
 @media (min-width: 40rem) { .form__row--2 { grid-template-columns: 1fr 1fr; } }
 .field { display: grid; gap: 0.4rem; align-content: start; }
-.field > label, .field > legend, .field__label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.field > label, .field > legend, .field__label { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
 .req { color: var(--text-muted); }
 .field input[type='text'], .field input[type='email'], .field input[type='tel'], .field input[type='url'],
 .field select, .field textarea {
   width: 100%;
-  min-height: 2.9rem;
-  padding: 0.65rem 0.8rem;
-  background: var(--bg-input);
+  min-height: var(--tap);
+  padding: 0.7rem 0.85rem;
+  /* min. 16 px - iPhone nie powiększa strony przy wpisywaniu */
+  font-size: max(16px, 1rem);
+  background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   color: var(--text);
@@ -253,9 +244,9 @@ fieldset.field { display: block; border: 0; padding: 0; margin: 0; min-width: 0;
 fieldset.field > legend { padding: 0; margin-bottom: 0.4rem; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 .choice { display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer; min-height: 2.75rem; }
-.choice input, .consent input { width: 1.2rem; height: 1.2rem; accent-color: var(--text); flex: none; margin: 0; }
-.consent { display: flex; gap: 0.7rem; align-items: flex-start; font-size: var(--step--1); color: var(--text-muted); cursor: pointer; }
-.consent input { margin-top: 0.2rem; }
+.choice input, .consent input { width: 1.35rem; height: 1.35rem; accent-color: var(--accent); flex: none; margin: 0; }
+.consent { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.95rem; line-height: 1.5; color: var(--text-muted); cursor: pointer; }
+.consent input { margin-top: 0.1rem; }
 .hp { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
 .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .form__status:empty { display: none; }
@@ -264,9 +255,9 @@ fieldset.field > legend { padding: 0; margin-bottom: 0.4rem; }
   border: 1px solid var(--line-strong);
   border-left-width: 2px;
   border-radius: var(--radius);
-  background: var(--bg-input);
+  background: rgba(0, 0, 0, 0.35);
 }
-.form__status[data-state='success'] { border-color: var(--text); }
+.form__status[data-state='success'] { border-color: var(--accent); }
 .form__status[data-state='error'] { border-color: var(--danger); color: #ffd2d2; }
 
 /* ===== Wysyłanie formularzy (src/scripts/sending.ts) ===== */
@@ -316,7 +307,7 @@ form[data-sending] .consent { opacity: 0.5; pointer-events: none; transition: op
   .btn[data-state]::after, .btn[data-state], .btn__check, .form__status.is-anim, .form__status.is-anim::before { animation: none !important; }
   .btn__spinner { animation-duration: 1.6s; }
 }
-.form-card { background: var(--bg-raised); border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius-lg); padding: clamp(1.25rem, 1rem + 1.5vw, 2.5rem); }
+.form-card { background: var(--card-bg); border: 1px solid var(--card-line); border-radius: var(--radius-lg); padding: clamp(1.25rem, 1rem + 1.5vw, 2.5rem); }
 
 /* ===== Przejścia między stronami (View Transitions, bez JS) ===== */
 @media (prefers-reduced-motion: no-preference) {

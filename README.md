@@ -1,6 +1,6 @@
 # gerdziokoduje.pl
 
-Strona marki **Gerdzio Koduje**: agent AI dla małych firm (szkice odpowiedzi, które zatwierdza właściciel), formularz bezpłatnej diagnozy, linki do Nauki (edu.gerdziokoduje.pl) i Aplikacji (apps.gerdziokoduje.pl). Formularze same zapisują zgłoszenia w Arkuszu Google i odpisują klientom.
+Strona **Gerdzio Koduje** dla firm: jedna strona, jeden cel - zgłoszenie na darmową diagnozę agenta AI (agent przygotowuje szkice, właściciel je zatwierdza). W stopce: Nauka (naffy.io), Aplikacje (portfolio), regulamin i polityka. Zgłoszenia trafiają do Arkusza Google i mailem do właściciela (Apps Script).
 
 - **Astro** (strona statyczna, bez frameworka UI), zwykły CSS z custom properties
 - **JetBrains Mono** self-hosted (`@fontsource`), zero Google Fonts / CDN
@@ -41,16 +41,15 @@ Bez `TURNSTILE_SECRET` weryfikacja antyspamowa jest pomijana (tryb dev).
 ├─ scripts/
 │  └─ generate-images.mjs  generuje og.png, favicony PNG i miniatury dem (Playwright)
 ├─ src/
-│  ├─ config.ts            ← WSZYSTKIE teksty i dane do zmiany (ceny, FAQ, social, e-mail)
+│  ├─ config.ts            ← WSZYSTKIE teksty i dane do zmiany (nagrania, przykłady, FAQ, linki, e-mail)
+│  ├─ data/cennik.ts       ceny agenta i wolne miejsca (wspólne dla strony i płatności Stripe)
 │  ├─ styles/              tokens.css (kolory, rozmiary), global.css
 │  ├─ layouts/             BaseLayout (strona marki), Head (meta/OG)
-│  ├─ components/          Logo, Lockup, Header, Footer…
-│  │  ├─ home/             sekcje strony głównej
-│  │  ├─ agent/            przykład szkicu, dla kogo, kroki pilotażu, cennik agenta
+│  ├─ components/          Lockup, Header, Footer, VideoEmbed (nagrania), StickyCta (przycisk na dole na telefonie)
 │  │  └─ forms/            DiagnozaForm, Turnstile
 │  ├─ scripts/form.ts      wysyłka formularzy przez fetch (progressive enhancement)
-│  └─ pages/               podstrony: / (agent AI), /agent (oferta + diagnoza), /nauka/checklista, /regulamin,
-│                          /polityka-prywatnosci, /odstapienie, /dziekuje, 404
+│  └─ pages/               / (jedna strona: hero, nagranie, diagnoza, przykłady, FAQ), poza przepływem: /zamow/*,
+│                          /regulamin, /polityka-prywatnosci, /odstapienie, /dziekuje, /nauka/checklista, 404
 ├─ functions/
 │  ├─ _lib/                walidacja, Turnstile, wysyłka do Apps Script, odpowiedzi
 │  └─ api/                 diagnoza.ts, withdraw.ts, checkout.ts, stripe-webhook.ts, turnstile-key.ts
@@ -67,12 +66,20 @@ Prawie wszystko jest w **`src/config.ts`**:
 
 | Co | Gdzie w `config.ts` |
 |---|---|
-| ceny agenta AI (diagnoza, pilotaż, wdrożenie, opieka), miejsca startowe, konto Muse | `agentPlans`, `agent` |
-| pytania FAQ o agencie | `agentFaq` |
-| opcje formularza diagnozy | `diagnozaSources`, `diagnozaVolumes` (te same listy w `functions/api/diagnoza.ts`) |
-| linki do social mediów | `social` |
+| ceny i wolne miejsca (pilotaż, wdrożenie, opieka) | `src/data/cennik.ts` |
+| minimum zapytań, próbka, dni pilotażu, konto Muse | `agent` |
+| główne nagranie pod nagłówkiem (adres, plakat) | `glowneNagranie` |
+| krótkie nagrania w „Przykładach” (tytuł, opis, adres, plakat, proporcje) | `przyklady` |
+| zakres agenta | `agentScope` |
+| pytania FAQ (pytanie o cenę pilotażu jest w `src/pages/index.astro`, ceny z `cennik.ts`) | `agentFaq` |
+| opcje „ile zapytań tygodniowo” | `diagnozaVolumes` (ta sama lista w `functions/api/diagnoza.ts` i `VOLUMES` w Apps Script) |
+| link NAUKA w stopce (naffy.io) i portfolio aplikacji | `learnUrl`, `appsUrl` |
 | e-mail kontaktowy | `site.email` (zapisany w dwóch częściach, składany w przeglądarce — ochrona przed botami) |
-| nawigacja | `nav` |
+
+**Nagrania:** adres może być linkiem do YouTube (watch, youtu.be, shorts), Vimeo albo plikiem `.mp4` wrzuconym do
+`public/video/`. Odtwarzacz ładuje się dopiero po kliknięciu plakatu. Pusty adres = plakat z napisem „Nagranie wkrótce”.
+Plakat (`poster`) to obrazek w `public/img/` (16:9 dla głównego nagrania, 9:16 dla pionowych przykładów);
+pusty = plakat rysowany w kodzie.
 
 ### Aplikacje
 
@@ -190,4 +197,4 @@ Push na `main` = automatyczny build i wdrożenie na Cloudflare (ok. 1–2 min). 
 
 - **Regulamin usług** (`src/pages/regulamin.astro`) to szablon przygotowany na podstawie ustaleń (diagnoza pisemna, próbka, pilotaż ze zwrotem, wdrożenie, opieka, płatność z góry przez Stripe) — **zweryfikuj go przed użyciem**, najlepiej z prawnikiem. Datę wersji zmieniasz w `src/config.ts` (`terms`).
 - **Polityka prywatności** (`src/pages/polityka-prywatnosci.astro`) ma uzupełnione dane, ale warto **zweryfikować treść** — najlepiej z prawnikiem lub na podstawie aktualnych wytycznych UODO. Nie jest to porada prawna. Przy zmianach aktualizuj datę na górze dokumentu.
-- Linki social z komentarzami w `config.ts` (TikTok — zmiana nazwy ok. 14.12.2026, Facebook — docelowy adres strony).
+- Adresy nagrań i plakatów w `config.ts` (`glowneNagranie`, `przyklady`) - na razie puste, strona pokazuje „Nagranie wkrótce”.

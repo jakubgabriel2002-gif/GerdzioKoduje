@@ -62,8 +62,8 @@ export const przyklady: Nagranie[] = [
     ratio: '9 / 16',
   },
   {
-    title: 'Szkic odpowiedzi na komentarz',
-    desc: 'Pod postem pojawia się pytanie, a agent proponuje krótką odpowiedź do zatwierdzenia.',
+    title: 'Szkice treści',
+    desc: 'Agent przygotowuje pomysł na post, opis i plan relacji, a Ty wybierasz, co publikujesz.',
     url: '/video/przyklad-content.mp4',
     poster: '/img/video/przyklad-content.webp',
     ratio: '9 / 16',

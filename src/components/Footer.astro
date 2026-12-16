@@ -1,10 +1,10 @@
 ---
 /**
  * Stopka (koniec gradientu: #0E5A32 → #082616). Poza głównym przepływem: NAUKA (naffy.io),
- * aplikacje jako portfolio, kontakt mailowy, regulamin, polityka prywatności i przycisk odstąpienia od umowy.
+ * aplikacje jako portfolio, regulamin, polityka prywatności i przycisk odstąpienia od umowy.
+ * Bez kontaktu mailowego - klienci tylko przez formularz diagnozy (e-mail jest w regulaminie i polityce).
  * Adresy: src/config.ts (learnUrl, appsUrl).
  */
-import EmailLink from './EmailLink.astro';
 import { site, learnUrl, appsUrl } from '../config';
 const year = new Date().getFullYear();
 ---
@@ -23,7 +23,6 @@ const year = new Date().getFullYear();
   </div>
   <div class="container site-footer__bottom">
     <p>© {year} {site.brand}</p>
-    <span class="site-footer__mail"><EmailLink /></span>
     <a href="/odstapienie" class="site-footer__withdraw">Odstąp od umowy</a>
   </div>
 </footer>
@@ -58,8 +57,6 @@ const year = new Date().getFullYear();
     margin-top: 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--line-strong);
     color: var(--text-muted); font-family: var(--font-mono); font-size: 0.78rem;
   }
-  .site-footer__mail :global(a) { color: var(--text-muted); display: inline-block; padding-block: 0.75rem; }
-  .site-footer__mail :global(a:hover) { color: var(--text); }
   /* przycisk odstąpienia (wymóg UE dla umów zawieranych online) - widoczny, ale spokojny */
   .site-footer__withdraw {
     display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 0.9rem;

@@ -3,7 +3,7 @@
  * Strona główna = cała strona dla firm. Jeden cel: zgłoszenie na darmową diagnozę agenta AI.
  * Układ: hero → nagranie 16:9 → formularz diagnozy → przykłady (krótkie nagrania + zakres) → FAQ → stopka.
  * Każda sekcja ma swój odcinek gradientu łańcuchowego (global.css → .sec--*, kolory w tokens.css).
- * Teksty i adresy nagrań: src/config.ts. Kwot pilotażu, wdrożenia i opieki nie pokazujemy (cena po diagnozie).
+ * Teksty i adresy nagrań: src/config.ts. Żadnych kwot na stronie: wycena indywidualna po diagnozie, klienci tylko przez formularz.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
@@ -41,8 +41,8 @@ import { agent, agentFaq, agentScope, glowneNagranie, przyklady } from '../confi
         <h2 id="diagnoza-h" data-head>Darmowa diagnoza</h2>
         <p class="form-sec__lead">Napisz kilka zdań o firmie. Odpowiem na piśmie, mailem, czy agent ma u Ciebie sens i jakie szkice może przygotowywać.</p>
         <dl class="facts">
-          <div><dt>Diagnoza</dt><dd><span class="price-hl">0 zł</span> odpowiedź na piśmie</dd></div>
-          <div><dt>Próbka</dt><dd><span class="price-hl">0 zł</span> {agent.probkaSzkicow} szkice na Twoich typowych zapytaniach</dd></div>
+          <div><dt>Diagnoza</dt><dd>darmowa, odpowiedź na piśmie</dd></div>
+          <div><dt>Próbka</dt><dd>darmowa, {agent.probkaSzkicow} szkice na Twoich typowych zapytaniach</dd></div>
           <div><dt>Dla kogo</dt><dd>firmy z min. {agent.minZapytan} zapytaniami tygodniowo</dd></div>
         </dl>
         <p class="form-sec__note">Bez rozmowy online i bez telefonu.</p>
@@ -124,7 +124,6 @@ import { agent, agentFaq, agentScope, glowneNagranie, przyklady } from '../confi
   .facts > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
   .facts dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); padding-top: 0.15rem; }
   .facts dd { margin: 0; }
-  .facts .price-hl { margin-right: 0.35rem; }
   .form-sec__note { margin-top: 1rem; color: var(--text-muted); font-size: 0.95rem; }
 
   /* ===== Przykłady ===== */

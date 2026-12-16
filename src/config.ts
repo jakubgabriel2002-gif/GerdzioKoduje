@@ -97,9 +97,9 @@ export const agent = {
   pilotDni: '3-5',
   /**
    * Konto Muse po stronie klienta (zakładane dopiero przy wdrożeniu; próbkę i pilotaż robię na moim ustawieniu).
-   * Cena w USD - nie przeliczaj na zł, bo zależy od kursu.
+   * Bez kwot (na stronie nie pokazujemy żadnych cen) - koszt planu podaję w diagnozie.
    */
-  kontoMuse: 'plan darmowy z limitem albo Power 20 USD miesięcznie',
+  kontoMuse: 'plan darmowy z limitem albo płatny, według cennika Muse. Który wystarczy, piszę w diagnozie',
 };
 
 /** Zakres agenta. Wszystko jako szkice do zatwierdzenia przez właściciela. */
@@ -175,7 +175,7 @@ export const agentPromo = () => agent.wolneMiejsca > 0;
 
 /**
  * FAQ na stronie głównej. Pierwsze pytanie („Ile kosztuje pilotaż?”) jest w src/pages/index.astro.
- * Kwot pilotażu, wdrożenia i opieki NIE pokazujemy publicznie - są tylko na prywatnych stronach /zamow/* (noindex).
+ * Na publicznych stronach NIE pokazujemy żadnych kwot (wycena indywidualna po diagnozie) - są tylko na prywatnych stronach /zamow/* (noindex).
  */
 export const agentFaq = [
   {

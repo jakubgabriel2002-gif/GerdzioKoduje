@@ -5,6 +5,9 @@ Strona gerdziokoduje.pl (Astro, statycznie, Cloudflare Pages): agent AI dla firm
 przepływie i bez menu: hero → nagranie 16:9 → formularz diagnozy → przykłady → FAQ → stopka (Nauka = naffy.io,
 aplikacje jako portfolio, regulamin, polityka). `/agent` i `/wycena` przekierowują na `/#diagnoza`. Strony `/zamow/*`
 (płatność Stripe) są poza przepływem - link wysyłam klientowi po diagnozie.
+**Żadnych cen na publicznych stronach** (także „0 zł” i kosztów Muse): wycena jest indywidualna, po diagnozie.
+Klientów pozyskujemy tylko przez formularz - bez maila w stopce i innych kanałów kontaktu (e-mail tylko w regulaminie,
+polityce i na stronach /zamow/*).
 Teksty po polsku. Mobile first — wszystko najpierw pod telefon (iPhone), potem komputer.
 
 ## Anti-AI-Slop: obowiązkowe zasady wyglądu
@@ -41,7 +44,7 @@ Na podstawie audytu „Eliminacja AI Slop i architektura autorskiego web designu
   Adresy w `src/config.ts` (`glowneNagranie`, `przyklady`).
 - **Mikrointerakcje z umiarem:** maskowane odsłanianie nagłówków, przypięte bloki — animujemy tylko transform / opacity / clip-path, zawsze z `prefers-reduced-motion`.
 - **Ruch przy przewijaniu:** jeden spokojny ruch na blok (`src/scripts/reveal.ts`).
-- **Copy:** konkretne parametry (ceny, czasy, zakres), bez pustych przymiotników.
+- **Copy:** konkretne parametry (czasy, zakres; bez cen), bez pustych przymiotników.
 
 ### Proces
 1. Najpierw tokeny (kolory, typografia, siatka, krzywe ruchu), potem komponenty.

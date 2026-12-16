@@ -66,12 +66,12 @@ Prawie wszystko jest w **`src/config.ts`**:
 
 | Co | Gdzie w `config.ts` |
 |---|---|
-| ceny i wolne miejsca (pilotaż, wdrożenie, opieka) | `src/data/cennik.ts` |
+| ceny i wolne miejsca (pilotaż, wdrożenie, opieka) - tylko na prywatnych stronach `/zamow/*` i w płatności Stripe | `src/data/cennik.ts` |
 | minimum zapytań, próbka, dni pilotażu, konto Muse | `agent` |
 | główne nagranie pod nagłówkiem (adres, plakat) | `glowneNagranie` |
 | krótkie nagrania w „Przykładach” (tytuł, opis, adres, plakat, proporcje) | `przyklady` |
 | zakres agenta | `agentScope` |
-| pytania FAQ (pytanie o cenę pilotażu jest w `src/pages/index.astro`, ceny z `cennik.ts`) | `agentFaq` |
+| pytania FAQ (pytanie o cenę pilotażu jest w `src/pages/index.astro`; kwot nie pokazujemy publicznie - cena po diagnozie) | `agentFaq` |
 | opcje „ile zapytań tygodniowo” | `diagnozaVolumes` (ta sama lista w `functions/api/diagnoza.ts` i `VOLUMES` w Apps Script) |
 | link NAUKA w stopce (naffy.io) i portfolio aplikacji | `learnUrl`, `appsUrl` |
 | e-mail kontaktowy | `site.email` (zapisany w dwóch częściach, składany w przeglądarce — ochrona przed botami) |

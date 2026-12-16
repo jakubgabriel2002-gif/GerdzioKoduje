@@ -3,23 +3,14 @@
  * Strona główna = cała strona dla firm. Jeden cel: zgłoszenie na darmową diagnozę agenta AI.
  * Układ: hero → nagranie 16:9 → formularz diagnozy → przykłady (krótkie nagrania + zakres) → FAQ → stopka.
  * Każda sekcja ma swój odcinek gradientu łańcuchowego (global.css → .sec--*, kolory w tokens.css).
- * Teksty i adresy nagrań: src/config.ts. Ceny: src/data/cennik.ts.
+ * Teksty i adresy nagrań: src/config.ts. Kwot pilotażu, wdrożenia i opieki nie pokazujemy (cena po diagnozie).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
 import DiagnozaForm from '../components/forms/DiagnozaForm.astro';
 import StickyCta from '../components/StickyCta.astro';
-import { agent, agentFaq, agentPromo, agentScope, formatPrice, glowneNagranie, przyklady } from '../config';
-import { uslugi } from '../data/cennik';
+import { agent, agentFaq, agentScope, glowneNagranie, przyklady } from '../config';
 
-const promo = agentPromo();
-const cennik = [
-  { name: 'Diagnoza na piśmie', teraz: 0, potem: 0 },
-  { name: `Próbka ${agent.probkaSzkicow} szkiców`, teraz: 0, potem: 0 },
-  { name: `Pilotaż ${agent.pilotDni} dni`, teraz: uslugi.pilotaz.startowa, potem: uslugi.pilotaz.standard },
-  { name: 'Wdrożenie', teraz: uslugi.wdrozenie.startowa, potem: uslugi.wdrozenie.standard },
-  { name: 'Opieka', teraz: uslugi.opieka.startowa, potem: uslugi.opieka.standard, mies: true },
-].map((r) => (promo ? r : { ...r, teraz: r.potem }));
 ---
 <BaseLayout
   title="Agent AI dla małych firm - darmowa diagnoza | Gerdzio Koduje"
@@ -94,19 +85,8 @@ const cennik = [
         <details class="faq__item">
           <summary>Ile kosztuje pilotaż?</summary>
           <div class="faq__a">
-            <p>Pilotaż trwa {agent.pilotDni} dni i kosztuje <span class="price-hl">{formatPrice(cennik[2].teraz)}</span>{promo && <> dla pierwszych {agent.miejscaStartowe} firm, potem <span class="price-hl">{formatPrice(uslugi.pilotaz.standard)}</span></>}. Diagnoza i próbka są darmowe.</p>
-            <dl class="prices">
-              {cennik.map((r) => (
-                <div class="prices__row">
-                  <dt>{r.name}</dt>
-                  <dd>
-                    <span class="price-hl">{formatPrice(r.teraz)}{r.mies && '/mies.'}</span>
-                    {promo && r.potem !== r.teraz && <span class="prices__after">pierwsze {agent.miejscaStartowe} firmy, potem {formatPrice(r.potem)}{r.mies && '/mies.'}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p>Kwota pilotażu jest zaliczana na poczet wdrożenia. Jeśli przydatnych szkiców jest mniej niż {agent.progZwrotu}%, zwracam pieniądze. Płacisz 100% z góry przez Stripe. Nie jestem płatnikiem VAT, ceny są końcowe.</p>
+            <p>Cenę podaję po darmowej diagnozie, bo zależy od zakresu.</p>
+            <p>Diagnoza na piśmie i próbka {agent.probkaSzkicow} szkiców są darmowe. Pilotaż trwa {agent.pilotDni} dni, a jego kwota jest zaliczana na poczet wdrożenia. Jeśli przydatnych szkiców jest mniej niż {agent.progZwrotu}%, zwracam pieniądze.</p>
           </div>
         </details>
         {agentFaq.map((f) => (
@@ -197,17 +177,8 @@ const cennik = [
   .faq__item summary::after { content: '+'; flex: none; font-size: 1.4rem; font-weight: 500; color: var(--accent); transition: transform 0.2s var(--ease-out); }
   .faq__item[open] summary::after { transform: rotate(45deg); }
   .faq__a { display: grid; gap: 1rem; padding-bottom: 1.25rem; max-width: 44rem; color: var(--text-muted); line-height: 1.6; }
-  .prices { margin: 0; border-top: 1px solid var(--line); }
-  .prices__row { display: grid; gap: 0.3rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
-  .prices__row dt { color: var(--text); }
-  .prices__row dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
-  .prices__after { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
   .faq__cta { margin-top: 2rem; }
 
-  @media (min-width: 40rem) {
-    .prices__row { grid-template-columns: 1fr auto; align-items: baseline; gap: 1rem; }
-    .prices__row dd { justify-content: flex-end; text-align: right; }
-  }
   @media (min-width: 60rem) {
     .form-sec { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 2rem + 3vw, 6rem); align-items: start; }
     .form-sec__intro { position: sticky; top: calc(var(--header-h) + 2rem); }

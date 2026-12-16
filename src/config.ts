@@ -22,13 +22,13 @@ export const site = {
 };
 
 /** Regulamin usług - data wersji (zmień przy każdej zmianie treści /regulamin). */
-export const terms = { updated: '15 grudnia 2026 r.', version: '2026-12-15' };
+export const terms = { updated: '16 grudnia 2026 r.', version: '2026-12-16' };
 
 /**
  * Linki w stopce (poza głównym przepływem strony).
- * NAUKA prowadzi do naffy.io, a adres /nauka przekierowuje tam public/_redirects (zmieniasz w obu miejscach).
+ * NAUKA prowadzi do naffy.io/gerdziokoduje, a adres /nauka przekierowuje tam public/_redirects (zmieniasz w obu miejscach).
  */
-export const learnUrl = 'https://naffy.io/';
+export const learnUrl = 'https://www.naffy.io/gerdziokoduje';
 
 /** Portfolio: aplikacje, które zbudowałem (adres /aplikacje przekierowuje tu public/_redirects). */
 export const appsUrl = 'https://apps.gerdziokoduje.pl/';
@@ -172,7 +172,10 @@ export const agentPlans: AgentPlan[] = [
 /** Czy obowiązują ceny dla pierwszych firm. */
 export const agentPromo = () => agent.wolneMiejsca > 0;
 
-/** FAQ na stronie głównej. Cennik jest w pierwszym pytaniu (komponent CennikFaq, dane z src/data/cennik.ts). */
+/**
+ * FAQ na stronie głównej. Pierwsze pytanie („Ile kosztuje pilotaż?”) jest w src/pages/index.astro.
+ * Kwot pilotażu, wdrożenia i opieki NIE pokazujemy publicznie - są tylko na prywatnych stronach /zamow/* (noindex).
+ */
 export const agentFaq = [
   {
     q: 'Czy agent wysyła wiadomości sam?',

@@ -136,7 +136,7 @@ Na stronie płatności działają kody rabatowe - tak zaliczasz pilotaż na pocz
    i `STRIPE_WEBHOOK_SECRET` (punkt 4) → **Retry deployment**.
    Sprawdzenie: `https://gerdziokoduje.pl/api/stripe-webhook` w przeglądarce - powinno być „ustawiony ✓”.
    Bez klucza strona zamówienia pokazuje: „Płatności online nie są jeszcze włączone - napisz do mnie”.
-6. **Pilotaż zaliczany na wdrożenie:** Katalog produktów → Kupony → nowy kupon „Pilotaż” na kwotę 499 zł (albo 799 zł),
+6. **Pilotaż zaliczany na wdrożenie:** Katalog produktów → Kupony → nowy kupon „Pilotaż” na kwotę opłaconego pilotażu,
    jednorazowy → dodaj **kod promocyjny** dla klienta i wyślij mu go. Wpisze go na stronie płatności za wdrożenie.
 7. **Ceny i wolne miejsca** zmieniasz w `src/data/cennik.ts` - strona i płatność biorą je z jednego miejsca.
 8. **Test:** na chwilę ustaw w `cennik.ts` cenę pilotażu 2 zł (albo zrób kod rabatowy), zapłać przez stronę,

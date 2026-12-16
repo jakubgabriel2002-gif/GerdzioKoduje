@@ -6,8 +6,8 @@ przepływie i bez menu: hero → nagranie 16:9 → formularz diagnozy → przyk�
 aplikacje jako portfolio, regulamin, polityka). `/agent` i `/wycena` przekierowują na `/#diagnoza`. Strony `/zamow/*`
 (płatność Stripe) są poza przepływem - link wysyłam klientowi po diagnozie.
 **Żadnych cen na publicznych stronach** (także „0 zł” i kosztów Muse): wycena jest indywidualna, po diagnozie.
-Klientów pozyskujemy tylko przez formularz - bez maila w stopce i innych kanałów kontaktu (e-mail tylko w regulaminie,
-polityce i na stronach /zamow/*).
+Klientów pozyskujemy przez formularz; e-mail zostaje w stopce. Przycisk „Odstąp od umowy” w stopce tylko na
+stronach /zamow/* (tam zawiera się umowę), na publicznych stronach go nie ma (zostaje link w regulaminie).
 Teksty po polsku. Mobile first — wszystko najpierw pod telefon (iPhone), potem komputer.
 
 ## Anti-AI-Slop: obowiązkowe zasady wyglądu

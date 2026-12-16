@@ -62,7 +62,7 @@ import { agent, agentFaq, agentScope, glowneNagranie, przyklady } from '../confi
       <ul class="examples" role="list">
         {przyklady.map((p) => (
           <li class="example">
-            <VideoEmbed video={p} />
+            <VideoEmbed video={p} lazy />
             <h3 class="example__title">{p.title}</h3>
             <p class="example__desc">{p.desc}</p>
           </li>

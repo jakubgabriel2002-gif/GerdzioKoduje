@@ -36,17 +36,18 @@ export const appsUrl = 'https://apps.gerdziokoduje.pl/';
 /**
  * Nagrania na stronie głównej. Adres może być:
  *  - linkiem do YouTube (watch, youtu.be, shorts) albo Vimeo - odtwarzacz ładuje się dopiero po kliknięciu,
- *  - bezpośrednim plikiem .mp4 (np. /video/agent.mp4 w folderze public).
+ *  - bezpośrednim plikiem .mp4 (np. /video/agent.mp4 w folderze public) - zwykły odtwarzacz <video>,
+ *    bez autoodtwarzania, wczytuje tylko metadane (przykłady dopiero, gdy są blisko ekranu).
  * Pusty adres = plakat z napisem „Nagranie wkrótce”.
- * `poster` - obrazek plakatu (np. /img/plakat-agent.jpg). Pusty = plakat rysowany w kodzie strony.
+ * `poster` - obrazek plakatu (np. /img/video/film-glowny.webp). Pusty = plakat rysowany w kodzie strony.
  * `ratio` - proporcje: '16 / 9' (poziome) albo '9 / 16' (pionowe, jak rolka).
  */
 export type Nagranie = { url: string; poster: string; ratio: '16 / 9' | '9 / 16'; title: string; desc?: string };
 
 /** Główne nagranie pod nagłówkiem (poziome 16:9). */
 export const glowneNagranie: Nagranie = {
-  url: '',
-  poster: '',
+  url: '/video/film-glowny.mp4',
+  poster: '/img/video/film-glowny.webp',
   ratio: '16 / 9',
   title: 'Zobacz w 90 sekund, co agent robi dla firmy',
 };
@@ -56,22 +57,22 @@ export const przyklady: Nagranie[] = [
   {
     title: 'Szkic odpowiedzi na zapytanie',
     desc: 'Klient pyta o cenę i termin, agent przygotowuje odpowiedź, a właściciel ją poprawia i wysyła.',
-    url: '',
-    poster: '',
+    url: '/video/przyklad-szkice.mp4',
+    poster: '/img/video/przyklad-szkice.webp',
     ratio: '9 / 16',
   },
   {
     title: 'Szkic odpowiedzi na komentarz',
     desc: 'Pod postem pojawia się pytanie, a agent proponuje krótką odpowiedź do zatwierdzenia.',
-    url: '',
-    poster: '',
+    url: '/video/przyklad-content.mp4',
+    poster: '/img/video/przyklad-content.webp',
     ratio: '9 / 16',
   },
   {
     title: 'Szkic wiadomości do firmy',
     desc: 'Agent wyszukuje firmę do współpracy i przygotowuje pierwszą wiadomość, którą wysyłasz sam.',
-    url: '',
-    poster: '',
+    url: '/video/przyklad-outreach.mp4',
+    poster: '/img/video/przyklad-outreach.webp',
     ratio: '9 / 16',
   },
 ];

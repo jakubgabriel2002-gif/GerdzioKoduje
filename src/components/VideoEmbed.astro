@@ -3,13 +3,14 @@
  * Nagranie z plakatem, responsywne (proporcje z `video.ratio`). Adresy: src/config.ts (glowneNagranie, przyklady).
  *  - YouTube (watch, youtu.be, shorts) → odtwarzacz youtube-nocookie wstawiany dopiero po kliknięciu,
  *  - Vimeo → odtwarzacz Vimeo (dnt=1) po kliknięciu,
- *  - plik (.mp4, .webm) → <video controls playsinline> po kliknięciu,
+ *  - plik (.mp4, .webm) → zwykły <video controls playsinline preload="metadata">, bez autoodtwarzania;
+ *    z `lazy` (przykłady) adres i plakat wstawiane dopiero, gdy nagranie zbliża się do ekranu,
  *  - pusty adres → sam plakat z napisem „Nagranie wkrótce”.
- * Do kliknięcia nic nie ładuje się z zewnątrz. Bez JS plakat jest zwykłym linkiem do nagrania.
+ * YouTube i Vimeo: do kliknięcia nic nie ładuje się z zewnątrz, bez JS plakat jest zwykłym linkiem do nagrania.
  */
 import type { Nagranie } from '../config';
-interface Props { video: Nagranie; size?: 'lg' | 'sm' }
-const { video, size = 'sm' } = Astro.props;
+interface Props { video: Nagranie; size?: 'lg' | 'sm'; lazy?: boolean }
+const { video, size = 'sm', lazy = false } = Astro.props;
 const raw = video.url.trim();
 
 type Kind = 'none' | 'youtube' | 'vimeo' | 'file';
@@ -42,8 +43,17 @@ if (raw) {
       {video.poster ? <img src={video.poster} alt="" loading="lazy" decoding="async" /> : <span class="video__mark" aria-hidden="true"><b>&lt;/</b>G<b>&gt;</b></span>}
       <span class="video__soon">Nagranie wkrótce</span>
     </div>
+  ) : kind === 'file' ? (
+    lazy ? (
+      <>
+        <video class="video__player video__lazy" controls playsinline preload="none" data-src={src} data-poster={video.poster || undefined} aria-label={video.title}></video>
+        <noscript><video class="video__player" controls playsinline preload="metadata" src={src} poster={video.poster || undefined} aria-label={video.title}></video></noscript>
+      </>
+    ) : (
+      <video class="video__player" controls playsinline preload="metadata" src={src} poster={video.poster || undefined} aria-label={video.title}></video>
+    )
   ) : (
-    <a class="video__poster" href={raw} target="_blank" rel="noopener" data-kind={kind} data-src={src} data-title={video.title} data-poster={video.poster || undefined}>
+    <a class="video__poster" href={raw} target="_blank" rel="noopener" data-kind={kind} data-src={src} data-title={video.title}>
       {video.poster ? <img src={video.poster} alt="" loading="lazy" decoding="async" /> : <span class="video__mark" aria-hidden="true"><b>&lt;/</b>G<b>&gt;</b></span>}
       <span class="video__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
       <span class="visually-hidden">Odtwórz: {video.title}</span>
@@ -52,32 +62,41 @@ if (raw) {
 </div>
 
 <script>
-  // Odtwarzacz ładuje się dopiero po kliknięciu (bez ciasteczek i skryptów z zewnątrz przed decyzją widza).
+  // Pliki: przykłady dostają adres i plakat dopiero ~300 px przed ekranem, wtedy wczytują tylko metadane.
+  const lazy = document.querySelectorAll<HTMLVideoElement>('video.video__lazy');
+  const load = (v: HTMLVideoElement) => {
+    if (!v.dataset.src) return;
+    if (v.dataset.poster) v.poster = v.dataset.poster;
+    v.preload = 'metadata';
+    v.src = v.dataset.src;
+    delete v.dataset.src;
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { load(e.target as HTMLVideoElement); io.unobserve(e.target); } });
+    }, { rootMargin: '300px' });
+    lazy.forEach((v) => io.observe(v));
+  } else {
+    lazy.forEach(load);
+  }
+  // Jedno nagranie naraz: start jednego zatrzymuje pozostałe.
+  document.addEventListener('play', (e) => {
+    document.querySelectorAll('video').forEach((v) => { if (v !== e.target && !v.paused) v.pause(); });
+  }, true);
+
+  // YouTube i Vimeo ładują się dopiero po kliknięciu (bez ciasteczek i skryptów z zewnątrz przed decyzją widza).
   document.querySelectorAll<HTMLAnchorElement>('a.video__poster[data-kind]').forEach((a) => {
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      const { kind, src = '', title = '', poster } = a.dataset;
-      let el: HTMLElement;
-      if (kind === 'file') {
-        const v = document.createElement('video');
-        v.src = src;
-        v.controls = true;
-        v.playsInline = true;
-        v.autoplay = true;
-        if (poster) v.poster = poster;
-        el = v;
-      } else {
-        const f = document.createElement('iframe');
-        f.src = src;
-        f.title = title;
-        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-        f.allowFullscreen = true;
-        f.referrerPolicy = 'strict-origin-when-cross-origin';
-        el = f;
-      }
-      el.className = 'video__player';
-      a.replaceWith(el);
-      if (el instanceof HTMLVideoElement) el.play().catch(() => {});
+      const { src = '', title = '' } = a.dataset;
+      const f = document.createElement('iframe');
+      f.src = src;
+      f.title = title;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.className = 'video__player';
+      a.replaceWith(f);
     });
   });
 </script>
@@ -99,6 +118,9 @@ if (raw) {
     height: 100%;
     border: 0;
   }
+  video.video__player { object-fit: contain; background: #050706; }
+  /* bez JS leniwe nagranie nie dostanie adresu - wtedy działa wersja z <noscript> */
+  :global(html:not(.js)) .video__lazy { display: none; }
   .video__poster {
     display: grid;
     place-items: center;

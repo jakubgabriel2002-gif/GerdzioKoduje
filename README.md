@@ -77,8 +77,10 @@ Prawie wszystko jest w **`src/config.ts`**:
 | e-mail kontaktowy | `site.email` (zapisany w dwóch częściach, składany w przeglądarce — ochrona przed botami) |
 
 **Nagrania:** adres może być linkiem do YouTube (watch, youtu.be, shorts), Vimeo albo plikiem `.mp4` wrzuconym do
-`public/video/`. Odtwarzacz ładuje się dopiero po kliknięciu plakatu. Pusty adres = plakat z napisem „Nagranie wkrótce”.
-Plakat (`poster`) to obrazek w `public/img/` (16:9 dla głównego nagrania, 9:16 dla pionowych przykładów);
+`public/video/`. YouTube i Vimeo ładują się dopiero po kliknięciu plakatu; plik `.mp4` to zwykły odtwarzacz bez
+autoodtwarzania, który wczytuje tylko metadane (przykłady dopiero, gdy są blisko ekranu). Pusty adres = plakat
+z napisem „Nagranie wkrótce”. Plik do sieci: H.264 + AAC z `-movflags +faststart` (720p, CRF 25-26).
+Plakat (`poster`) to obrazek w `public/img/video/` (16:9 dla głównego nagrania, 9:16 dla pionowych przykładów);
 pusty = plakat rysowany w kodzie.
 
 ### Aplikacje

@@ -6,9 +6,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { site } from '../config';
-const updated = '15 grudnia 2026 r.';
+const updated = '22 grudnia 2026 r.';
 ---
-<BaseLayout title="Polityka prywatności | Gerdzio Koduje" description="Jakie dane zbieram przez formularze na gerdziokoduje.pl, w jakim celu i jakie masz prawa.">
+<BaseLayout title="Polityka prywatności | Gerdzio Koduje" description="Jakie dane zbieram przez formularze na gerdziokoduje.pl i w wiadomościach na Instagramie, w jakim celu i jakie masz prawa.">
   <section class="section">
     <div class="container prose">
       <h1>Polityka prywatności</h1>
@@ -85,9 +85,10 @@ const updated = '15 grudnia 2026 r.';
       <h2>5. Komu powierzam dane</h2>
       <p>Korzystam z usług zewnętrznych dostawców, którzy przetwarzają dane w moim imieniu:</p>
       <ul>
-        <li><strong>Cloudflare, Inc.</strong> - hosting strony, obsługa formularzy (Cloudflare Pages Functions), ochrona przed botami (Turnstile) i anonimowe statystyki odwiedzin (Web Analytics).</li>
+        <li><strong>Cloudflare, Inc.</strong> - hosting strony, obsługa formularzy (Cloudflare Pages Functions), ochrona przed botami (Turnstile), anonimowe statystyki odwiedzin (Web Analytics) oraz hosting, baza danych i model AI narzędzia do wiadomości.</li>
         <li><strong>Stripe Payments Europe, Ltd.</strong> - obsługa płatności online za usługi agenta AI (np. karta, BLIK, Przelewy24). Dane karty podajesz bezpośrednio Stripe - nie trafiają do mnie.</li>
-        <li><strong>Google (Google Ireland Ltd. / Google LLC)</strong> - przechowywanie zgłoszeń i płatności w Arkuszach Google, ich obsługa przez Google Apps Script oraz wysyłka wiadomości e-mail przez Gmail.</li>
+        <li><strong>Google (Google Ireland Ltd. / Google LLC)</strong> - przechowywanie zgłoszeń i płatności w Arkuszach Google, ich obsługa przez Google Apps Script, wysyłka wiadomości e-mail przez Gmail oraz, pomocniczo, model Gemini (patrz punkt 6).</li>
+        <li><strong>Meta Platforms Ireland Ltd.</strong> - Instagram, przez który przychodzą i wychodzą wiadomości i komentarze (Meta działa tu także jako odrębny administrator na swoich zasadach).</li>
       </ul>
       <p>
         Dostawcy ci mogą przekazywać dane poza Europejski Obszar Gospodarczy, w tym do USA. Odbywa się to na podstawie
@@ -95,7 +96,32 @@ const updated = '15 grudnia 2026 r.';
         Nie sprzedaję ani nie udostępniam Twoich danych w celach marketingowych.
       </p>
 
-      <h2>6. Twoje prawa</h2>
+      <h2 id="instagram">6. Wiadomości i komentarze na Instagramie</h2>
+      <p>
+        Gdy piszesz do @gerdziokoduje na Instagramie albo komentujesz moje posty, przetwarzam treść wiadomości lub komentarza,
+        Twoją nazwę i identyfikator konta, czas wysłania oraz informację o załączniku (np. że to zdjęcie albo link do udostępnionego posta).
+        Dane dostaję od Instagrama (Meta Platforms Ireland Ltd.) przez oficjalne API. Cel: odpowiedzieć Ci i prowadzić rozmowę
+        (art. 6 ust. 1 lit. b i f RODO).
+      </p>
+      <p>
+        Odpowiedzi przygotowuję w moim narzędziu Gerdziu AI. Pomaga w tym model AI w Cloudflare Workers AI. Jeżeli dzienny limit
+        tego modelu się wyczerpie, mogę użyć Google Gemini i wtedy wysyłam tylko tekst bez imion, nazwisk, telefonów, adresów e-mail i nazw kont.
+      </p>
+      <p>
+        <strong>Część odpowiedzi może być automatyczna:</strong> na przykład wiadomość z linkiem po wpisaniu ustalonego słowa albo odpowiedź
+        napisana przez AI. Automat nie podejmuje wobec Ciebie żadnych decyzji wywołujących skutki prawne. Jeśli wolisz pisać z człowiekiem,
+        napisz to wprost, a odpiszę osobiście.
+      </p>
+      <p>
+        Treść zakończonych rozmów i komentarzy usuwam z narzędzia po 90 dniach, a rozmów bez żadnej aktywności najpóźniej po 12 miesiącach.
+        Gdy cofniesz wiadomość na Instagramie, usuwam ją także u siebie.
+      </p>
+      <p id="usuwanie-danych">
+        <strong>Usunięcie danych:</strong> napisz na <EmailLink subject="Usunięcie danych z Instagrama" /> i podaj swoją nazwę konta na Instagramie.
+        Usunę rozmowy, komentarze i notatki o Tobie z narzędzia najpóźniej w ciągu miesiąca. Wiadomości w samym Instagramie usuwasz i cofasz w aplikacji Instagram.
+      </p>
+
+      <h2>7. Twoje prawa</h2>
       <p>Masz prawo do:</p>
       <ul>
         <li>wglądu w swoje dane i otrzymania ich kopii,</li>
@@ -109,10 +135,10 @@ const updated = '15 grudnia 2026 r.';
       </ul>
       <p>Aby skorzystać z praw, napisz na adres podany w punkcie 1. Odpowiem bez zbędnej zwłoki, nie później niż w ciągu miesiąca.</p>
 
-      <h2>7. Zautomatyzowane decyzje</h2>
-      <p>Nie podejmuję wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, w tym profilowaniu. Automatyczne są jedynie e-maile potwierdzające otrzymanie zgłoszenia.</p>
+      <h2>8. Zautomatyzowane decyzje</h2>
+      <p>Nie podejmuję wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, w tym profilowaniu, które wywołują skutki prawne lub podobnie istotnie na Ciebie wpływają. Automatyczne są e-maile potwierdzające otrzymanie zgłoszenia oraz część odpowiedzi na Instagramie, opisanych w punkcie 6.</p>
 
-      <h2>8. Zmiany polityki</h2>
+      <h2>9. Zmiany polityki</h2>
       <p>Gdy zmieni się sposób przetwarzania danych, zaktualizuję ten dokument i datę na górze strony.</p>
     </div>
   </section>

@@ -6,7 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { site } from '../config';
-const updated = '26 grudnia 2026 r.';
+const updated = '28 grudnia 2026 r.';
 ---
 <BaseLayout title="Polityka prywatności | Gerdzio Koduje" description="Jakie dane zbieram przez formularze na gerdziokoduje.pl i w wiadomościach na Instagramie, w jakim celu i jakie masz prawa.">
   <section class="section">
@@ -106,8 +106,13 @@ const updated = '26 grudnia 2026 r.';
       <p>
         Odpowiedzi przygotowuję w moim narzędziu Gerdziu AI. Pomaga w tym model AI w Cloudflare Workers AI. Jeżeli dzienny limit
         tego modelu się wyczerpie, mogę użyć Google Gemini i wtedy wysyłam tylko tekst bez imion, nazwisk, telefonów, adresów e-mail i nazw kont.
-        Jeśli wyślesz nagranie głosowe, model w Cloudflare Workers AI zamienia je na tekst, żebym mógł Ci odpisać.
-        Samego pliku z nagraniem nie przechowuję.
+      </p>
+      <p>
+        <strong>Głosówki:</strong> jeśli wyślesz mi głosówkę, moje narzędzie robi jej transkrypcję: pobiera nagranie z Instagrama i zamienia je
+        na tekst modelem Whisper (whisper-large-v3-turbo) uruchomionym w Cloudflare Workers AI, żebym mógł Ci odpisać. Samego pliku nie zapisuję.
+        Do czasu spisania trzymam tylko adres, pod którym Instagram udostępnia nagranie, najwyżej 7 dni. Spisany tekst może zawierać błędy.
+        Przechowuję go tak jak wiadomości: usuwam po 90 dniach od zakończenia rozmowy, a z rozmów bez aktywności najpóźniej po 12 miesiącach.
+        Odpowiedź przygotowaną na podstawie głosówki zawsze sprawdzam i wysyłam sam.
       </p>
       <p>
         <strong>Część odpowiedzi może być automatyczna:</strong> na przykład wiadomość z linkiem po wpisaniu ustalonego słowa albo odpowiedź

@@ -8,7 +8,7 @@ import EmailLink from '../components/EmailLink.astro';
 import { site } from '../config';
 const updated = '31 grudnia 2026 r.';
 ---
-<BaseLayout title="Polityka prywatności | Gerdzio Koduje" description="Jakie dane zbieram przez formularze na gerdziokoduje.pl i w wiadomościach na Instagramie, w jakim celu i jakie masz prawa.">
+<BaseLayout title="Polityka prywatności | Gerdzio Koduje" description="Jakie dane zbieram przez formularze na gerdziokoduje.pl, w wiadomościach na Instagramie i w moich aplikacjach, w jakim celu i jakie masz prawa.">
   <section class="section">
     <div class="container prose">
       <h1>Polityka prywatności</h1>
@@ -37,9 +37,30 @@ const updated = '31 grudnia 2026 r.';
         <li>imię i nazwisko, adres e-mail (wymagane),</li>
         <li>numer zamówienia, data zawarcia umowy i dodatkowe informacje (opcjonalne).</li>
       </ul>
+      <h3>Wiadomości e-mail</h3>
+      <p>Gdy piszesz do mnie maila, przetwarzam Twój adres e-mail, imię (jeśli je podasz) i treść wiadomości, żeby odpowiedzieć.</p>
+      <h3>Kursy i ebooki (Naffy)</h3>
+      <p>
+        Kursy i ebooki sprzedaję przez Naffy (naffy.io). Płatność i dostęp do materiałów obsługuje Naffy według własnego regulaminu i polityki
+        prywatności. W panelu sprzedawcy widzę dane zamówienia i korzystam z nich, żeby zrealizować zakup i pomóc, gdy coś nie działa.
+      </p>
+      <h3>Demo agenta</h3>
+      <p>
+        Jeśli dostaniesz ode mnie link do demo agenta, Twoje pytania trafiają do modelu AI w Cloudflare Workers AI, który pisze na nie
+        odpowiedź. Pytań i odpowiedzi nie zapisuję, liczę tylko, ile ich było.
+      </p>
+      <h3>Aplikacje (apps.gerdziokoduje.pl)</h3>
+      <ul>
+        <li>Koszyk ma własny <a href="https://apps.gerdziokoduje.pl/koszyk/zasady">regulamin i politykę prywatności</a>.</li>
+        <li>
+          Impuls nie ma kont: nawyki zostają w pamięci Twojego urządzenia. Jeśli włączysz kopię w chmurze, dane są szyfrowane na Twoim
+          urządzeniu, więc nie mogę ich odczytać. Kopię trzymam, dopóki jej nie usuniesz w aplikacji.
+        </li>
+        <li>Zainstalowana aplikacja wysyła raz losowy identyfikator do licznika pobrań, bez danych o Tobie.</li>
+      </ul>
       <h3>Dane techniczne</h3>
       <p>
-        Przy korzystaniu ze strony serwer hostingowy (Cloudflare) przetwarza dane techniczne, takie jak adres IP, typ przeglądarki
+        Przy korzystaniu ze strony i aplikacji serwer hostingowy (Cloudflare) przetwarza dane techniczne, takie jak adres IP, typ przeglądarki
         i czas wizyty, w celu dostarczenia strony i ochrony przed nadużyciami. Formularze są chronione usługą Cloudflare Turnstile,
         która sprawdza, czy formularz wysyła człowiek, a nie bot.
       </p>
@@ -71,6 +92,8 @@ const updated = '31 grudnia 2026 r.';
         <li><strong>Obsługa płatności i rozliczenia</strong> - art. 6 ust. 1 lit. b RODO (wykonanie umowy) oraz art. 6 ust. 1 lit. c RODO (obowiązki prawne, np. ewidencja sprzedaży).</li>
         <li><strong>Ochrona przed spamem i nadużyciami, ewentualne dochodzenie roszczeń</strong> - art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes administratora).</li>
         <li><strong>Anonimowe statystyki odwiedzin</strong> - art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes: rozwój i ulepszanie strony).</li>
+        <li><strong>Odpowiedź na e-maile</strong> - art. 6 ust. 1 lit. f RODO (mój uzasadniony interes: odpowiedź na Twoją wiadomość), a w sprawach umowy art. 6 ust. 1 lit. b RODO.</li>
+        <li><strong>Działanie aplikacji</strong> (kopia Impulsu, licznik pobrań) - art. 6 ust. 1 lit. b i f RODO.</li>
       </ul>
       <p>Podanie danych jest dobrowolne, ale bez danych oznaczonych jako wymagane nie mogę przygotować diagnozy ani zrealizować usługi.</p>
 
@@ -78,6 +101,7 @@ const updated = '31 grudnia 2026 r.';
       <ul>
         <li>Zgłoszenia na diagnozę - do czasu zakończenia rozmów, a jeśli dojdzie do współpracy - przez czas jej trwania i okres przedawnienia roszczeń. Gdy do współpracy nie dojdzie, usuwam je najpóźniej po 12 miesiącach.</li>
         <li>Oświadczenia o odstąpieniu od umowy - przez okres przedawnienia roszczeń związanych z umową.</li>
+        <li>Korespondencję e-mail - przez czas potrzebny do załatwienia sprawy i okres przedawnienia ewentualnych roszczeń.</li>
         <li>Dane płatności - przez czas wymagany przepisami (ewidencja sprzedaży) i okres przedawnienia roszczeń.</li>
         <li>Dane techniczne po stronie Cloudflare - zgodnie z zasadami Cloudflare, zwykle przez krótki czas.</li>
       </ul>
@@ -85,7 +109,7 @@ const updated = '31 grudnia 2026 r.';
       <h2>5. Komu powierzam dane</h2>
       <p>Korzystam z usług zewnętrznych dostawców, którzy przetwarzają dane w moim imieniu:</p>
       <ul>
-        <li><strong>Cloudflare, Inc.</strong> - hosting strony, obsługa formularzy (Cloudflare Pages Functions), ochrona przed botami (Turnstile), anonimowe statystyki odwiedzin (Web Analytics) oraz hosting, baza danych i model AI narzędzia do wiadomości.</li>
+        <li><strong>Cloudflare, Inc.</strong> - hosting strony i aplikacji, obsługa formularzy (Cloudflare Pages Functions), ochrona przed botami (Turnstile), anonimowe statystyki odwiedzin (Web Analytics) oraz hosting, baza danych i modele AI narzędzia do wiadomości i demo.</li>
         <li><strong>Stripe Payments Europe, Ltd.</strong> - obsługa płatności online za usługi agenta AI (np. karta, BLIK, Przelewy24). Dane karty podajesz bezpośrednio Stripe - nie trafiają do mnie.</li>
         <li><strong>Google (Google Ireland Ltd. / Google LLC)</strong> - przechowywanie zgłoszeń i płatności w Arkuszach Google, ich obsługa przez Google Apps Script, wysyłka wiadomości e-mail przez Gmail oraz, pomocniczo, model Gemini (patrz punkt 6).</li>
         <li><strong>Meta Platforms Ireland Ltd.</strong> - Instagram, przez który przychodzą i wychodzą wiadomości i komentarze (Meta działa tu także jako odrębny administrator na swoich zasadach).</li>
@@ -99,13 +123,26 @@ const updated = '31 grudnia 2026 r.';
       <h2 id="instagram">6. Wiadomości i komentarze na Instagramie</h2>
       <p>
         Gdy piszesz do @gerdziokoduje na Instagramie albo komentujesz moje posty, przetwarzam treść wiadomości lub komentarza,
-        Twoją nazwę i identyfikator konta, czas wysłania oraz informację o załączniku (np. że to zdjęcie albo link do udostępnionego posta).
+        Twoją nazwę konta, imię lub nazwę z profilu i identyfikator konta, czas wysłania oraz informację o załączniku (np. że to zdjęcie albo link do udostępnionego posta).
         Dane dostaję od Instagrama (Meta Platforms Ireland Ltd.) przez oficjalne API. Cel: odpowiedzieć Ci i prowadzić rozmowę
         (art. 6 ust. 1 lit. b i f RODO).
       </p>
       <p>
         Odpowiedzi przygotowuję w moim narzędziu Gerdziu AI. Pomaga w tym model AI w Cloudflare Workers AI. Jeżeli dzienny limit
         tego modelu się wyczerpie, mogę użyć Google Gemini i wtedy wysyłam tylko tekst bez imion, nazwisk, telefonów, adresów e-mail i nazw kont.
+      </p>
+      <p>
+        <strong>Co jeszcze robi narzędzie:</strong> rozpoznaje, czy rozmowa dotyczy nauki, agenta AI czy czegoś innego, robi
+        krótkie streszczenia i prowadzi o Tobie kartę: nazwa konta, etap rozmowy, moje notatki i informacje, które podasz (np. czym
+        zajmuje się Twoja firma i ile dostaje zapytań). Pytania, na które agent nie znał odpowiedzi, zapisuję po automatycznym usunięciu
+        danych kontaktowych, nazw kont i popularnych imion i trzymam do 90 dni od ostatniego takiego pytania, żeby uzupełnić bazę wiedzy. Raz w tygodniu model układa z pytań tematy na
+        nagrania; to zestawienie trzymam 30 dni (art. 6 ust. 1 lit. f RODO, mój uzasadniony interes: dobra obsługa i rozwój tego, co robię).
+      </p>
+      <p>
+        <strong>Uczenie się z moich odpowiedzi:</strong> raz dziennie model w Cloudflare Workers AI przegląda moje odpowiedzi razem z pytaniami,
+        na które odpowiadały, żeby agent pisał w moim stylu. Zapisuję z tego wskazówki, słowa kluczowe pytań i wzory moich odpowiedzi
+        (automatycznie usuwam z nich nazwy kont i imiona z powitań i zwrotów, a wzory z liczbami i danymi osobowymi pomijam). Gdy poprawię temat rozmowy,
+        zapisuję fragment Twojej wiadomości po automatycznym usunięciu imion i danych kontaktowych; znika razem z rozmową.
       </p>
       <p>
         <strong>Głosówki:</strong> jeśli wyślesz mi głosówkę, moje narzędzie robi jej transkrypcję: pobiera nagranie z Instagrama i zamienia je
@@ -127,6 +164,14 @@ const updated = '31 grudnia 2026 r.';
         napisz to wprost, a odpiszę osobiście.
       </p>
       <p>
+        <strong>Komentarze:</strong> spam i obraźliwe komentarze mogę ukrywać (także automatycznie, według prostych reguł). Ukrycie to nie
+        usunięcie: w każdej chwili mogę komentarz przywrócić.
+      </p>
+      <p>
+        <strong>Sprawy zakupów:</strong> jeśli piszesz o problemie z zakupem, poproszę o adres e-mail z zamówienia albo numer zamówienia lub
+        transakcji i sprawdzę je w panelu sprzedawcy (Stripe albo Naffy) (art. 6 ust. 1 lit. b RODO).
+      </p>
+      <p>
         <strong>Linki w rozmowie:</strong> adres, który wysyłam Ci w wiadomości, może być krótkim linkiem w mojej domenie
         (agent.gerdziokoduje.pl) przygotowanym dla tej rozmowy. Widzę wtedy, czy i kiedy został pierwszy raz otwarty. Nie zapisuję
         przy tym adresu IP ani danych o Twoim urządzeniu. Gdy link został otwarty, a rozmowa ucichła, mogę jeszcze raz napisać
@@ -135,7 +180,8 @@ const updated = '31 grudnia 2026 r.';
       </p>
       <p>
         Treść zakończonych rozmów i komentarzy usuwam z narzędzia po 90 dniach, a rozmów bez żadnej aktywności najpóźniej po 12 miesiącach.
-        Gdy cofniesz wiadomość na Instagramie, usuwam ją także u siebie.
+        Gdy cofniesz wiadomość na Instagramie, usuwam ją także u siebie. Po usunięciu treści zostają nazwa i identyfikator konta, daty, temat
+        rozmowy i karta (etap, notatki i podane informacje), żebym pamiętał o wcześniejszej rozmowie i o tym, czy nie chcesz kontaktu. Usunę je na Twoją prośbę.
       </p>
       <p id="usuwanie-danych">
         <strong>Usunięcie danych:</strong> napisz na <EmailLink subject="Usunięcie danych z Instagrama" /> i podaj swoją nazwę konta na Instagramie.
@@ -157,7 +203,7 @@ const updated = '31 grudnia 2026 r.';
       <p>Aby skorzystać z praw, napisz na adres podany w punkcie 1. Odpowiem bez zbędnej zwłoki, nie później niż w ciągu miesiąca.</p>
 
       <h2>8. Zautomatyzowane decyzje</h2>
-      <p>Nie podejmuję wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, w tym profilowaniu, które wywołują skutki prawne lub podobnie istotnie na Ciebie wpływają. Automatyczne są e-maile potwierdzające otrzymanie zgłoszenia oraz część odpowiedzi na Instagramie, opisanych w punkcie 6.</p>
+      <p>Nie podejmuję wobec Ciebie decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, w tym profilowaniu, które wywołują skutki prawne lub podobnie istotnie na Ciebie wpływają. Automatyczne są e-maile potwierdzające otrzymanie zgłoszenia oraz część odpowiedzi na Instagramie i ukrywanie spamu, opisane w punkcie 6.</p>
 
       <h2>9. Zmiany polityki</h2>
       <p>Gdy zmieni się sposób przetwarzania danych, zaktualizuję ten dokument i datę na górze strony.</p>
